@@ -191,3 +191,6 @@ body { background-image: radial-gradient(circle at 10% 0%, oklch(0.9 0.07 150) 0
   .guide-spot { @apply pointer-events-none absolute rounded-2xl ring-4 ring-primary transition-all duration-300; box-shadow: 0 0 0 9999px color-mix(in oklab, var(--foreground) 60%, transparent); }
   .guide-bulle { @apply absolute left-1/2 w-[min(92vw,24rem)] -translate-x-1/2 rounded-2xl border border-border bg-card p-4 animate-in fade-in; box-shadow: var(--shadow-soft); margin-left: 0; }
 }
+
+/* Empêche le "tirer pour rafraîchir" du téléphone (sinon la partie repart à zéro). */
+html, body { overscroll-behavior-y: none; }

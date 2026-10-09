@@ -25,6 +25,13 @@ export function InstallGate({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     setState(isAppMode() ? "app" : "install");
+    // Bloque F5 / Ctrl+R et demande confirmation avant de recharger la page.
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "F5" || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "r")) e.preventDefault();
+    };
+    const onUnload = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ""; };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("beforeunload", onUnload);
     const onPrompt = (e: Event) => {
       e.preventDefault();
       setPrompt(e as BIPEvent);
@@ -35,6 +42,8 @@ export function InstallGate({ children }: { children: ReactNode }) {
     return () => {
       window.removeEventListener("beforeinstallprompt", onPrompt);
       window.removeEventListener("appinstalled", onInstalled);
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("beforeunload", onUnload);
     };
   }, []);
 
