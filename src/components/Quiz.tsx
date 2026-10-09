@@ -155,7 +155,7 @@ export function Resultat({ score, total, details, titres, entete, onRestart, tem
     <div className="space-y-4">
       <div ref={ref} className="card-soft space-y-4">
         <div className="flex items-center justify-between">
-          <span className="flex items-center gap-2 font-display font-bold"><span className="flag-dot" /> Révise<span className="text-primary">BF</span></span>
+          <span className="flex items-center gap-2 font-display font-bold"><span className="flag-dot" /><span className="whitespace-nowrap">Révise<span className="text-primary">BF</span></span></span>
           <span className="text-xs text-muted-foreground">{new Date().toLocaleDateString("fr-FR")}</span>
         </div>
         <p className="text-sm font-semibold">{entete}</p>
