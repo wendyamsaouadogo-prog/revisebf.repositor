@@ -8,8 +8,8 @@ export const envoyerNotification = createServerFn({ method: "POST" })
     return { token: d.token, title: String(d.title).slice(0, 100), body: String(d.body).slice(0, 300) };
   })
   .handler(async ({ data }) => {
-    const key = process.env.LOVABLE_API_KEY;
-    const conn = process.env.FIREBASE_MESSAGING_API_KEY;
+    const key = process.env['LOVABLE_API_KEY'];
+    const conn = process.env['FIREBASE_MESSAGING_API_KEY'];
     if (!key || !conn) throw new Error("Notifications non configurées sur le serveur");
     const res = await fetch(`${GATEWAY_URL}/v1/projects/_/messages:send`, {
       method: "POST",
