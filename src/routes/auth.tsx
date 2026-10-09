@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { z } from "zod";
 import { AppShell } from "@/components/AppShell";
@@ -38,10 +38,10 @@ function AuthPage() {
     setLoad(true);
     const r = mode === "in"
       ? await supabase.auth.signInWithPassword({ email, password: mdp })
-      : await supabase.auth.signUp({ email, password: mdp, options: { emailRedirectTo: window.location.origin, data: { nom: nom.trim().slice(0, 40) } } });
+      : await supabase.auth.signUp({ email, password: mdp, options: { emailRedirectTo: `${window.location.origin}/confirmation`, data: { nom: nom.trim().slice(0, 40) } } });
     setLoad(false);
-    if (r.error) return setErr(r.error.message.includes("Invalid") ? "Identifiant ou mot de passe incorrect." : r.error.message.includes("registered") ? "Ce compte existe déjà, connecte-toi." : r.error.message);
-    if (!r.data.session) return setErr("Compte créé. Connecte-toi maintenant.");
+    if (r.error) return setErr(r.error.message.includes("Invalid") ? "Identifiant ou mot de passe incorrect." : r.error.message.includes("not confirmed") ? "Confirme d'abord ton e-mail (vérifie ta boîte mail)." : r.error.message.includes("registered") ? "Ce compte existe déjà, connecte-toi." : r.error.message);
+    if (!r.data.session) { setMode("in"); return setErr("Compte créé ! Ouvre le lien de confirmation reçu par e-mail, puis connecte-toi."); }
     nav({ to: next });
   };
 
@@ -60,6 +60,7 @@ function AuthPage() {
           {err && <p className="text-sm text-destructive">{err}</p>}
           <button disabled={load} className="btn-primary w-full">{load ? "Patiente…" : mode === "in" ? "Se connecter" : "Créer mon compte"}</button>
         </form>
+        {mode === "in" && <Link to="/mot-de-passe-oublie" className="block text-sm text-primary underline">Mot de passe oublié ?</Link>}
         <p className="text-xs text-muted-foreground">Avec un numéro, utilise toujours le même format (ex : 57476724).</p>
       </div>
     </AppShell>
