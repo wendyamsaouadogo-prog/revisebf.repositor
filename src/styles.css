@@ -142,3 +142,52 @@
     color: var(--color-foreground);
   }
 }
+
+:root {
+  --primary: oklch(0.56 0.15 152); --primary-foreground: oklch(0.99 0.01 150);
+  --primary-glow: oklch(0.72 0.16 150);
+  --background: oklch(0.955 0.03 150); --foreground: oklch(0.24 0.05 155);
+  --card: oklch(0.985 0.015 140); --card-foreground: oklch(0.24 0.05 155);
+  --popover: oklch(0.985 0.015 140);
+  --muted: oklch(0.92 0.035 150); --muted-foreground: oklch(0.46 0.05 155);
+  --secondary: oklch(0.9 0.05 150); --accent: oklch(0.88 0.12 90); --accent-foreground: oklch(0.35 0.08 70);
+  --border: oklch(0.87 0.04 150); --input: oklch(0.85 0.04 150); --ring: oklch(0.56 0.15 152);
+  --destructive: oklch(0.58 0.21 27); --gold: oklch(0.82 0.15 85); --sky: oklch(0.62 0.13 240); --violet: oklch(0.58 0.15 300);
+  --shadow-soft: 0 10px 30px -12px oklch(0.4 0.12 150 / 0.35);
+}
+@theme inline { --color-primary-glow: var(--primary-glow); --color-gold: var(--gold); --color-sky: var(--sky); --color-violet: var(--violet); }
+body { background-image: radial-gradient(circle at 10% 0%, oklch(0.9 0.07 150) 0, transparent 40%), radial-gradient(circle at 100% 30%, oklch(0.93 0.07 95) 0, transparent 35%); background-attachment: fixed; }
+@utility font-display { font-family: "Sora", system-ui, sans-serif; }
+@layer components {
+  .hero { @apply relative overflow-hidden rounded-3xl p-6 text-primary-foreground; background: linear-gradient(135deg, oklch(0.5 0.15 152), oklch(0.62 0.16 145) 60%, oklch(0.7 0.15 110)); box-shadow: var(--shadow-soft); }
+  .btn-primary { @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-primary-foreground transition hover:brightness-105 active:scale-[0.98] disabled:opacity-50; background: linear-gradient(135deg, var(--primary), var(--primary-glow)); box-shadow: var(--shadow-soft); }
+  .btn-ghost { @apply inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-card px-5 py-3 text-sm font-semibold hover:bg-muted; }
+  .btn-hero { @apply rounded-xl bg-card px-5 py-2.5 text-sm font-semibold text-primary shadow-md; }
+  .btn-hero-ghost { @apply rounded-xl border border-primary-foreground/60 px-5 py-2.5 text-sm font-semibold; }
+  .feature-card { @apply block rounded-2xl border border-border bg-card p-4 transition hover:-translate-y-0.5; box-shadow: 0 4px 14px -8px oklch(0.4 0.1 150 / 0.3); }
+  .card-soft { @apply rounded-2xl border border-border bg-card p-5; box-shadow: var(--shadow-soft); }
+  .chip { @apply rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary; }
+  .icon-badge { @apply inline-flex h-10 w-10 items-center justify-center rounded-xl; }
+  .tone-green { @apply bg-primary/15 text-primary; }
+  .tone-red { @apply bg-destructive/15 text-destructive; }
+  .tone-gold { @apply bg-gold/30 text-accent-foreground; }
+  .tone-sky { @apply bg-sky/15 text-sky; }
+  .tone-violet { @apply bg-violet/15 text-violet; }
+  .answer { @apply flex items-center gap-3 rounded-xl border border-border bg-card p-3.5 text-left text-sm font-medium transition hover:border-primary; }
+  .answer-correct { @apply flex items-center gap-3 rounded-xl border-2 border-primary bg-primary/10 p-3.5 text-left text-sm font-medium; }
+  .answer-wrong { @apply flex items-center gap-3 rounded-xl border-2 border-destructive bg-destructive/10 p-3.5 text-left text-sm font-medium; }
+  .opt-letter { @apply inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-muted text-xs font-bold; }
+  .pill { @apply rounded-xl border border-border bg-card px-4 py-2 text-sm font-medium transition; }
+  .pill-on { @apply border-primary bg-primary text-primary-foreground; }
+  .input { @apply w-full rounded-xl border border-input bg-card px-3 py-2.5 text-sm outline-none focus:border-primary; }
+  .flag-dot { @apply inline-block h-3 w-3 rounded-full; background: linear-gradient(oklch(0.58 0.21 27) 50%, oklch(0.55 0.15 150) 50%); }
+  .drapeau { @apply inline-block drop-shadow-sm; transform-origin: left center; animation: drapeau-flotte 3s ease-in-out infinite; }
+  @keyframes drapeau-flotte { 0%,100% { transform: skewY(0deg); } 50% { transform: skewY(-3deg) scaleX(0.96); } }
+}
+
+@layer components {
+  .guide-root { @apply fixed inset-0 z-[100]; }
+  .guide-voile { @apply absolute inset-0 bg-foreground/60; }
+  .guide-spot { @apply pointer-events-none absolute rounded-2xl ring-4 ring-primary transition-all duration-300; box-shadow: 0 0 0 9999px color-mix(in oklab, var(--foreground) 60%, transparent); }
+  .guide-bulle { @apply absolute left-1/2 w-[min(92vw,24rem)] -translate-x-1/2 rounded-2xl border border-border bg-card p-4 animate-in fade-in; box-shadow: var(--shadow-soft); margin-left: 0; }
+}
