@@ -1,0 +1,191 @@
+import type { BLecon } from "../banque";
+
+const data: BLecon[] = [
+  {
+    titre: "L'homme et le langage",
+    qcm: [
+      ["Qui a défini le signe linguistique par l'union d'un signifiant et d'un signifié ?", ["Noam Chomsky", "Ferdinand de Saussure", "Platon", "Aristote"], 1],
+      ["Quelle fonction du langage permet d'agir sur l'auditeur (ex: un ordre) ?", ["Fonction expressive", "Fonction conative", "Fonction poétique", "Fonction phatique"], 1],
+      ["Pour Benveniste, le langage est le fondement de...", ["La richesse", "La subjectivité (la conscience de soi)", "La force physique", "L'oubli"], 1],
+      ["Le signifiant est...", ["L'idée ou le concept", "L'image acoustique ou la forme matérielle du signe", "L'objet réel", "L'auteur du message"], 1],
+      ["L'arbitraire du signe signifie que...", ["Le lien entre signifiant et signifié est naturel", "Le lien entre signifiant et signifié est conventionnel et immotivé", "Les mots sont choisis par un roi", "Le langage n'a pas de sens"], 1],
+      ["Selon Bergson, le langage est incapable de traduire parfaitement...", ["Les objets extérieurs", "La singularité et la mobilité des états de conscience", "Les lois mathématiques", "Les ordres simples"], 1],
+      ["Laquelle de ces fonctions du langage concerne le contact entre les locuteurs ?", ["Fonction métalinguistique", "Fonction phatique", "Fonction référentielle", "Fonction expressive"], 1],
+      ["La langue est définie par Saussure comme...", ["La parole individuelle", "Un système de signes social et abstrait", "Un cri d'animal", "Une écriture sacrée"], 1],
+      ["L'homme est le seul animal à posséder le 'logos', ce qui signifie...", ["La force", "La raison et la parole", "La vitesse", "L'instinct"], 1],
+      ["La rhétorique est l'art de...", ["Bien cuisiner", "Bien parler pour convaincre ou persuader", "Se taire", "Compter"], 1],
+      ["Pour Rousseau, l'origine du langage est liée aux...", ["Besoins physiques", "Passions et sentiments", "Calculs mathématiques", "Guerres"], 1],
+      ["Le solipsisme linguistique suggère que...", ["Les mots nous unissent", "Nous sommes prisonniers de notre propre langage", "Le langage est universel", "Tout le monde se comprend"], 1],
+      ["Laquelle de ces propositions est un obstacle à la communication ?", ["L'écoute active", "Le bruit ou l'équivoque", "La clarté", "Le respect"], 1],
+      ["Le langage peut-être utilisé comme un instrument de...", ["Libération uniquement", "Domination et pouvoir", "Sommeil", "Nutrition"], 1],
+      ["Qu'est-ce que la dénotaison ?", ["Le sens figuré", "Le sens littéral et objectif d'un mot", "Une erreur de frappe", "Un cri"], 1],
+      ["La connotation désigne...", ["Le sens premier", "Les significations affectives ou culturelles ajoutées", "La fin d'une phrase", "L'absence de sens"], 1],
+      ["Selon Wittgenstein, 'les limites de mon langage signifient...'", ["Les limites de mon corps", "Les limites de mon monde", "Les limites de ma fortune", "L'infini"], 1],
+      ["Le dialogue suppose...", ["Un monologue", "La reconnaissance de l'autre comme interlocuteur valable", "La violence physique", "Le mépris"], 1],
+      ["Une langue morte est une langue...", ["Qui n'est plus parlée par une communauté", "Qui est interdite", "Qui est facile", "Qui n'a pas d'alphabet"], 0],
+      ["Le structuralisme étudie le langage comme...", ["Un ensemble de faits isolés", "Un système où chaque élément se définit par rapport aux autres", "Un don divin", "Une illusion"], 1]
+    ],
+    vf: [
+      ["Saussure distingue la langue de la parole.", true],
+      ["Le signifié est la partie matérielle du signe (sons ou lettres).", false],
+      ["Le langage permet de rendre présent ce qui est absent.", true],
+      ["Pour Descartes, le langage est le signe de la pensée.", true],
+      ["Les animaux possèdent un langage articulé identique à celui de l'homme.", false],
+      ["Le langage peut parfois trahir notre pensée.", true],
+      ["La fonction poétique met l'accent sur le message lui-même.", true],
+      ["L'étymologie étudie l'origine des mots.", true],
+      ["Une onomatopée est un signe totalement arbitraire.", false],
+      ["Le langage est un outil de socialisation.", true]
+    ]
+  },
+  {
+    titre: "La perception",
+    qcm: [
+      ["Qu'est-ce que la perception ?", ["Un pur raisonnement", "La saisie du monde par les sens et l'esprit", "Une illusion totale", "Une émotion"], 1],
+      ["Pour Descartes, la perception sensible est souvent...", ["Infaillible", "Source d'erreur et confuse", "La seule vérité", "Divine"], 1],
+      ["Merleau-Ponty affirme que la perception est...", ["Un acte purement intellectuel", "Une expérience du corps propre", "Une simple photo de la réalité", "Inutile"], 1],
+      ["L'empirisme soutient que la perception est...", ["La source de toutes nos connaissances", "Une gêne pour la science", "Un rêve éveillé", "Uniquement innée"], 0],
+      ["Le phénoménologue de la perception est...", ["Platon", "Merleau-Ponty", "Aristote", "Marx"], 1],
+      ["L'illusion d'optique prouve que...", ["La raison trompe toujours", "Les sens peuvent nous induire en erreur", "Le monde n'existe pas", "La vue est parfaite"], 1],
+      ["Laquelle de ces théories défend l'idée que nous ne percevons que nos propres idées ?", ["L'idéalisme", "Le réalisme", "Le matérialisme", "Le nihilisme"], 0],
+      ["Pour Kant, la perception nécessite des formes a priori :", ["Le bien et le mal", "L'espace et le temps", "La force et la vitesse", "Le son et la lumière"], 1],
+      ["La sensation se distingue de la perception car elle est...", ["Plus complexe", "Plus brute et immédiate", "Toujours vraie", "Uniquement mentale"], 1],
+      ["Laquelle de ces facultés complète souvent la perception ?", ["L'imagination", "La digestion", "Le sommeil", "La marche"], 0],
+      ["Le réalisme naïf croit que...", ["Le monde est tel que nous le percevons", "Tout est illusion", "La science est fausse", "La raison est supérieure"], 0],
+      ["La perception est-elle une interprétation ?", ["Non, c'est une copie directe", "Oui, elle implique une organisation des données sensibles", "Non, c'est un pur hasard", "Seulement pour les artistes"], 1],
+      ["La Gestalt-théorie étudie la perception des...", ["Parties isolées", "Formes globales (structures)", "Couleurs uniquement", "Mots"], 1],
+      ["Pour Berkeley, 'être, c'est...'", ["Agir", "Être perçu", "Penser", "Mourir"], 1],
+      ["Laquelle de ces perceptions est liée à l'équilibre ?", ["La vue", "L'ouïe (système vestibulaire)", "Le goût", "L'odorat"], 1],
+      ["Le 'morceau de cire' chez Descartes montre que...", ["Les sens suffisent à connaître", "L'esprit seul conçoit la substance par-delà les changements sensibles", "La cire est inutile", "La vue est le sens suprême"], 1],
+      ["La perception est-elle influencée par la culture ?", ["Non, elle est purement biologique", "Oui, nos habitudes et notre éducation orientent notre regard", "Jamais", "Seulement chez les enfants"], 1],
+      ["L'hallucination est une perception...", ["Sans objet réel", "Très précise", "Scientifique", "Collective"], 0],
+      ["Le toucher est souvent considéré comme le sens de...", ["L'illusion", "La réalité et du contact", "La vision", "La distance"], 1],
+      ["La synesthésie est...", ["Une perte de mémoire", "Une association de plusieurs sens", "Une maladie de l'œil", "Un goût pour le silence"], 1]
+    ],
+    vf: [
+      ["Pour Merleau-Ponty, nous sommes notre corps.", true],
+      ["La perception est un processus passif et purement mécanique.", false],
+      ["L'illusion de Müller-Lyer est une illusion d'optique célèbre.", true],
+      ["Descartes pense que c'est l'esprit qui voit, non l'œil.", true],
+      ["L'empirisme de Hume rejette l'idée que tout vient des sens.", false],
+      ["Percevoir, c'est déjà ordonner le monde.", true],
+      ["Les sens ne nous trompent jamais.", false],
+      ["La perception peut être éduquée (ex: l'oreille du musicien).", true],
+      ["Berkeley est un philosophe matérialiste.", false],
+      ["L'espace et le temps sont les cadres de la perception selon Kant.", true]
+    ]
+  },
+  {
+    titre: "L'inconscient",
+    qcm: [
+      ["Qui est le père de la psychanalyse ?", ["Carl Jung", "Sigmund Freud", "Jacques Lacan", "Jean Piaget"], 1],
+      ["Quelle instance de l'appareil psychique représente les interdits moraux ?", ["Le Moi", "Le Ça", "Le Surmoi", "L'Inconscient"], 2],
+      ["Le 'Ça' est régi par le principe de...", ["Réalité", "Plaisir", "Contradiction", "Raison"], 1],
+      ["Comment Freud appelle-t-il le refoulement de désirs dans l'inconscient ?", ["La sublimation", "Le refoulement", "La projection", "L'identification"], 1],
+      ["Quel phénomène quotidien est une preuve de l'inconscient selon Freud ?", ["Le cri", "L'acte manqué (ou le lapsus)", "La marche", "Le rire volontaire"], 1],
+      ["Pour Freud, le rêve est la 'voie royale qui mène à...'", ["La richesse", "La connaissance de l'inconscient", "La folie", "Le paradis"], 1],
+      ["Laquelle de ces critiques a été adressée à la psychanalyse par Karl Popper ?", ["Elle est trop compliquée", "Elle n'est pas scientifique car non réfutable", "Elle est trop ancienne", "Elle est trop chère"], 1],
+      ["Alain rejette l'inconscient car il craint...", ["La perte de la responsabilité morale", "Le manque de sommeil", "Les médecins", "Les rêves"], 0],
+      ["La 'cure par la parole' est associée à...", ["La chirurgie", "La psychanalyse", "La gymnastique", "La lecture"], 1],
+      ["Laquelle de ces notions désigne le passage d'une pulsion vers un but noble (ex: l'art) ?", ["Le refoulement", "La sublimation", "La névrose", "Le transfert"], 1],
+      ["L'inconscient collectif est une notion de...", ["Freud", "Jung", "Lacan", "Sartre"], 1],
+      ["Pour Sartre, l'inconscient est une forme de...", ["Liberté", "Mauvaise foi", "Vérité absolue", "Destin biologique"], 1],
+      ["Le complexe d'Odipe concerne la relation...", ["Aux amis", "Aux parents", "À l'argent", "Aux animaux"], 1],
+      ["La libido chez Freud désigne...", ["La faim", "L'énergie des pulsions sexuelles et de vie", "La colère", "Le sommeil"], 1],
+      ["L'association libre consiste à...", ["Dire tout ce qui passe par l'esprit sans filtre", "Lire des livres", "Se taire", "Calculer"], 0],
+      ["Quelle instance fait la médiation entre les pulsions et la réalité ?", ["Le Surmoi", "Le Moi", "Le Ça", "L'âme"], 1],
+      ["Une névrose est, selon Freud, le résultat d'un...", ["Conflit psychique non résolu", "Accident physique", "Manque de nourriture", "Virus"], 0],
+      ["Le refoulé cherche toujours à...", ["Disparaître", "Faire retour (sous forme de symptômes)", "Devenir conscient facilement", "Mourir"], 1],
+      ["Laquelle de ces méthodes n'est pas psychanalytique ?", ["L'interprétation des rêves", "L'analyse des lapsus", "L'hypnose (abandonnée par Freud)", "L'électrochoc"], 3],
+      ["Pour Freud, 'le Moi n'est pas maître dans...'", ["Sa propre maison", "Le monde", "La politique", "L'art"], 0]
+    ],
+    vf: [
+      ["Freud a écrit 'L'interprétation du rêve' en 1900.", true],
+      ["Le Surmoi est présent dès la naissance.", false],
+      ["L'inconscient selon Freud est constitué de désirs refoulés.", true],
+      ["Sartre accepte totalement l'idée d'un inconscient psychique.", false],
+      ["L'acte manqué est une erreur sans aucune signification.", false],
+      ["La sublimation transforme une pulsion en activité créatrice.", true],
+      ["Le Moi est soumis à trois maîtres : le Ça, le Surmoi et le monde extérieur.", true],
+      ["La psychanalyse est une méthode d'investigation et une thérapie.", true],
+      ["Pour Bergson, l'inconscient n'est que du souvenir non utilisé.", true],
+      ["Freud pense que tout est conscient dans l'esprit humain.", false]
+    ]
+  },
+  {
+    titre: "Le désir et les passions",
+    qcm: [
+      ["Pour Spinoza, le désir est 'l'essence même de...'", ["La mort", "L'homme", "La raison", "La nature"], 1],
+      ["Quelle doctrine préconise de limiter ses désirs pour atteindre le bonheur ?", ["L'hédonisme", "Le stoïcisme", "Le nihilisme", "Le matérialisme"], 1],
+      ["Le 'conatus' chez Spinoza est...", ["L'effort pour persévérer dans son être", "Une maladie", "Un vêtement romain", "Le mépris des autres"], 0],
+      ["Pour Platon, dans 'Le Banquet', le désir est manque de...", ["Richesse", "Beauté et de Bien", "Nourriture", "Pouvoir"], 1],
+      ["Laquelle de ces passions est jugée 'triste' par Spinoza ?", ["La joie", "L'envie ou la pitié", "L'amour", "L'espérance"], 1],
+      ["L'ataraxie est l'absence de trouble recherchée par...", ["Les sophistes", "Les épicuriens et stoïciens", "Les marxistes", "Les existentialistes"], 1],
+      ["Pour René Descartes, les passions sont des...", ["Erreurs de l'âme", "Perceptions ou agitations de l'âme causées par le corps", "Miracles", "Actions purement mentales"], 1],
+      ["Le désir se distingue du besoin car il est...", ["Purement biologique", "Psychologique et potentiellement infini", "Nécessaire à la survie", "Limité"], 1],
+      ["Selon Hegel, 'rien de grand dans le monde ne s'est accompli sans...'", ["Argent", "Passion", "Haine", "Hasard"], 1],
+      ["La mimésis (désir mimétique) est une théorie de...", ["Freud", "René Girard", "Nietzsche", "Kant"], 1],
+      ["Pour Schopenhauer, le désir est une source de...", ["Joie éternelle", "Souffrance perpétuelle", "Science", "Richesse"], 1],
+      ["Le divertissement pascalien est une réponse au...", ["Bonheur", "Désir de fuir l'ennui et la condition humaine", "Besoin de manger", "Désir de savoir"], 1],
+      ["Quelle passion est liée à l'attente d'un bien futur incertain ?", ["La crainte", "L'espoir", "La colère", "La tristesse"], 1],
+      ["Le stoïcisme distingue ce qui dépend de nous et ce qui...", ["Est mauvais", "N'en dépend pas", "Est invisible", "Est passé"], 1],
+      ["Pour Kant, les passions sont des...", ["Maladies de l'âme", "Vertus", "Intuitions", "Jeux"], 0],
+      ["L'ascétisme consiste à...", ["Satisfaire tous ses désirs", "Renoncer aux plaisirs sensibles", "Vivre dans le luxe", "Étudier les astres"], 1],
+      ["Le désir peut être vu comme le moteur de...", ["L'action humaine", "La mort", "L'inertie", "La haine"], 0],
+      ["Pour Épicure, le désir de gloire est...", ["Naturel et nécessaire", "Ni naturel ni nécessaire (vain)", "Le but de la vie", "Une vertu"], 1],
+      ["La passion se distingue du simple désir par son caractère...", ["Passager", "Exclusif et envahissant", "Rationnel", "Faible"], 1],
+      ["Laquelle de ces affirmations définit le désir ?", ["C'est un manque", "C'est une puissance (selon Spinoza)", "C'est une quête d'infini", "Toutes ces réponses"], 3]
+    ],
+    vf: [
+      ["Pour Spinoza, le désir est le conatus conscient de lui-même.", true],
+      ["Les stoïciens pensent qu'il faut satisfaire toutes ses passions.", false],
+      ["Le besoin porte sur un objet précis nécessaire à la vie.", true],
+      ["Platon compare le désir à un tonneau percé dans le 'Gorgias'.", true],
+      ["La passion est toujours synonyme de raison.", false],
+      ["Épicure recommande de fuir les plaisirs non naturels et non nécessaires.", true],
+      ["René Girard pense que nous désirons ce que les autres désirent.", true],
+      ["Pour Schopenhauer, la vie oscille entre souffrance et ennui.", true],
+      ["La raison peut totalement supprimer les passions selon Descartes.", false],
+      ["Le désir est le moteur de la culture et de la civilisation.", true]
+    ]
+  },
+  {
+    titre: "La violence",
+    qcm: [
+      ["Pour Hobbes, la violence est naturelle à l'homme dans...", ["L'état civil", "L'état de nature", "La famille", "L'école"], 1],
+      ["Laquelle de ces notions s'oppose à la violence ?", ["La force", "Le droit et le dialogue", "La colère", "La guerre"], 1],
+      ["La violence 'institutionnelle' ou 'systémique' désigne...", ["Une bagarre de rue", "La violence exercée par les structures sociales ou l'État", "Un sport de combat", "Un film"], 1],
+      ["Selon René Girard, la violence naît du...", ["Manque de nourriture", "Désir mimétique", "Hasard", "Climat"], 1],
+      ["Le 'bouc émissaire' est celui qui...", ["Dirige le groupe", "Polarise la violence du groupe pour rétablir la paix", "Vend des armes", "Est le plus fort"], 1],
+      ["La non-violence active a été prônée par...", ["Napoléon", "Gandhi et Martin Luther King", "Machiavel", "Hobbes"], 1],
+      ["Pour Max Weber, l'État a le 'monopole de la violence physique...'", ["Illégale", "Légitime", "Aléatoire", "Inutile"], 1],
+      ["Hannah Arendt distingue la violence du 'pouvoir', car la violence est...", ["Collective", "Instrumentale et muette", "Toujours juste", "Rationnelle"], 1],
+      ["Laquelle de ces formes de violence est psychologique ?", ["Le coup de poing", "Le harcèlement moral", "La guerre nucléaire", "Le vol"], 1],
+      ["La violence peut être vue par certains révolutionnaires comme...", ["Une erreur", "L'accoucheuse de l'histoire (Marx)", "Un jeu", "Une fin en soi"], 1],
+      ["Le pacifisme est la doctrine qui...", ["Prône la guerre", "Recherche la paix universelle", "Veut le chaos", "Ignore la politique"], 1],
+      ["La 'loi du Talion' consiste à...", ["Pardonner", "Rendre le mal pour le mal (œil pour œil)", "Payer une amende", "Fuir"], 1],
+      ["Pour Freud, l'agressivité est liée à la pulsion de...", ["Vie (Éros)", "Mort (Thanatos)", "Savoir", "Sommeil"], 1],
+      ["La légitime défense est une violence...", ["Toujours condamnée", "Autorisée par la loi sous certaines conditions", "Encouragée", "Gratuite"], 1],
+      ["Laquelle de ces attitudes favorise la violence ?", ["L'empathie", "Le fanatisme et l'exclusion", "La tolérance", "La diplomatie"], 1],
+      ["La violence symbolique, selon Bourdieu, est une violence qui...", ["Fait saigner", "S'exerce par la culture et les représentations", "Est imaginaire", "Est physique"], 1],
+      ["L'agressivité naturelle des animaux est généralement...", ["Gratuite", "Liée à la survie et codifiée", "Cruelle", "Inexistante"], 1],
+      ["La barbarie est souvent définie comme...", ["Le summum de la civilisation", "L'absence de règles et de respect de l'humanité", "Une technique de chasse", "Une langue étrangère"], 1],
+      ["Laquelle de ces phrases est vraie ?", ["La violence résout tout durablement", "La violence engendre souvent la violence", "La violence est toujours silencieuse", "La violence est une vertu"], 1],
+      ["L'éducation vise à transformer la violence en...", ["Haine cachée", "Parole et respect des règles", "Force physique brute", "Rien"], 1]
+    ],
+    vf: [
+      ["Pour Hobbes, 'l'homme est un loup pour l'homme' sans lois.", true],
+      ["La force est identique à la violence selon Hannah Arendt.", false],
+      ["Le mécanisme du bouc émissaire permet de détourner la violence interne d'un groupe.", true],
+      ["La non-violence est une forme de passivité totale et de soumission.", false],
+      ["L'État utilise la police pour exercer une violence légitime.", true],
+      ["La violence verbale n'est pas considérée comme une vraie violence.", false],
+      ["René Girard pense que la religion a servi à canaliser la violence.", true],
+      ["La guerre est la continuation de la politique par d'autres moyens selon Clausewitz.", true],
+      ["La haine est le sentiment qui accompagne souvent la violence.", true],
+      ["Toute autorité est nécessairement violente.", false]
+    ]
+  }
+];
+
+export default data;

@@ -10,33 +10,206 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AProposRouteImport } from './routes/a-propos'
+import { Route as AideRouteImport } from './routes/aide'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ClassesRouteImport } from './routes/classes'
+import { Route as ClassiqueRouteImport } from './routes/classique'
+import { Route as CompteRouteImport } from './routes/compte'
+import { Route as ConfidentialiteRouteImport } from './routes/confidentialite'
+import { Route as DuelRouteImport } from './routes/duel'
+import { Route as ParametresRouteImport } from './routes/parametres'
+import { Route as ProgressionRouteImport } from './routes/progression'
+import { Route as QuizRouteImport } from './routes/quiz'
+import { Route as RevisionClasseRouteImport } from './routes/revision.$classe'
+import { Route as LeconsClasseMatiereRouteImport } from './routes/lecons.$classe.$matiere'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AProposRoute = AProposRouteImport.update({
+  id: '/a-propos',
+  path: '/a-propos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AideRoute = AideRouteImport.update({
+  id: '/aide',
+  path: '/aide',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ClassesRoute = ClassesRouteImport.update({
+  id: '/classes',
+  path: '/classes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ClassiqueRoute = ClassiqueRouteImport.update({
+  id: '/classique',
+  path: '/classique',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CompteRoute = CompteRouteImport.update({
+  id: '/compte',
+  path: '/compte',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConfidentialiteRoute = ConfidentialiteRouteImport.update({
+  id: '/confidentialite',
+  path: '/confidentialite',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DuelRoute = DuelRouteImport.update({
+  id: '/duel',
+  path: '/duel',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ParametresRoute = ParametresRouteImport.update({
+  id: '/parametres',
+  path: '/parametres',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProgressionRoute = ProgressionRouteImport.update({
+  id: '/progression',
+  path: '/progression',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const QuizRoute = QuizRouteImport.update({
+  id: '/quiz',
+  path: '/quiz',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RevisionClasseRoute = RevisionClasseRouteImport.update({
+  id: '/revision/$classe',
+  path: '/revision/$classe',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LeconsClasseMatiereRoute = LeconsClasseMatiereRouteImport.update({
+  id: '/lecons/$classe/$matiere',
+  path: '/lecons/$classe/$matiere',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/a-propos': typeof AProposRoute
+  '/aide': typeof AideRoute
+  '/auth': typeof AuthRoute
+  '/classes': typeof ClassesRoute
+  '/classique': typeof ClassiqueRoute
+  '/compte': typeof CompteRoute
+  '/confidentialite': typeof ConfidentialiteRoute
+  '/duel': typeof DuelRoute
+  '/parametres': typeof ParametresRoute
+  '/progression': typeof ProgressionRoute
+  '/quiz': typeof QuizRoute
+  '/revision/$classe': typeof RevisionClasseRoute
+  '/lecons/$classe/$matiere': typeof LeconsClasseMatiereRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/a-propos': typeof AProposRoute
+  '/aide': typeof AideRoute
+  '/auth': typeof AuthRoute
+  '/classes': typeof ClassesRoute
+  '/classique': typeof ClassiqueRoute
+  '/compte': typeof CompteRoute
+  '/confidentialite': typeof ConfidentialiteRoute
+  '/duel': typeof DuelRoute
+  '/parametres': typeof ParametresRoute
+  '/progression': typeof ProgressionRoute
+  '/quiz': typeof QuizRoute
+  '/revision/$classe': typeof RevisionClasseRoute
+  '/lecons/$classe/$matiere': typeof LeconsClasseMatiereRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/a-propos': typeof AProposRoute
+  '/aide': typeof AideRoute
+  '/auth': typeof AuthRoute
+  '/classes': typeof ClassesRoute
+  '/classique': typeof ClassiqueRoute
+  '/compte': typeof CompteRoute
+  '/confidentialite': typeof ConfidentialiteRoute
+  '/duel': typeof DuelRoute
+  '/parametres': typeof ParametresRoute
+  '/progression': typeof ProgressionRoute
+  '/quiz': typeof QuizRoute
+  '/revision/$classe': typeof RevisionClasseRoute
+  '/lecons/$classe/$matiere': typeof LeconsClasseMatiereRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/a-propos'
+    | '/aide'
+    | '/auth'
+    | '/classes'
+    | '/classique'
+    | '/compte'
+    | '/confidentialite'
+    | '/duel'
+    | '/parametres'
+    | '/progression'
+    | '/quiz'
+    | '/revision/$classe'
+    | '/lecons/$classe/$matiere'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/a-propos'
+    | '/aide'
+    | '/auth'
+    | '/classes'
+    | '/classique'
+    | '/compte'
+    | '/confidentialite'
+    | '/duel'
+    | '/parametres'
+    | '/progression'
+    | '/quiz'
+    | '/revision/$classe'
+    | '/lecons/$classe/$matiere'
+  id:
+    | '__root__'
+    | '/'
+    | '/a-propos'
+    | '/aide'
+    | '/auth'
+    | '/classes'
+    | '/classique'
+    | '/compte'
+    | '/confidentialite'
+    | '/duel'
+    | '/parametres'
+    | '/progression'
+    | '/quiz'
+    | '/revision/$classe'
+    | '/lecons/$classe/$matiere'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AProposRoute: typeof AProposRoute
+  AideRoute: typeof AideRoute
+  AuthRoute: typeof AuthRoute
+  ClassesRoute: typeof ClassesRoute
+  ClassiqueRoute: typeof ClassiqueRoute
+  CompteRoute: typeof CompteRoute
+  ConfidentialiteRoute: typeof ConfidentialiteRoute
+  DuelRoute: typeof DuelRoute
+  ParametresRoute: typeof ParametresRoute
+  ProgressionRoute: typeof ProgressionRoute
+  QuizRoute: typeof QuizRoute
+  RevisionClasseRoute: typeof RevisionClasseRoute
+  LeconsClasseMatiereRoute: typeof LeconsClasseMatiereRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +221,115 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/a-propos': {
+      id: '/a-propos'
+      path: '/a-propos'
+      fullPath: '/a-propos'
+      preLoaderRoute: typeof AProposRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/aide': {
+      id: '/aide'
+      path: '/aide'
+      fullPath: '/aide'
+      preLoaderRoute: typeof AideRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/classes': {
+      id: '/classes'
+      path: '/classes'
+      fullPath: '/classes'
+      preLoaderRoute: typeof ClassesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/classique': {
+      id: '/classique'
+      path: '/classique'
+      fullPath: '/classique'
+      preLoaderRoute: typeof ClassiqueRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/compte': {
+      id: '/compte'
+      path: '/compte'
+      fullPath: '/compte'
+      preLoaderRoute: typeof CompteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/confidentialite': {
+      id: '/confidentialite'
+      path: '/confidentialite'
+      fullPath: '/confidentialite'
+      preLoaderRoute: typeof ConfidentialiteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/duel': {
+      id: '/duel'
+      path: '/duel'
+      fullPath: '/duel'
+      preLoaderRoute: typeof DuelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/parametres': {
+      id: '/parametres'
+      path: '/parametres'
+      fullPath: '/parametres'
+      preLoaderRoute: typeof ParametresRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/progression': {
+      id: '/progression'
+      path: '/progression'
+      fullPath: '/progression'
+      preLoaderRoute: typeof ProgressionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/quiz': {
+      id: '/quiz'
+      path: '/quiz'
+      fullPath: '/quiz'
+      preLoaderRoute: typeof QuizRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/revision/$classe': {
+      id: '/revision/$classe'
+      path: '/revision/$classe'
+      fullPath: '/revision/$classe'
+      preLoaderRoute: typeof RevisionClasseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lecons/$classe/$matiere': {
+      id: '/lecons/$classe/$matiere'
+      path: '/lecons/$classe/$matiere'
+      fullPath: '/lecons/$classe/$matiere'
+      preLoaderRoute: typeof LeconsClasseMatiereRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AProposRoute: AProposRoute,
+  AideRoute: AideRoute,
+  AuthRoute: AuthRoute,
+  ClassesRoute: ClassesRoute,
+  ClassiqueRoute: ClassiqueRoute,
+  CompteRoute: CompteRoute,
+  ConfidentialiteRoute: ConfidentialiteRoute,
+  DuelRoute: DuelRoute,
+  ParametresRoute: ParametresRoute,
+  ProgressionRoute: ProgressionRoute,
+  QuizRoute: QuizRoute,
+  RevisionClasseRoute: RevisionClasseRoute,
+  LeconsClasseMatiereRoute: LeconsClasseMatiereRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

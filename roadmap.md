@@ -1,0 +1,20 @@
+# Roadmap
+- [x] Design premium vert clair (fond, boutons, cartes, menu coloré)
+- [x] Accueil enrichi + illustration 3D deux élèves
+- [x] Choix du nombre de questions avant un quiz
+- [x] Bilan fin de quiz : %, validées / non validées par leçon, partage en image
+- [x] Textes Confidentialité, À propos, Aide (WhatsApp 57 47 67 24)
+- [x] Connexion / inscription (e-mail ou téléphone + mot de passe)
+- [x] Duel en ligne en direct par code, classement final
+- [x] Philosophie 2nde / 1ère / Terminale (30 questions par leçon : 20 QCM + 10 V/F)
+- [x] Guide obligatoire à la première visite
+- [x] Musique de fond + bouton musique
+- [x] Ovations / huées (réponses et bilan final, seuil 50 %)
+- [x] Duel réparé (lancer / rejoindre par code, classement en direct)
+- [x] Chronomètre pendant le jeu + temps total dans le bilan
+- [x] Musique partout dès qu'elle est activée
+- [x] Son d'échec long à la place des huées
+- [x] Page Mon compte (nom, numéro, mot de passe)
+- [x] Partager l'application (accueil, menu, paramètres)
+- [x] Boutons Retour / Accueil sur chaque page
+- [x] Leçons de philosophie manquantes (2nde, 1ère, Terminale)
