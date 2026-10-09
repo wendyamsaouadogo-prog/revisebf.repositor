@@ -42,7 +42,8 @@ export function AppShell({ children, title }: { children: ReactNode; title?: str
             <Menu className="h-5 w-5" />
           </button>
           <Link to="/" className="flex items-center gap-2 font-display font-bold">
-            <Drapeau className="h-5 w-auto" /> Révise<span className="text-primary">BF</span>
+            <Drapeau className="h-5 w-auto" />
+            <span className="whitespace-nowrap">Révise<span className="text-primary">BF</span></span>
           </Link>
           {title && <span className="hidden truncate text-sm text-muted-foreground sm:block">{title}</span>}
           <div className="ml-auto"><MusicToggle /></div>
