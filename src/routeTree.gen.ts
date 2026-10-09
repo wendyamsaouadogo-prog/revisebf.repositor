@@ -17,10 +17,13 @@ import { Route as ClassesRouteImport } from './routes/classes'
 import { Route as ClassiqueRouteImport } from './routes/classique'
 import { Route as CompteRouteImport } from './routes/compte'
 import { Route as ConfidentialiteRouteImport } from './routes/confidentialite'
+import { Route as ConfirmationRouteImport } from './routes/confirmation'
 import { Route as DuelRouteImport } from './routes/duel'
+import { Route as MotDePasseOublieRouteImport } from './routes/mot-de-passe-oublie'
 import { Route as ParametresRouteImport } from './routes/parametres'
 import { Route as ProgressionRouteImport } from './routes/progression'
 import { Route as QuizRouteImport } from './routes/quiz'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as RevisionClasseRouteImport } from './routes/revision.$classe'
 import { Route as LeconsClasseMatiereRouteImport } from './routes/lecons.$classe.$matiere'
 
@@ -64,9 +67,19 @@ const ConfidentialiteRoute = ConfidentialiteRouteImport.update({
   path: '/confidentialite',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ConfirmationRoute = ConfirmationRouteImport.update({
+  id: '/confirmation',
+  path: '/confirmation',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DuelRoute = DuelRouteImport.update({
   id: '/duel',
   path: '/duel',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MotDePasseOublieRoute = MotDePasseOublieRouteImport.update({
+  id: '/mot-de-passe-oublie',
+  path: '/mot-de-passe-oublie',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ParametresRoute = ParametresRouteImport.update({
@@ -82,6 +95,11 @@ const ProgressionRoute = ProgressionRouteImport.update({
 const QuizRoute = QuizRouteImport.update({
   id: '/quiz',
   path: '/quiz',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RevisionClasseRoute = RevisionClasseRouteImport.update({
@@ -104,10 +122,13 @@ export interface FileRoutesByFullPath {
   '/classique': typeof ClassiqueRoute
   '/compte': typeof CompteRoute
   '/confidentialite': typeof ConfidentialiteRoute
+  '/confirmation': typeof ConfirmationRoute
   '/duel': typeof DuelRoute
+  '/mot-de-passe-oublie': typeof MotDePasseOublieRoute
   '/parametres': typeof ParametresRoute
   '/progression': typeof ProgressionRoute
   '/quiz': typeof QuizRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/revision/$classe': typeof RevisionClasseRoute
   '/lecons/$classe/$matiere': typeof LeconsClasseMatiereRoute
 }
@@ -120,10 +141,13 @@ export interface FileRoutesByTo {
   '/classique': typeof ClassiqueRoute
   '/compte': typeof CompteRoute
   '/confidentialite': typeof ConfidentialiteRoute
+  '/confirmation': typeof ConfirmationRoute
   '/duel': typeof DuelRoute
+  '/mot-de-passe-oublie': typeof MotDePasseOublieRoute
   '/parametres': typeof ParametresRoute
   '/progression': typeof ProgressionRoute
   '/quiz': typeof QuizRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/revision/$classe': typeof RevisionClasseRoute
   '/lecons/$classe/$matiere': typeof LeconsClasseMatiereRoute
 }
@@ -137,10 +161,13 @@ export interface FileRoutesById {
   '/classique': typeof ClassiqueRoute
   '/compte': typeof CompteRoute
   '/confidentialite': typeof ConfidentialiteRoute
+  '/confirmation': typeof ConfirmationRoute
   '/duel': typeof DuelRoute
+  '/mot-de-passe-oublie': typeof MotDePasseOublieRoute
   '/parametres': typeof ParametresRoute
   '/progression': typeof ProgressionRoute
   '/quiz': typeof QuizRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/revision/$classe': typeof RevisionClasseRoute
   '/lecons/$classe/$matiere': typeof LeconsClasseMatiereRoute
 }
@@ -155,10 +182,13 @@ export interface FileRouteTypes {
     | '/classique'
     | '/compte'
     | '/confidentialite'
+    | '/confirmation'
     | '/duel'
+    | '/mot-de-passe-oublie'
     | '/parametres'
     | '/progression'
     | '/quiz'
+    | '/reset-password'
     | '/revision/$classe'
     | '/lecons/$classe/$matiere'
   fileRoutesByTo: FileRoutesByTo
@@ -171,10 +201,13 @@ export interface FileRouteTypes {
     | '/classique'
     | '/compte'
     | '/confidentialite'
+    | '/confirmation'
     | '/duel'
+    | '/mot-de-passe-oublie'
     | '/parametres'
     | '/progression'
     | '/quiz'
+    | '/reset-password'
     | '/revision/$classe'
     | '/lecons/$classe/$matiere'
   id:
@@ -187,10 +220,13 @@ export interface FileRouteTypes {
     | '/classique'
     | '/compte'
     | '/confidentialite'
+    | '/confirmation'
     | '/duel'
+    | '/mot-de-passe-oublie'
     | '/parametres'
     | '/progression'
     | '/quiz'
+    | '/reset-password'
     | '/revision/$classe'
     | '/lecons/$classe/$matiere'
   fileRoutesById: FileRoutesById
@@ -204,10 +240,13 @@ export interface RootRouteChildren {
   ClassiqueRoute: typeof ClassiqueRoute
   CompteRoute: typeof CompteRoute
   ConfidentialiteRoute: typeof ConfidentialiteRoute
+  ConfirmationRoute: typeof ConfirmationRoute
   DuelRoute: typeof DuelRoute
+  MotDePasseOublieRoute: typeof MotDePasseOublieRoute
   ParametresRoute: typeof ParametresRoute
   ProgressionRoute: typeof ProgressionRoute
   QuizRoute: typeof QuizRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   RevisionClasseRoute: typeof RevisionClasseRoute
   LeconsClasseMatiereRoute: typeof LeconsClasseMatiereRoute
 }
@@ -270,11 +309,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ConfidentialiteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/confirmation': {
+      id: '/confirmation'
+      path: '/confirmation'
+      fullPath: '/confirmation'
+      preLoaderRoute: typeof ConfirmationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/duel': {
       id: '/duel'
       path: '/duel'
       fullPath: '/duel'
       preLoaderRoute: typeof DuelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mot-de-passe-oublie': {
+      id: '/mot-de-passe-oublie'
+      path: '/mot-de-passe-oublie'
+      fullPath: '/mot-de-passe-oublie'
+      preLoaderRoute: typeof MotDePasseOublieRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/parametres': {
@@ -296,6 +349,13 @@ declare module '@tanstack/react-router' {
       path: '/quiz'
       fullPath: '/quiz'
       preLoaderRoute: typeof QuizRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/revision/$classe': {
@@ -324,10 +384,13 @@ const rootRouteChildren: RootRouteChildren = {
   ClassiqueRoute: ClassiqueRoute,
   CompteRoute: CompteRoute,
   ConfidentialiteRoute: ConfidentialiteRoute,
+  ConfirmationRoute: ConfirmationRoute,
   DuelRoute: DuelRoute,
+  MotDePasseOublieRoute: MotDePasseOublieRoute,
   ParametresRoute: ParametresRoute,
   ProgressionRoute: ProgressionRoute,
   QuizRoute: QuizRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   RevisionClasseRoute: RevisionClasseRoute,
   LeconsClasseMatiereRoute: LeconsClasseMatiereRoute,
 }
