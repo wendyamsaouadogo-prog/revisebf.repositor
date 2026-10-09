@@ -17,7 +17,7 @@ export function Notifications() {
     setBusy(true); setInfo("");
     try {
       const r = await activerNotifications();
-      if (r.status !== "registered") { setInfo(MSG[r.status]); return; }
+      if (r.status !== "registered") { setInfo(MSG[r.status] ?? ""); return; }
       await envoyerNotification({ data: { token: r.token, title: "RéviseBF", body: "Les notifications sont activées 🎉" } });
       setInfo("✅ Notifications activées ! Tu viens d'en recevoir une.");
     } catch (e) {
