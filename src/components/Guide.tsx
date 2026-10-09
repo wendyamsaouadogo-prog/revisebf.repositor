@@ -45,6 +45,7 @@ export function Guide() {
   if (i === null || !etape) return null;
   const dernier = i === ETAPES.length - 1;
   const suivant = () => { if (dernier) { localStorage.setItem(KEY, "1"); setI(null); } else setI(i + 1); };
+  const passer = () => { localStorage.setItem(KEY, "1"); setI(null); };
 
   const bulleBas = box && box.top + box.height + 220 < window.innerHeight;
   const bulleStyle = box
@@ -63,6 +64,9 @@ export function Guide() {
           <button onClick={() => setI(Math.max(0, i - 1))} disabled={i === 0} className="btn-ghost !py-2">Précédent</button>
           <button onClick={suivant} className="btn-primary !py-2">{dernier ? "OK, commencer" : "Suivant"}</button>
         </div>
+        <button onClick={passer} className="mt-2 w-full rounded-xl py-2 text-xs font-semibold text-muted-foreground underline-offset-4 hover:bg-muted hover:underline">
+          Passer le guide
+        </button>
       </div>
     </div>
   );
