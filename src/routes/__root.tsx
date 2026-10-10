@@ -14,6 +14,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { InstallGate } from "../components/InstallGate";
 import { SwRegister } from "../components/SwRegister";
+import { useContenuVersion } from "../components/ContenuLoader";
 
 function NotFoundComponent() {
   return (
@@ -122,13 +123,15 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  // Change quand le contenu de la base remplace le contenu intégré : les écrans se redessinent.
+  const contenuVersion = useContenuVersion();
 
   return (
     <QueryClientProvider client={queryClient}>
       <SwRegister />
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <InstallGate>
-        <Outlet />
+        <Outlet key={contenuVersion} />
       </InstallGate>
     </QueryClientProvider>
   );
