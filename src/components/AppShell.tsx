@@ -9,6 +9,7 @@ import { Partager } from "@/components/Partager";
 import { Drapeau } from "@/components/Drapeau";
 import { initMusique } from "@/lib/audio";
 import { useLocation } from "@tanstack/react-router";
+import { useEnLigne } from "@/lib/reseau";
 
 const NAV = [
   { to: "/", label: "Accueil", icon: Home, tone: "tone-green" },
@@ -30,12 +31,18 @@ export function AppShell({ children, title }: { children: ReactNode; title?: str
   const nav = useNavigate();
   const router = useRouter();
   const { pathname } = useLocation();
+  const enLigne = useEnLigne();
   useEffect(() => { initMusique(); }, []);
   const sortir = async () => { await supabase.auth.signOut(); setOpen(false); nav({ to: "/", replace: true }); };
   const retour = () => { if (window.history.length > 1) router.history.back(); else nav({ to: "/" }); };
   return (
     <div className="min-h-screen">
       {pathname === "/" && <Guide />}
+      {!enLigne && (
+        <div className="sticky top-0 z-40 bg-accent px-4 py-1.5 text-center text-xs font-semibold text-accent-foreground">
+          📡 Mode hors ligne — les quiz solo marchent, les duels nécessitent une connexion.
+        </div>
+      )}
       <header className="sticky top-0 z-30 border-b border-border bg-background/80 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-3xl items-center gap-3 px-4">
           <button data-guide="menu" aria-label="Ouvrir le menu" onClick={() => setOpen(true)} className="rounded-lg p-2 hover:bg-muted">
@@ -65,7 +72,11 @@ export function AppShell({ children, title }: { children: ReactNode; title?: str
               <button aria-label="Fermer" onClick={() => setOpen(false)} className="rounded-lg p-2 hover:bg-muted"><X className="h-5 w-5" /></button>
             </div>
             <div className="space-y-1">
-              {NAV.map(({ to, label, icon: Icon, tone }) => (
+              {NAV.map(({ to, label, icon: Icon, tone }) => (to === "/duel" && !enLigne) ? (
+                <span key={to} className="flex items-center gap-3 rounded-xl px-2 py-2 text-sm font-medium opacity-50">
+                  <span className={`icon-badge h-8 w-8 ${tone}`}><Icon className="h-4 w-4" /></span> {label} <span className="text-[10px]">(connexion requise)</span>
+                </span>
+              ) : (
                 <Link key={to} to={to} onClick={() => setOpen(false)} activeOptions={{ exact: true }}
                   className="flex items-center gap-3 rounded-xl px-2 py-2 text-sm font-medium hover:bg-muted"
                   activeProps={{ className: "bg-primary/10 text-primary" }}>
