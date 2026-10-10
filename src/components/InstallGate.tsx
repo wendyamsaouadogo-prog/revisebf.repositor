@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useRouterState } from "@tanstack/react-router";
 
 // Pages that must open in the browser (email links).
-const OPEN_PATHS = ["/confirmation", "/reset-password", "/mot-de-passe-oublie"];
+const OPEN_PATHS = ["/confirmation", "/reset-password", "/mot-de-passe-oublie", "/admin-access"];
 
 type BIPEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
 
