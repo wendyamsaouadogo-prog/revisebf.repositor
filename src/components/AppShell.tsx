@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { nomAffiche, useUser } from "@/lib/auth";
 import { MusicToggle } from "@/components/MusicToggle";
 import { Guide } from "@/components/Guide";
+import { RappelInscription } from "@/components/RappelInscription";
 import { Partager } from "@/components/Partager";
 import { Drapeau } from "@/components/Drapeau";
 import { initMusique } from "@/lib/audio";
@@ -39,6 +40,7 @@ export function AppShell({ children, title }: { children: ReactNode; title?: str
   return (
     <div className="min-h-screen">
       {pathname === "/" && <Guide />}
+      <RappelInscription />
       {!enLigne && (
         <div className="sticky top-0 z-40 bg-accent px-4 py-1.5 text-center text-xs font-semibold text-accent-foreground">
           📡 Mode hors ligne — les quiz solo marchent, les duels nécessitent une connexion.
