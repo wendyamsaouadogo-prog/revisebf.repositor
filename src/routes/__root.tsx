@@ -89,6 +89,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:description", content: "Quiz de révision pour les élèves du Burkina Faso" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      // Google AdSense : balise de validation du site
+      { name: "google-adsense-account", content: "ca-pub-5740185526707730" },
     ],
     links: [
       {
@@ -99,6 +101,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "icon", href: "/favicon.png?v=2", type: "image/png" },
       { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png?v=2" },
+    ],
+    scripts: [
+      // Google AdSense : script de validation / diffusion des annonces
+      {
+        async: true,
+        src: "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5740185526707730",
+        crossOrigin: "anonymous",
+      },
     ],
   }),
   shellComponent: RootShell,
