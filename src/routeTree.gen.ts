@@ -19,6 +19,7 @@ import { Route as ClassiqueRouteImport } from './routes/classique'
 import { Route as CompteRouteImport } from './routes/compte'
 import { Route as ConfidentialiteRouteImport } from './routes/confidentialite'
 import { Route as ConfirmationRouteImport } from './routes/confirmation'
+import { Route as CoursRouteImport } from './routes/cours'
 import { Route as DuelRouteImport } from './routes/duel'
 import { Route as MotDePasseOublieRouteImport } from './routes/mot-de-passe-oublie'
 import { Route as ParametresRouteImport } from './routes/parametres'
@@ -41,6 +42,11 @@ const AProposRoute = AProposRouteImport.update({
 const AideRoute = AideRouteImport.update({
   id: '/aide',
   path: '/aide',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CoursRoute = CoursRouteImport.update({
+  id: '/cours',
+  path: '/cours',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminAccessRoute = AdminAccessRouteImport.update({
@@ -123,6 +129,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/a-propos': typeof AProposRoute
   '/admin-access': typeof AdminAccessRoute
+  '/cours': typeof CoursRoute
   '/aide': typeof AideRoute
   '/auth': typeof AuthRoute
   '/classes': typeof ClassesRoute
@@ -143,6 +150,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/a-propos': typeof AProposRoute
   '/admin-access': typeof AdminAccessRoute
+  '/cours': typeof CoursRoute
   '/aide': typeof AideRoute
   '/auth': typeof AuthRoute
   '/classes': typeof ClassesRoute
@@ -164,6 +172,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/a-propos': typeof AProposRoute
   '/admin-access': typeof AdminAccessRoute
+  '/cours': typeof CoursRoute
   '/aide': typeof AideRoute
   '/auth': typeof AuthRoute
   '/classes': typeof ClassesRoute
@@ -186,6 +195,7 @@ export interface FileRouteTypes {
     | '/'
     | '/a-propos'
     | '/admin-access'
+    | '/cours'
     | '/aide'
     | '/auth'
     | '/classes'
@@ -206,6 +216,7 @@ export interface FileRouteTypes {
     | '/'
     | '/a-propos'
     | '/admin-access'
+    | '/cours'
     | '/aide'
     | '/auth'
     | '/classes'
@@ -226,6 +237,7 @@ export interface FileRouteTypes {
     | '/'
     | '/a-propos'
     | '/admin-access'
+    | '/cours'
     | '/aide'
     | '/auth'
     | '/classes'
@@ -247,6 +259,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AProposRoute: typeof AProposRoute
   AdminAccessRoute: typeof AdminAccessRoute
+  CoursRoute: typeof CoursRoute
   AideRoute: typeof AideRoute
   AuthRoute: typeof AuthRoute
   ClassesRoute: typeof ClassesRoute
@@ -285,6 +298,13 @@ declare module '@tanstack/react-router' {
       path: '/admin-access'
       fullPath: '/admin-access'
       preLoaderRoute: typeof AdminAccessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cours': {
+      id: '/cours'
+      path: '/cours'
+      fullPath: '/cours'
+      preLoaderRoute: typeof CoursRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/aide': {
@@ -399,6 +419,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AProposRoute: AProposRoute,
   AdminAccessRoute: AdminAccessRoute,
+  CoursRoute: CoursRoute,
   AideRoute: AideRoute,
   AuthRoute: AuthRoute,
   ClassesRoute: ClassesRoute,
