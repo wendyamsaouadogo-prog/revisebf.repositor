@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { BookOpen, GraduationCap, LayoutDashboard, LogOut, ShieldAlert, Users } from "lucide-react";
+import { Bell, BookOpen, GraduationCap, LayoutDashboard, LogOut, ShieldAlert, Users } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { identifiantVersEmail, nomAffiche, useUser } from "@/lib/auth";
 import { verifierAdmin } from "@/lib/admin";
@@ -8,6 +8,7 @@ import { AdminTableau } from "@/components/admin/AdminTableau";
 import { AdminUtilisateurs } from "@/components/admin/AdminUtilisateurs";
 import { AdminContenu } from "@/components/admin/AdminContenu";
 import { AdminCours } from "@/components/admin/AdminCours";
+import { AdminNotifications } from "@/components/admin/AdminNotifications";
 import type { User } from "@supabase/supabase-js";
 
 export const Route = createFileRoute("/admin-access")({
@@ -77,9 +78,10 @@ function Refuse({ nom }: { nom: string }) {
 
 const ONGLETS = [
   { id: "tableau", label: "Tableau", icon: LayoutDashboard },
-  { id: "utilisateurs", label: "Utilisateurs", icon: Users },
+  { id: "utilisateurs", label: "Élèves", icon: Users },
   { id: "contenu", label: "Quiz", icon: BookOpen },
   { id: "cours", label: "Cours", icon: GraduationCap },
+  { id: "notifs", label: "Notifs", icon: Bell },
 ] as const;
 
 function Panneau({ user }: { user: User }) {
@@ -96,9 +98,9 @@ function Panneau({ user }: { user: User }) {
           <button onClick={() => void supabase.auth.signOut()} className="pill !px-3 !py-1.5 text-xs" aria-label="Se déconnecter"><LogOut className="h-4 w-4" /></button>
         </div>
       </header>
-      <nav className="grid grid-cols-4 gap-2">
+      <nav className="grid grid-cols-5 gap-1.5">
         {ONGLETS.map(({ id, label, icon: Icon }) => (
-          <button key={id} onClick={() => setOnglet(id)} className={`pill flex items-center justify-center gap-1.5 !px-2 ${onglet === id ? "pill-on" : ""}`}>
+          <button key={id} onClick={() => setOnglet(id)} className={`pill flex flex-col items-center justify-center gap-0.5 !px-1 !py-2 text-[11px] ${onglet === id ? "pill-on" : ""}`}>
             <Icon className="h-4 w-4" />{label}
           </button>
         ))}
@@ -107,6 +109,7 @@ function Panneau({ user }: { user: User }) {
       {onglet === "utilisateurs" && <AdminUtilisateurs moiId={user.id} />}
       {onglet === "contenu" && <AdminContenu />}
       {onglet === "cours" && <AdminCours />}
+      {onglet === "notifs" && <AdminNotifications />}
     </div>
   );
 }
