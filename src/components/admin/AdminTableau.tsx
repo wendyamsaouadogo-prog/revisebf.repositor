@@ -4,6 +4,7 @@ import { compter, msg } from "@/lib/admin";
 
 type Stats = { eleves: number; nouveaux: number; parties: number; partiesSemaine: number; questions: number; matieres: number };
 type Inscrit = { id: string; nom: string; created_at: string };
+type Appareils = { total: number; installes: number; sansCompte: number; actifs7: number };
 type Partie = { id: string; classe: string; matiere: string; score: number; total: number; joue_le: string };
 
 const depuisJours = (n: number) => new Date(Date.now() - n * 86400000).toISOString();
@@ -14,6 +15,24 @@ export function AdminTableau() {
   const [inscrits, setInscrits] = useState<Inscrit[]>([]);
   const [parties, setParties] = useState<Partie[]>([]);
   const [erreur, setErreur] = useState("");
+  const [appareils, setAppareils] = useState<Appareils | null>(null);
+  const [appareilsErreur, setAppareilsErreur] = useState(false);
+
+  useEffect(() => {
+    let annule = false;
+    (async () => {
+      try {
+        const [total, installes, sansCompte, actifs7] = await Promise.all([
+          compter("appareils"),
+          compter("appareils", (q) => q.eq("installe", true)),
+          compter("appareils", (q) => q.is("user_id", null)),
+          compter("appareils", (q) => q.gte("derniere_vue", depuisJours(7))),
+        ]);
+        if (!annule) setAppareils({ total, installes, sansCompte, actifs7 });
+      } catch { if (!annule) setAppareilsErreur(true); }
+    })();
+    return () => { annule = true; };
+  }, []);
 
   useEffect(() => {
     let annule = false;
@@ -62,6 +81,23 @@ export function AdminTableau() {
           </div>
         ))}
       </div>
+      <section>
+        <h2 className="mb-2 font-display text-base font-bold">Appareils qui utilisent l'application</h2>
+        {appareilsErreur && <p className="card-soft text-sm text-destructive">Compteur indisponible : exécute supabase-appareils-v1.sql dans Supabase.</p>}
+        {appareils && (
+          <>
+            <div className="grid grid-cols-2 gap-3">
+              {([["Appareils au total", appareils.total], ["Application installée", appareils.installes], ["Sans compte (à convaincre)", appareils.sansCompte], ["Actifs (7 jours)", appareils.actifs7]] as [string, number][]).map(([titre, n]) => (
+                <div key={titre} className="feature-card">
+                  <p className="font-display text-2xl font-bold text-primary">{n.toLocaleString("fr-FR")}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">{titre}</p>
+                </div>
+              ))}
+            </div>
+            <p className="mt-2 text-xs text-muted-foreground">Chiffres approximatifs : un téléphone dont les données sont effacées compte comme un nouvel appareil. Le comptage commence quand chaque personne rouvre l'application après la mise à jour.</p>
+          </>
+        )}
+      </section>
       {stats.questions === 0 && (
         <p className="card-soft text-sm">La base ne contient pas encore de questions : l'application utilise le contenu intégré. Va dans l'onglet <b>Contenu</b> pour l'importer et pouvoir le modifier.</p>
       )}
