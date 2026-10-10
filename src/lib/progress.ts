@@ -8,6 +8,7 @@ export function getResultats(): Resultat[] {
 }
 export function saveResultat(r: Resultat) {
   localStorage.setItem(KEY, JSON.stringify([r, ...getResultats()].slice(0, 200)));
+  void import("@/lib/sync").then((m) => m.ajouterASynchroniser(r));
 }
 export function clearResultats() { localStorage.removeItem(KEY); }
 

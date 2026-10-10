@@ -9,6 +9,7 @@ import { getClasse, getMatiere, shuffle, type Question } from "@/data/curriculum
 import { supabase } from "@/integrations/supabase/client";
 import { nomAffiche, useUser } from "@/lib/auth";
 import { saveResultat } from "@/lib/progress";
+import { useEnLigne } from "@/lib/reseau";
 
 export const Route = createFileRoute("/duel")({
   head: () => ({ meta: [
@@ -27,10 +28,21 @@ const genCode = () => Array.from({ length: 6 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ2
 
 function Duel() {
   const { user, pret } = useUser();
+  const enLigne = useEnLigne();
   const [duelId, setDuelIdRaw] = useState<string | null>(null);
   useEffect(() => { const v = sessionStorage.getItem("duel-actif"); if (v) setDuelIdRaw(v); }, []);
   const setDuelId = (v: string | null) => { if (v) sessionStorage.setItem("duel-actif", v); else sessionStorage.removeItem("duel-actif"); setDuelIdRaw(v); };
 
+  if (!enLigne) return (
+    <AppShell>
+      <div className="card-soft space-y-3 text-center">
+        <div className="text-5xl">📡</div>
+        <h1 className="font-display text-2xl font-bold">Duel en ligne</h1>
+        <p className="text-sm text-muted-foreground">Les duels nécessitent une connexion. Reconnecte-toi à Internet pour jouer contre tes amis.</p>
+        <Link to="/classique" className="btn-primary w-full">Jouer en solo en attendant</Link>
+      </div>
+    </AppShell>
+  );
   if (!pret) return <AppShell><p className="text-sm text-muted-foreground">Chargement…</p></AppShell>;
   if (!user) return (
     <AppShell>

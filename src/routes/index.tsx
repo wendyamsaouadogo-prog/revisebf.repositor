@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Play, Swords, BookOpen, BarChart3, Settings, LifeBuoy, Sparkles, Trophy, Share2 } from "lucide-react";
 import { AppShell, Copyright } from "@/components/AppShell";
 import { Partager } from "@/components/Partager";
-import { CLASSES, TOTAL_QUESTIONS } from "@/data/curriculum";
+import { CLASSES, totalQuestions } from "@/data/curriculum";
 import eleves from "@/assets/eleves.jpg";
 
 export const Route = createFileRoute("/")({
@@ -34,7 +34,7 @@ function Index() {
           <p className="text-xs font-semibold uppercase tracking-widest opacity-85">Burkina Faso · 6e → Terminale</p>
           <h1 className="mt-2 font-display text-3xl font-bold leading-tight sm:text-4xl">« Réviser mieux, réussir ensemble. »</h1>
           <p className="mt-1 font-display text-sm font-semibold opacity-90">— ENOCK et amis</p>
-          <p className="mt-2 max-w-md text-sm opacity-90">{CLASSES.length} classes, {TOTAL_QUESTIONS.toLocaleString("fr-FR")} questions de QCM et de Vrai/Faux, classées par matière et par leçon.</p>
+          <p className="mt-2 max-w-md text-sm opacity-90">{CLASSES.length} classes, {totalQuestions().toLocaleString("fr-FR")} questions de QCM et de Vrai/Faux, classées par matière et par leçon.</p>
           <div className="mt-5 flex flex-wrap gap-2">
             <Link to="/classique" className="btn-hero">Commencer</Link>
             <Link to="/duel" className="btn-hero-ghost">Lancer un duel</Link>

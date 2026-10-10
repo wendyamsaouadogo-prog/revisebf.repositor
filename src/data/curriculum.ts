@@ -4,8 +4,8 @@
 // V = [affirmation, vrai/faux]                     (Vrai/Faux)
 
 export type Question =
-  | { type: "qcm"; q: string; options: string[]; answer: number; lecon: string }
-  | { type: "vf"; q: string; answer: boolean; lecon: string };
+  | { type: "qcm"; q: string; options: string[]; answer: number; lecon: string; explication?: string | undefined }
+  | { type: "vf"; q: string; answer: boolean; lecon: string; explication?: string | undefined };
 
 export type Lecon = { id: string; titre: string };
 export type Matiere = { id: string; nom: string; emoji: string; lecons: Lecon[]; questions: Question[] };
@@ -206,11 +206,17 @@ function completer(classes: Classe[]): Classe[] {
   });
 }
 
-export const CLASSES: Classe[] = fusionner(completer(BASE));
+/** Contenu intégré à l'application (repli quand la base est vide ou injoignable). */
+export const CLASSES_INTEGREES: Classe[] = fusionner(completer(BASE));
+/** Contenu courant : remplacé par celui de la base de données dès qu'il est chargé. */
+export let CLASSES: Classe[] = CLASSES_INTEGREES;
+const ecouteurs = new Set<() => void>();
+export function setClasses(c: Classe[]) { CLASSES = c; ecouteurs.forEach((l) => l()); }
+export function onClasses(l: () => void) { ecouteurs.add(l); return () => { ecouteurs.delete(l); }; }
 
 export const getClasse = (id: string) => CLASSES.find((c) => c.id === id);
 export const getMatiere = (c: string, m: string) => getClasse(c)?.matieres.find((x) => x.id === m);
-export const TOTAL_QUESTIONS = CLASSES.reduce((n, c) => n + c.matieres.reduce((k, m) => k + m.questions.length, 0), 0);
+export const totalQuestions = () => CLASSES.reduce((n, c) => n + c.matieres.reduce((k, m) => k + m.questions.length, 0), 0);
 
 export function shuffle<T>(a: T[]): T[] {
   const r = [...a];
