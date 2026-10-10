@@ -18,3 +18,8 @@
 - [x] Partager l'application (accueil, menu, paramètres)
 - [x] Boutons Retour / Accueil sur chaque page
 - [x] Leçons de philosophie manquantes (2nde, 1ère, Terminale)
+- [ ] Mode hors ligne (cache appli + questions en local, résultats synchronisés, duel désactivé hors ligne, bandeau)
+- [ ] Notifications pro (jetons en base, état du bouton, désactivation, rappels quotidiens + inactivité via cron, clic → questionnaires)
+- [ ] Guide : vu enregistré en base + local, étapes notifications / hors ligne
+- [ ] Espace admin /admin-access (rôles, tableau de bord, notifications, matières/leçons/questions, utilisateurs, textes)
+- [ ] Contenu lu depuis la base (repli sur le contenu intégré)
