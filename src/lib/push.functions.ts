@@ -1,68 +1,79 @@
 import { createServerFn } from "@tanstack/react-start";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { validerAnnonce } from "@/lib/notif-validation";
 
-const GATEWAY_URL = "https://connector-gateway.lovable.dev/firebase_messaging";
+// Client Supabase « souple » : les nouvelles tables ne sont pas dans les types générés.
+type Souple = {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  from: (t: string) => any;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  rpc: (f: string, a?: object) => Promise<{ data: any; error: { message: string } | null }>;
+};
 
-function b64url(buf: ArrayBuffer | Uint8Array | string) {
-  const bytes = typeof buf === "string" ? new TextEncoder().encode(buf) : new Uint8Array(buf);
-  let s = "";
-  bytes.forEach((b) => (s += String.fromCharCode(b)));
-  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-}
-
-/** Jeton Google à partir du compte de service Firebase (utilisé sur Vercel). */
-async function googleToken(sa: { client_email: string; private_key: string }) {
-  const now = Math.floor(Date.now() / 1000);
-  const head = b64url(JSON.stringify({ alg: "RS256", typ: "JWT" }));
-  const claim = b64url(JSON.stringify({
-    iss: sa.client_email, scope: "https://www.googleapis.com/auth/firebase.messaging",
-    aud: "https://oauth2.googleapis.com/token", iat: now, exp: now + 3600,
-  }));
-  const pem = sa.private_key.replace(/\\n/g, "\n").replace(/-----[^-]+-----/g, "").replace(/\s/g, "");
-  const der = Uint8Array.from(atob(pem), (c) => c.charCodeAt(0));
-  const key = await crypto.subtle.importKey("pkcs8", der, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
-  const sig = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(`${head}.${claim}`));
-  const res = await fetch("https://oauth2.googleapis.com/token", {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion: `${head}.${claim}.${b64url(sig)}` }),
-  });
-  if (!res.ok) throw new Error(`Connexion Google échouée [${res.status}]: ${await res.text()}`);
-  return (await res.json()).access_token as string;
-}
-
+/** Notification de test envoyée à SON propre téléphone (texte fixe : impossible de s'en servir pour spammer). */
 export const envoyerNotification = createServerFn({ method: "POST" })
-  .inputValidator((d: { token: string; title: string; body: string }) => {
+  .inputValidator((d: { token: string }) => {
     if (typeof d?.token !== "string" || d.token.length < 20 || d.token.length > 4096) throw new Error("Jeton invalide");
-    return { token: d.token, title: String(d.title).slice(0, 100), body: String(d.body).slice(0, 300) };
+    return { token: d.token };
   })
   .handler(async ({ data }) => {
-    const message = {
-      token: data.token,
-      notification: { title: data.title, body: data.body },
-      android: { priority: "high", notification: { sound: "default" } },
-      webpush: { notification: { icon: "/icon-192.png", badge: "/icon-192.png", silent: false, vibrate: [200, 100, 200] } },
-    };
-    const saJson = process.env["FIREBASE_SERVICE_ACCOUNT"];
-    let res: Response;
-    if (saJson) {
-      // Vercel : envoi direct à Firebase avec le compte de service.
-      const sa = JSON.parse(saJson);
-      const token = await googleToken(sa);
-      res = await fetch(`https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send`, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ message }),
-      });
-    } else {
-      const key = process.env["LOVABLE_API_KEY"];
-      const conn = process.env["FIREBASE_MESSAGING_API_KEY"];
-      if (!key || !conn) throw new Error("Notifications non configurées sur le serveur (FIREBASE_SERVICE_ACCOUNT manquant)");
-      res = await fetch(`${GATEWAY_URL}/v1/projects/_/messages:send`, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${key}`, "X-Connection-Api-Key": conn, "Content-Type": "application/json" },
-        body: JSON.stringify({ message }),
+    const { lireCompteService, envoyerAJetons } = await import("@/lib/fcm.server");
+    const sa = lireCompteService();
+    if (!sa) throw new Error("Le serveur n'est pas encore configuré pour les notifications (variable FIREBASE_SERVICE_ACCOUNT manquante sur Vercel).");
+    const b = await envoyerAJetons(sa, [data.token], { titre: "RéviseBF", message: "Les notifications fonctionnent 🎉", url: "/" });
+    if (b.envoyes < 1) throw new Error(`Envoi échoué ${b.premiereErreur ?? ""}`.trim());
+    return { ok: true };
+  });
+
+/** Contrôle réservé à l'administrateur : le serveur est-il prêt à envoyer ? (aucun secret n'est renvoyé) */
+export const etatNotificationsServeur = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const sb = context.supabase as unknown as Souple;
+    const { data: admin } = await sb.rpc("has_role", { _user_id: context.userId, _role: "admin" });
+    if (admin !== true) throw new Error("Réservé aux administrateurs");
+    const { lireCompteService } = await import("@/lib/fcm.server");
+    try {
+      const sa = lireCompteService();
+      return { configure: !!sa, projet: sa?.project_id ?? null, probleme: null as string | null };
+    } catch (e) {
+      return { configure: false, projet: null, probleme: e instanceof Error ? e.message : String(e) };
+    }
+  });
+
+/** Envoie une annonce aux téléphones choisis. Réservé à l'administrateur (vérifié ici ET par les règles de la base). */
+export const diffuserNotification = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => validerAnnonce(d))
+  .handler(async ({ data, context }) => {
+    const sb = context.supabase as unknown as Souple;
+    const { data: admin } = await sb.rpc("has_role", { _user_id: context.userId, _role: "admin" });
+    if (admin !== true) throw new Error("Réservé aux administrateurs");
+
+    const { lireCompteService, envoyerAJetons } = await import("@/lib/fcm.server");
+    const sa = lireCompteService();
+    if (!sa) throw new Error("Le serveur n'est pas configuré : ajoute la variable FIREBASE_SERVICE_ACCOUNT sur Vercel puis redéploie.");
+
+    let q = sb.from("push_tokens").select("token").eq("actif", true).limit(3000);
+    if (data.cible === "inscrits") q = q.not("user_id", "is", null);
+    else if (data.cible === "visiteurs") q = q.is("user_id", null);
+    else if (data.cible === "moi") q = q.eq("user_id", context.userId);
+    const { data: lignes, error } = await q;
+    if (error) throw new Error(error.message);
+    const jetons = [...new Set(((lignes ?? []) as { token: string }[]).map((l) => l.token))];
+    if (jetons.length === 0) {
+      throw new Error(data.cible === "moi"
+        ? "Aucun jeton pour ton compte : active d'abord les notifications dans les paramètres de l'application, sur ce téléphone, en étant connecté."
+        : "Aucun téléphone n'a encore activé les notifications pour cette cible.");
+    }
+
+    const bilan = await envoyerAJetons(sa, jetons, { titre: data.titre, message: data.message, url: data.lien });
+
+    if (bilan.invalides.length) await sb.from("push_tokens").delete().in("token", bilan.invalides);
+    if (data.cible !== "moi") {
+      await sb.from("notifications_log").insert({
+        titre: data.titre, message: data.message, lien: data.lien, cible: data.cible, envoyes: bilan.envoyes, auteur: context.userId,
       });
     }
-    if (!res.ok) throw new Error(`Envoi échoué [${res.status}]: ${await res.text()}`);
-    return { ok: true };
+    return { total: jetons.length, envoyes: bilan.envoyes, echecs: bilan.echecs, supprimes: bilan.invalides.length, restants: bilan.restants, erreur: bilan.premiereErreur };
   });
