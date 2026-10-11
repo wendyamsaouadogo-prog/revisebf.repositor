@@ -201,6 +201,21 @@ const TYPES: { id: TypeRessource; label: string; icon: typeof Video }[] = [
 ];
 const ETIQUETTE: Record<TypeRessource, string> = { video: "Vidéo", pdf: "PDF", image: "Photo", texte: "Texte" };
 
+function Lecteurs({ leconId }: { leconId: string }) {
+  const [n, setN] = useState<number | null>(null);
+  const [err, setErr] = useState(false);
+  useEffect(() => {
+    db.from("cours_vues").select("user_id", { count: "exact", head: true }).eq("lecon_id", leconId)
+      .then(({ count, error }) => { if (error) setErr(true); else setN(count ?? 0); });
+  }, [leconId]);
+  return (
+    <div className="card-soft flex items-center justify-between">
+      <span className="flex items-center gap-2 text-sm font-semibold"><Eye className="h-4 w-4 text-primary" /> Élèves ayant lu ce cours</span>
+      <span className="font-display text-xl font-bold text-primary">{err ? "—" : n ?? "…"}</span>
+    </div>
+  );
+}
+
 function VueRessources({ lecon, classe, matiere }: { lecon: LeconCours; classe: string; matiere: string }) {
   const { items, erreur, recharger } = useListe<Ressource>(() => lireTable("cours_ressources", (q) => q.eq("lecon_id", lecon.id)), lecon.id);
   const agir = async (fn: () => Promise<unknown>) => { try { await fn(); await recharger(); } catch (e) { window.alert(msg(e)); } };
@@ -208,6 +223,7 @@ function VueRessources({ lecon, classe, matiere }: { lecon: LeconCours; classe: 
   if (!items) return <p className="text-sm text-muted-foreground">Chargement…</p>;
   return (
     <div className="space-y-3">
+      <Lecteurs leconId={lecon.id} />
       <Link to="/cours" search={{ classe, matiere, lecon: lecon.id }} className="btn-ghost w-full"><Eye className="h-4 w-4" /> Voir comme un élève</Link>
       {items.length === 0 && <p className="text-sm text-muted-foreground">Aucun contenu dans cette leçon. Ajoute une vidéo, un PDF, des photos ou du texte ci-dessous.</p>}
       {items.map((r, i) => (

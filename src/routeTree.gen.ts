@@ -39,19 +39,14 @@ const AProposRoute = AProposRouteImport.update({
   path: '/a-propos',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AideRoute = AideRouteImport.update({
-  id: '/aide',
-  path: '/aide',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CoursRoute = CoursRouteImport.update({
-  id: '/cours',
-  path: '/cours',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AdminAccessRoute = AdminAccessRouteImport.update({
   id: '/admin-access',
   path: '/admin-access',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AideRoute = AideRouteImport.update({
+  id: '/aide',
+  path: '/aide',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -82,6 +77,11 @@ const ConfidentialiteRoute = ConfidentialiteRouteImport.update({
 const ConfirmationRoute = ConfirmationRouteImport.update({
   id: '/confirmation',
   path: '/confirmation',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CoursRoute = CoursRouteImport.update({
+  id: '/cours',
+  path: '/cours',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DuelRoute = DuelRouteImport.update({
@@ -129,7 +129,6 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/a-propos': typeof AProposRoute
   '/admin-access': typeof AdminAccessRoute
-  '/cours': typeof CoursRoute
   '/aide': typeof AideRoute
   '/auth': typeof AuthRoute
   '/classes': typeof ClassesRoute
@@ -137,6 +136,7 @@ export interface FileRoutesByFullPath {
   '/compte': typeof CompteRoute
   '/confidentialite': typeof ConfidentialiteRoute
   '/confirmation': typeof ConfirmationRoute
+  '/cours': typeof CoursRoute
   '/duel': typeof DuelRoute
   '/mot-de-passe-oublie': typeof MotDePasseOublieRoute
   '/parametres': typeof ParametresRoute
@@ -150,7 +150,6 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/a-propos': typeof AProposRoute
   '/admin-access': typeof AdminAccessRoute
-  '/cours': typeof CoursRoute
   '/aide': typeof AideRoute
   '/auth': typeof AuthRoute
   '/classes': typeof ClassesRoute
@@ -158,6 +157,7 @@ export interface FileRoutesByTo {
   '/compte': typeof CompteRoute
   '/confidentialite': typeof ConfidentialiteRoute
   '/confirmation': typeof ConfirmationRoute
+  '/cours': typeof CoursRoute
   '/duel': typeof DuelRoute
   '/mot-de-passe-oublie': typeof MotDePasseOublieRoute
   '/parametres': typeof ParametresRoute
@@ -172,7 +172,6 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/a-propos': typeof AProposRoute
   '/admin-access': typeof AdminAccessRoute
-  '/cours': typeof CoursRoute
   '/aide': typeof AideRoute
   '/auth': typeof AuthRoute
   '/classes': typeof ClassesRoute
@@ -180,6 +179,7 @@ export interface FileRoutesById {
   '/compte': typeof CompteRoute
   '/confidentialite': typeof ConfidentialiteRoute
   '/confirmation': typeof ConfirmationRoute
+  '/cours': typeof CoursRoute
   '/duel': typeof DuelRoute
   '/mot-de-passe-oublie': typeof MotDePasseOublieRoute
   '/parametres': typeof ParametresRoute
@@ -195,7 +195,6 @@ export interface FileRouteTypes {
     | '/'
     | '/a-propos'
     | '/admin-access'
-    | '/cours'
     | '/aide'
     | '/auth'
     | '/classes'
@@ -203,6 +202,7 @@ export interface FileRouteTypes {
     | '/compte'
     | '/confidentialite'
     | '/confirmation'
+    | '/cours'
     | '/duel'
     | '/mot-de-passe-oublie'
     | '/parametres'
@@ -216,7 +216,6 @@ export interface FileRouteTypes {
     | '/'
     | '/a-propos'
     | '/admin-access'
-    | '/cours'
     | '/aide'
     | '/auth'
     | '/classes'
@@ -224,6 +223,7 @@ export interface FileRouteTypes {
     | '/compte'
     | '/confidentialite'
     | '/confirmation'
+    | '/cours'
     | '/duel'
     | '/mot-de-passe-oublie'
     | '/parametres'
@@ -237,7 +237,6 @@ export interface FileRouteTypes {
     | '/'
     | '/a-propos'
     | '/admin-access'
-    | '/cours'
     | '/aide'
     | '/auth'
     | '/classes'
@@ -245,6 +244,7 @@ export interface FileRouteTypes {
     | '/compte'
     | '/confidentialite'
     | '/confirmation'
+    | '/cours'
     | '/duel'
     | '/mot-de-passe-oublie'
     | '/parametres'
@@ -259,7 +259,6 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AProposRoute: typeof AProposRoute
   AdminAccessRoute: typeof AdminAccessRoute
-  CoursRoute: typeof CoursRoute
   AideRoute: typeof AideRoute
   AuthRoute: typeof AuthRoute
   ClassesRoute: typeof ClassesRoute
@@ -267,6 +266,7 @@ export interface RootRouteChildren {
   CompteRoute: typeof CompteRoute
   ConfidentialiteRoute: typeof ConfidentialiteRoute
   ConfirmationRoute: typeof ConfirmationRoute
+  CoursRoute: typeof CoursRoute
   DuelRoute: typeof DuelRoute
   MotDePasseOublieRoute: typeof MotDePasseOublieRoute
   ParametresRoute: typeof ParametresRoute
@@ -298,13 +298,6 @@ declare module '@tanstack/react-router' {
       path: '/admin-access'
       fullPath: '/admin-access'
       preLoaderRoute: typeof AdminAccessRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/cours': {
-      id: '/cours'
-      path: '/cours'
-      fullPath: '/cours'
-      preLoaderRoute: typeof CoursRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/aide': {
@@ -354,6 +347,13 @@ declare module '@tanstack/react-router' {
       path: '/confirmation'
       fullPath: '/confirmation'
       preLoaderRoute: typeof ConfirmationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cours': {
+      id: '/cours'
+      path: '/cours'
+      fullPath: '/cours'
+      preLoaderRoute: typeof CoursRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/duel': {
@@ -419,7 +419,6 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AProposRoute: AProposRoute,
   AdminAccessRoute: AdminAccessRoute,
-  CoursRoute: CoursRoute,
   AideRoute: AideRoute,
   AuthRoute: AuthRoute,
   ClassesRoute: ClassesRoute,
@@ -427,6 +426,7 @@ const rootRouteChildren: RootRouteChildren = {
   CompteRoute: CompteRoute,
   ConfidentialiteRoute: ConfidentialiteRoute,
   ConfirmationRoute: ConfirmationRoute,
+  CoursRoute: CoursRoute,
   DuelRoute: DuelRoute,
   MotDePasseOublieRoute: MotDePasseOublieRoute,
   ParametresRoute: ParametresRoute,
