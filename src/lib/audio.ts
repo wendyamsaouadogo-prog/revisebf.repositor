@@ -76,6 +76,7 @@ function arreterEffets() {
 /** On quitte l'application : plus aucun son. */
 function toutCouper() {
   arreterEffets();
+  arreterMusique(); // double sécurité : même si le téléphone ignore « suspend », plus aucune source ne joue
   secours?.pause();
   void ctx?.suspend().catch(() => {});
 }
