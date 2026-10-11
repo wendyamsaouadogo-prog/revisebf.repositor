@@ -3,10 +3,28 @@ import { ExternalLink, FileText } from "lucide-react";
 import { analyserTexte } from "@/lib/cours-texte";
 import { lienTemporaire, lireLienVideo, type Ressource } from "@/lib/cours";
 
+/** true tant que l'application est au premier plan (false dès qu'on la quitte). */
+function usePremierPlan() {
+  const [visible, setVisible] = useState(true);
+  useEffect(() => {
+    const maj = () => setVisible(document.visibilityState === "visible");
+    maj();
+    document.addEventListener("visibilitychange", maj);
+    return () => document.removeEventListener("visibilitychange", maj);
+  }, []);
+  return visible;
+}
+
 /** Affiche une ressource d'un cours : vidéo, PDF, photo/page manuscrite ou texte. */
 export function RessourceCours({ r }: { r: Ressource }) {
   const [lien, setLien] = useState<string | null>(null);
   const [erreur, setErreur] = useState("");
+  const premierPlan = usePremierPlan();
+
+  // On quitte l'application : les vidéos s'arrêtent (pas de son en arrière-plan).
+  useEffect(() => {
+    if (!premierPlan) document.querySelectorAll("video").forEach((v) => v.pause());
+  }, [premierPlan]);
 
   useEffect(() => {
     if (!r.chemin) { setLien(null); return; }
@@ -42,7 +60,7 @@ export function RessourceCours({ r }: { r: Ressource }) {
         {titre}
         {externe?.genre === "iframe" && (
           <div className="aspect-video overflow-hidden rounded-xl bg-black">
-            <iframe src={externe.src} title={r.titre || "Vidéo du cours"} className="h-full w-full" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
+            {!premierPlan ? <div className="flex h-full items-center justify-center text-sm text-white/70">Vidéo en pause</div> : <iframe src={externe.src} title={r.titre || "Vidéo du cours"} className="h-full w-full" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />}
           </div>
         )}
         {externe?.genre === "direct" && <video src={externe.src} controls playsInline preload="metadata" className="w-full rounded-xl bg-black" />}
