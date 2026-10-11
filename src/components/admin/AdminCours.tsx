@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { cheminsInseres } from "@/lib/cours-texte";
 import { ArrowDown, ArrowLeft, ArrowUp, ChevronRight, Eye, EyeOff, FileText, Image as ImageIcon, Pencil, Plus, Trash2, Type, Video } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { db } from "@/lib/db";
@@ -158,8 +159,12 @@ async function supprimerChapitre(id: string) {
   if (error) throw error;
 }
 async function viderFichiersLecon(leconId: string) {
-  const { data } = await db.from("cours_ressources").select("chemin").eq("lecon_id", leconId).not("chemin", "is", null);
-  for (const r of (data ?? []) as { chemin: string }[]) await supprimerFichier(r.chemin);
+  const { data } = await db.from("cours_ressources").select("chemin, contenu").eq("lecon_id", leconId);
+  for (const r of (data ?? []) as { chemin: string | null; contenu: string | null }[]) await viderFichiersRessource(r);
+}
+async function viderFichiersRessource(r: { chemin: string | null; contenu: string | null }) {
+  if (r.chemin) await supprimerFichier(r.chemin);
+  for (const c of cheminsInseres(r.contenu ?? "")) await supprimerFichier(c);
 }
 
 /* ---------- leçons ---------- */
@@ -211,7 +216,7 @@ function VueRessources({ lecon, classe, matiere }: { lecon: LeconCours; classe: 
           <span className="min-w-0 flex-1 truncate text-sm">{r.titre || (r.type === "texte" ? (r.contenu ?? "").slice(0, 40) : r.url ?? r.chemin?.split("/").pop() ?? "—")}</span>
           <button aria-label="Monter" disabled={i === 0} onClick={() => void agir(() => deplacer("cours_ressources", items, i, -1))} className="rounded-lg p-2 hover:bg-muted disabled:opacity-30"><ArrowUp className="h-4 w-4" /></button>
           <button aria-label="Descendre" disabled={i === items.length - 1} onClick={() => void agir(() => deplacer("cours_ressources", items, i, 1))} className="rounded-lg p-2 hover:bg-muted disabled:opacity-30"><ArrowDown className="h-4 w-4" /></button>
-          <button aria-label="Supprimer" onClick={() => { if (window.confirm("Supprimer ce contenu ?")) void agir(async () => { if (r.chemin) await supprimerFichier(r.chemin); const { error } = await db.from("cours_ressources").delete().eq("id", r.id); if (error) throw error; }); }} className="rounded-lg p-2 text-destructive hover:bg-muted"><Trash2 className="h-4 w-4" /></button>
+          <button aria-label="Supprimer" onClick={() => { if (window.confirm("Supprimer ce contenu ?")) void agir(async () => { await viderFichiersRessource(r); const { error } = await db.from("cours_ressources").delete().eq("id", r.id); if (error) throw error; }); }} className="rounded-lg p-2 text-destructive hover:bg-muted"><Trash2 className="h-4 w-4" /></button>
         </div>
       ))}
       <FormRessource leconId={lecon.id} ordreDepart={prochainOrdre(items)} onFini={recharger} />
@@ -224,8 +229,40 @@ function FormRessource({ leconId, ordreDepart, onFini }: { leconId: string; ordr
   const [titre, setTitre] = useState(""); const [lien, setLien] = useState(""); const [texte, setTexte] = useState("");
   const [fichiers, setFichiers] = useState<File[]>([]); const [cleInput, setCleInput] = useState(0);
   const [etat, setEtat] = useState(""); const [err, setErr] = useState(""); const [occupe, setOccupe] = useState(false);
+  const [description, setDescription] = useState("");
+  const zone = useRef<HTMLTextAreaElement>(null);
+  const choixMedia = useRef<HTMLInputElement>(null);
+  const [genreMedia, setGenreMedia] = useState<"photo" | "video">("photo");
 
-  const choisirType = (t: TypeRessource) => { setType(t); setErr(""); setEtat(""); setFichiers([]); setCleInput((k) => k + 1); };
+  /** Insère une ligne [photo: …] ou [video: …] à l'endroit du curseur. */
+  const inserer = (balise: string) => {
+    const el = zone.current; const pos = el ? el.selectionStart : texte.length;
+    const avant = texte.slice(0, pos); const apres = texte.slice(pos);
+    const ligne = `${avant && !avant.endsWith("\n") ? "\n" : ""}${balise}\n`;
+    setTexte(avant + ligne + apres);
+    requestAnimationFrame(() => { if (el) { el.focus(); const p = pos + ligne.length; el.setSelectionRange(p, p); } });
+  };
+  const insererFichier = async (f: File | undefined) => {
+    if (!f) return;
+    setErr(""); setOccupe(true); setEtat("Envoi de l'illustration…");
+    try {
+      let corps: Blob = f; let nom = f.name;
+      if (genreMedia === "photo") { const r = await reduirePhoto(f); corps = r.blob; nom = `illustration.${r.ext}`; }
+      const chemin = await envoyerFichier(leconId, corps, nom);
+      const legende = window.prompt("Légende (facultatif) :", "") ?? "";
+      inserer(`[${genreMedia}: ${chemin}${legende.trim() ? ` | ${legende.trim()}` : ""}]`);
+      setEtat("✅ Illustration insérée dans le texte.");
+    } catch (e) { setErr(msg(e)); setEtat(""); } finally { setOccupe(false); if (choixMedia.current) choixMedia.current.value = ""; }
+  };
+  const insererLienVideo = () => {
+    const l = window.prompt("Lien de la vidéo (YouTube, Vimeo ou .mp4) :", "");
+    if (!l) return;
+    if (!lireLienVideo(l)) return setErr("Lien non reconnu. Colle un lien YouTube, Vimeo ou un fichier .mp4.");
+    const legende = window.prompt("Légende (facultatif) :", "") ?? "";
+    inserer(`[video: ${l.trim()}${legende.trim() ? ` | ${legende.trim()}` : ""}]`);
+  };
+
+  const choisirType = (t: TypeRessource) => { setType(t); setErr(""); setDescription(""); setEtat(""); setFichiers([]); setCleInput((k) => k + 1); };
   const accept = type === "pdf" ? "application/pdf" : type === "image" ? "image/*" : "video/*";
 
   const ajouter = async () => {
@@ -238,7 +275,7 @@ function FormRessource({ leconId, ordreDepart, onFini }: { leconId: string; ordr
         if (error) throw error;
       } else if (type === "video" && !fichiers.length) {
         if (!lireLienVideo(lien)) return setErr("Lien non reconnu. Colle un lien YouTube, Vimeo ou un fichier .mp4.");
-        const { error } = await db.from("cours_ressources").insert({ lecon_id: leconId, type, titre: titre.trim(), url: lien.trim(), ordre: ordreDepart });
+        const { error } = await db.from("cours_ressources").insert({ lecon_id: leconId, type, titre: titre.trim(), url: lien.trim(), contenu: description.trim() || null, ordre: ordreDepart });
         if (error) throw error;
       } else {
         if (!fichiers.length) return setErr(type === "video" ? "Colle un lien ou choisis un fichier vidéo." : "Choisis au moins un fichier.");
@@ -253,12 +290,12 @@ function FormRessource({ leconId, ordreDepart, onFini }: { leconId: string; ordr
           const chemin = await envoyerFichier(leconId, corps, nom);
           envoyes.push(chemin);
           const nomAffiche = titre.trim() ? (fichiers.length > 1 ? `${titre.trim()} ${i + 1}` : titre.trim()) : type === "image" ? `Page ${i + 1}` : f.name.replace(/\.[^.]+$/, "");
-          const { error } = await db.from("cours_ressources").insert({ lecon_id: leconId, type, titre: nomAffiche, chemin, ordre: ordre++ });
+          const { error } = await db.from("cours_ressources").insert({ lecon_id: leconId, type, titre: nomAffiche, chemin, contenu: i === 0 && description.trim() ? description.trim() : null, ordre: ordre++ });
           if (error) throw error;
           envoyes.pop(); // enregistré avec succès : on ne le supprime plus
         }
       }
-      setTitre(""); setLien(""); setTexte(""); setFichiers([]); setCleInput((k) => k + 1); setEtat("✅ Ajouté.");
+      setTitre(""); setLien(""); setTexte(""); setDescription(""); setFichiers([]); setCleInput((k) => k + 1); setEtat("✅ Ajouté.");
       await onFini();
     } catch (e) {
       for (const c of envoyes) await supprimerFichier(c);
@@ -283,11 +320,21 @@ function FormRessource({ leconId, ordreDepart, onFini }: { leconId: string; ordr
       )}
       {type === "texte" ? (
         <>
-          <textarea className="input min-h-40" placeholder={"# Grand titre\n## Sous-titre\n- une puce\n\nUn paragraphe de cours…"} value={texte} onChange={(e) => setTexte(e.target.value)} />
-          <p className="text-xs text-muted-foreground"># titre · ## sous-titre · - puce · ligne vide = nouveau paragraphe</p>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" disabled={occupe} onClick={() => { setGenreMedia("photo"); choixMedia.current?.setAttribute("accept", "image/*"); choixMedia.current?.click(); }} className="pill flex items-center gap-1 text-xs"><ImageIcon className="h-3.5 w-3.5" /> Insérer une photo</button>
+            <button type="button" disabled={occupe} onClick={() => { setGenreMedia("video"); choixMedia.current?.setAttribute("accept", "video/*"); choixMedia.current?.click(); }} className="pill flex items-center gap-1 text-xs"><Video className="h-3.5 w-3.5" /> Insérer une vidéo (fichier)</button>
+            <button type="button" disabled={occupe} onClick={insererLienVideo} className="pill flex items-center gap-1 text-xs"><Video className="h-3.5 w-3.5" /> Insérer une vidéo (lien)</button>
+            <input ref={choixMedia} type="file" className="hidden" onChange={(e) => void insererFichier(e.target.files?.[0])} />
+          </div>
+          <textarea ref={zone} className="input min-h-40" placeholder={"# Grand titre\n## Sous-titre\n- une puce\n\nUn paragraphe de cours…"} value={texte} onChange={(e) => setTexte(e.target.value)} />
+          <p className="text-xs text-muted-foreground"># titre · ## sous-titre · - puce · ligne vide = nouveau paragraphe. Place le curseur où tu veux l'illustration, puis touche « Insérer » : elle apparaîtra à cet endroit pour l'élève.</p>
         </>
       ) : (
         <input key={cleInput} type="file" accept={accept} multiple={type === "image"} className="input" onChange={(e) => setFichiers(Array.from(e.target.files ?? []))} />
+      )}
+      {type !== "texte" && (
+        <textarea className="input min-h-24" value={description} onChange={(e) => setDescription(e.target.value)}
+          placeholder={type === "pdf" ? "Description du PDF (facultatif) : ce qu'il contient, comment l'utiliser…" : type === "video" ? "Description de la vidéo (facultatif) : ce que l'élève va apprendre…" : "Texte accompagnant les photos (facultatif) : explications, résumé…"} />
       )}
       {type === "image" && <p className="text-xs text-muted-foreground">Tu peux choisir plusieurs photos : une page par photo, dans l'ordre choisi. Elles sont réduites automatiquement pour charger vite.</p>}
       {err && <p className="text-sm text-destructive">{err}</p>}
