@@ -53,7 +53,7 @@ function Texte({ brut, premierPlan }: { brut: string; premierPlan: boolean }) {
         : b.t === "h2" ? <h5 key={i} className="pt-1 font-display text-base font-bold">{b.texte}</h5>
         : b.t === "ul" ? <ul key={i} className="list-disc space-y-1 pl-5">{b.items.map((x, j) => <li key={j}>{x}</li>)}</ul>
         : b.t === "photo" || b.t === "video" ? <MediaInsere key={i} genre={b.t} src={b.src} legende={b.legende} premierPlan={premierPlan} />
-        : <p key={i} className="whitespace-pre-wrap">{b.texte}</p>)}
+        : <p key={i} className="whitespace-pre-wrap">{"texte" in b ? b.texte : ""}</p>)}
     </div>
   );
 }
