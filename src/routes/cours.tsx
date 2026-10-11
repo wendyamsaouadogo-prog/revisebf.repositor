@@ -9,6 +9,8 @@ import { useUser } from "@/lib/auth";
 import { useEnLigne } from "@/lib/reseau";
 import { msg } from "@/lib/admin";
 import { lireTable, type Chapitre, type LeconCours, type Ressource } from "@/lib/cours";
+import { marquerVue, PARTAGES_REQUIS, usePartages } from "@/lib/partage";
+import { Partager } from "@/components/Partager";
 
 export const Route = createFileRoute("/cours")({
   validateSearch: (s: Record<string, unknown>) => ({
@@ -151,6 +153,26 @@ function VueChapitres({ classe, matiere }: { classe: string; matiere: string }) 
 }
 
 function VueLecon({ id }: { id: string }) {
+  const { user } = useUser();
+  const partages = usePartages(user?.id);
+  const debloque = partages >= PARTAGES_REQUIS;
+  useEffect(() => { if (debloque && user) void marquerVue(id, user.id); }, [debloque, id, user]);
+  if (!debloque) return (
+    <div className="space-y-3">
+      <div className="card-soft space-y-2 text-center">
+        <Lock className="mx-auto h-8 w-8 text-primary" />
+        <p className="font-semibold">Partage RéviseBF pour débloquer les cours</p>
+        <p className="text-sm text-muted-foreground">Envoie le lien de l'application à au moins {PARTAGES_REQUIS} amis pour lire ce cours.</p>
+        <p className="font-display text-2xl font-bold text-primary">{partages} / {PARTAGES_REQUIS}</p>
+        <div className="h-2 overflow-hidden rounded-full bg-muted"><div className="h-full bg-primary transition-all" style={{ width: `${(partages / PARTAGES_REQUIS) * 100}%` }} /></div>
+      </div>
+      <Partager titre="Partager à mes amis" texte="Chaque partage compte. Partage à un ami différent à chaque fois." />
+    </div>
+  );
+  return <ContenuLecon id={id} />;
+}
+
+function ContenuLecon({ id }: { id: string }) {
   const { data, erreur } = useChargement(async () => {
     const { data: l, error } = await db.from("cours_lecons").select("*").eq("id", id).maybeSingle();
     if (error) throw error;
