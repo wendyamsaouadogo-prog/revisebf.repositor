@@ -36,7 +36,7 @@ export function AppShell({ children, title }: { children: ReactNode; title?: str
   const enLigne = useEnLigne();
   useEffect(() => { initMusique(); }, []);
   const sortir = async () => { if (!window.confirm("Veux-tu vraiment te déconnecter ?")) return; await supabase.auth.signOut(); setOpen(false); nav({ to: "/", replace: true }); };
-  const retour = () => { if (window.history.length > 1) router.history.back(); else nav({ to: "/" }); };
+  const retour = () => { if (router.history.canGoBack()) router.history.back(); else nav({ to: "/" }); };
   return (
     <div className="min-h-screen">
       {pathname === "/" && <Guide />}
