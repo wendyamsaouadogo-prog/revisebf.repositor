@@ -70,7 +70,7 @@ function Refuse({ nom }: { nom: string }) {
       <ShieldAlert className="mx-auto h-8 w-8 text-destructive" />
       <h1 className="font-display text-lg font-bold">Accès refusé</h1>
       <p className="text-sm text-muted-foreground">Le compte « {nom} » n'a pas les droits administrateur.</p>
-      <button onClick={() => void supabase.auth.signOut()} className="btn-ghost w-full"><LogOut className="h-4 w-4" /> Changer de compte</button>
+      <button onClick={() => { if (window.confirm("Veux-tu vraiment te déconnecter ?")) void supabase.auth.signOut(); }} className="btn-ghost w-full"><LogOut className="h-4 w-4" /> Changer de compte</button>
       <Link to="/" className="block text-xs font-semibold text-primary underline">Retour à l'application</Link>
     </div>
   );
@@ -95,7 +95,7 @@ function Panneau({ user }: { user: User }) {
         </div>
         <div className="flex shrink-0 gap-2">
           <Link to="/" className="pill !px-3 !py-1.5 text-xs">App</Link>
-          <button onClick={() => void supabase.auth.signOut()} className="pill !px-3 !py-1.5 text-xs" aria-label="Se déconnecter"><LogOut className="h-4 w-4" /></button>
+          <button onClick={() => { if (window.confirm("Veux-tu vraiment te déconnecter ?")) void supabase.auth.signOut(); }} className="pill !px-3 !py-1.5 text-xs" aria-label="Se déconnecter"><LogOut className="h-4 w-4" /></button>
         </div>
       </header>
       <nav className="grid grid-cols-5 gap-1.5">

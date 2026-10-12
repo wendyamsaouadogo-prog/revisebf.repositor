@@ -197,7 +197,7 @@ function Salon({ duelId, userId, onQuit }: { duelId: string; userId: string; onQ
           </button>
         ) : <p className="text-sm text-muted-foreground">Tu as bien rejoint le duel ✅ Les questions s'ouvriront automatiquement dès que l'hôte appuiera sur « Lancer le duel ».</p>}
         {errLance && <p className="text-sm text-destructive">{errLance}</p>}
-        <button onClick={async () => { if (!hote && moi) await supabase.from("duel_joueurs").delete().eq("id", moi.id); onQuit(); }} className="text-xs text-muted-foreground underline">Quitter</button>
+        <button onClick={async () => { if (!window.confirm("Quitter ce duel ?")) return; if (!hote && moi) await supabase.from("duel_joueurs").delete().eq("id", moi.id); onQuit(); }} className="text-xs text-muted-foreground underline">Quitter</button>
       </div>
     </AppShell>
   );
