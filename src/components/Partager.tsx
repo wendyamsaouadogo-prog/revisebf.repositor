@@ -13,14 +13,26 @@ export function Partager({ titre = "Partager l'application", texte = "Envoie le 
   const partager = async () => {
     if (navigator.share) {
       try { await navigator.share({ title: "RéviseBF", text: TEXTE, url: lien() }); await compter(); } catch { /* annulé */ }
-    } else await copier();
+    } else whatsapp();
   };
   const copier = async () => {
     await navigator.clipboard?.writeText(lien()).catch(() => {});
     setCopie(true); setTimeout(() => setCopie(false), 2000);
-    await compter();
   };
-  const whatsapp = () => { window.open(`https://wa.me/?text=${encodeURIComponent(`${TEXTE} ${lien()}`)}`, "_blank"); void compter(); };
+  /** On ne compte que si l'élève est vraiment parti dans WhatsApp (au moins 4 s) puis revenu. */
+  const whatsapp = () => {
+    let parti = 0;
+    const vis = () => {
+      if (document.visibilityState === "hidden") parti = Date.now();
+      else if (parti) {
+        document.removeEventListener("visibilitychange", vis);
+        if (Date.now() - parti >= 4000) void compter();
+        else window.alert("Le partage n'a pas été fait. Choisis un ami dans WhatsApp et envoie-lui le lien.");
+      }
+    };
+    document.addEventListener("visibilitychange", vis);
+    window.location.href = `https://wa.me/?text=${encodeURIComponent(`${TEXTE} ${lien()}`)}`;
+  };
   return (
     <div className="card-soft space-y-3">
       <h2 className="flex items-center gap-2 font-display text-lg font-bold"><Share2 className="h-5 w-5 text-primary" /> {titre}</h2>
