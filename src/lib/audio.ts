@@ -10,8 +10,8 @@ const URL_MUSIQUE = "/sons/music.mp3";
 const URL_OVATION_COURTE = "/sons/cheer-short.mp3";
 const URL_OVATION_LONGUE = "/sons/cheer-long.mp3";
 const URL_ECHEC = "/sons/fail.mp3";
-const VOLUME_MUSIQUE = 0.25;
-const VOLUME_EFFETS = 0.8;
+const VOLUME_MUSIQUE = 0.6;
+const VOLUME_EFFETS = 1.6;
 
 let ctx: AudioContext | null = null;
 let gainMusique: GainNode | null = null;

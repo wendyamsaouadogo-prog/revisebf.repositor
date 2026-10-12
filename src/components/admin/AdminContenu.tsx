@@ -47,6 +47,7 @@ function CarteImport({ onFini }: { onFini: () => Promise<void> }) {
     catch (e) { setErr(msg(e)); setEtat(null); }
   };
   const recommencer = async () => {
+    if (!window.confirm("Vider toute la base de contenu ? Cette action est définitive.")) return;
     try { await viderContenu(); setErr(""); } catch (e) { setErr(msg(e)); }
   };
   return (

@@ -60,6 +60,7 @@ function Duel() {
 function Accueil({ userId, nom, onDuel }: { userId: string; nom: string; onDuel: (id: string) => void }) {
   const [code, setCode] = useState(""); const [err, setErr] = useState(""); const [load, setLoad] = useState(false);
   const [choix, setChoix] = useState<{ classe: string; matiere: string } | null>(null);
+  const [mode, setMode] = useState<"lancer" | "rejoindre" | null>(null);
 
   const creer = async (n: number) => {
     if (!choix) return; setLoad(true); setErr("");
@@ -89,27 +90,53 @@ function Accueil({ userId, nom, onDuel }: { userId: string; nom: string; onDuel:
     onDuel(data.id);
   };
 
-  return (
+  if (!mode) return (
     <AppShell>
       <h1 className="mb-1 font-display text-2xl font-bold">⚔️ Duel en ligne</h1>
-      <p className="mb-5 text-sm text-muted-foreground">Lance un duel pour recevoir un code à envoyer à tes amis, ou entre le code reçu pour rejoindre. Tout le monde répond aux mêmes questions, en direct, avec chronomètre.</p>
-      <div className="card-soft mb-5 space-y-3">
-        <h2 className="font-display font-bold">Rejoindre un duel</h2>
-        <div className="flex gap-2">
-          <input className="input font-mono uppercase tracking-widest" placeholder="CODE" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))} onKeyDown={(e) => e.key === "Enter" && rejoindre()} />
-          <button onClick={rejoindre} disabled={load} className="btn-primary">Rejoindre</button>
+      <p className="mb-5 text-sm text-muted-foreground">Affronte un ami en direct sur les mêmes questions. Que veux-tu faire ?</p>
+      <div className="space-y-3">
+        <button onClick={() => setMode("lancer")} className="feature-card block w-full text-left">
+          <p className="font-display text-lg font-bold">🚀 Je lance un duel</p>
+          <p className="text-sm text-muted-foreground">Tu choisis la matière, tu reçois un <b>code</b>, et tu l'envoies à ton ami.</p>
+        </button>
+        <button onClick={() => setMode("rejoindre")} className="feature-card block w-full text-left">
+          <p className="font-display text-lg font-bold">🔑 J'ai reçu un code</p>
+          <p className="text-sm text-muted-foreground">Un ami t'a envoyé un code de 6 caractères : tape-le pour entrer dans son duel.</p>
+        </button>
+      </div>
+    </AppShell>
+  );
+  return (
+    <AppShell>
+      <button onClick={() => { setMode(null); setErr(""); }} className="mb-3 text-sm text-primary">← Retour</button>
+      {mode === "rejoindre" ? (
+        <div className="card-soft space-y-3">
+          <h2 className="font-display text-lg font-bold">🔑 Rejoindre le duel d'un ami</h2>
+          <ol className="list-decimal space-y-1 pl-5 text-sm text-muted-foreground">
+            <li>Tape ci-dessous le code reçu (6 lettres ou chiffres).</li>
+            <li>Touche « Rejoindre ».</li>
+            <li>Attends que ton ami lance la partie : les questions s'ouvrent toutes seules.</li>
+          </ol>
+          <input className="input text-center font-mono text-2xl uppercase tracking-widest" placeholder="EX : AB12CD" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))} onKeyDown={(e) => e.key === "Enter" && rejoindre()} />
+          <button onClick={rejoindre} disabled={load} className="btn-primary w-full">Rejoindre</button>
         </div>
-      </div>
-      {err && <p className="mb-3 text-sm text-destructive">{err}</p>}
-      <div className="card-soft space-y-3">
-        <h2 className="font-display font-bold">Lancer un duel</h2>
-        {!choix ? <Picker cta="Continuer" onPick={(classe, matiere) => setChoix({ classe, matiere })} /> : (
-          <>
-            <p className="text-sm">{getClasse(choix.classe)!.nom} · {getMatiere(choix.classe, choix.matiere)!.nom} <button className="text-primary" onClick={() => setChoix(null)}>changer</button></p>
-            <ChoixNombre max={getMatiere(choix.classe, choix.matiere)!.questions.length} onStart={creer} />
-          </>
-        )}
-      </div>
+      ) : (
+        <div className="card-soft space-y-3">
+          <h2 className="font-display text-lg font-bold">🚀 Lancer un duel</h2>
+          <ol className="list-decimal space-y-1 pl-5 text-sm text-muted-foreground">
+            <li>Choisis la classe et la matière.</li>
+            <li>Choisis le nombre de questions : un code apparaît.</li>
+            <li>Envoie ce code à ton ami, puis touche « Lancer » quand il est arrivé.</li>
+          </ol>
+          {!choix ? <Picker cta="Continuer" onPick={(classe, matiere) => setChoix({ classe, matiere })} /> : (
+            <>
+              <p className="text-sm">{getClasse(choix.classe)!.nom} · {getMatiere(choix.classe, choix.matiere)!.nom} <button className="text-primary" onClick={() => setChoix(null)}>changer</button></p>
+              <ChoixNombre max={getMatiere(choix.classe, choix.matiere)!.questions.length} onStart={creer} />
+            </>
+          )}
+        </div>
+      )}
+      {err && <p className="mt-3 text-sm text-destructive">{err}</p>}
     </AppShell>
   );
 }
@@ -170,7 +197,7 @@ function Salon({ duelId, userId, onQuit }: { duelId: string; userId: string; onQ
           </button>
         ) : <p className="text-sm text-muted-foreground">Tu as bien rejoint le duel ✅ Les questions s'ouvriront automatiquement dès que l'hôte appuiera sur « Lancer le duel ».</p>}
         {errLance && <p className="text-sm text-destructive">{errLance}</p>}
-        <button onClick={async () => { if (!hote && moi) await supabase.from("duel_joueurs").delete().eq("id", moi.id); onQuit(); }} className="text-xs text-muted-foreground underline">Quitter</button>
+        <button onClick={async () => { if (!window.confirm("Quitter ce duel ?")) return; if (!hote && moi) await supabase.from("duel_joueurs").delete().eq("id", moi.id); onQuit(); }} className="text-xs text-muted-foreground underline">Quitter</button>
       </div>
     </AppShell>
   );

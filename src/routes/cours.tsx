@@ -166,7 +166,7 @@ function VueLecon({ id }: { id: string }) {
         <p className="font-display text-2xl font-bold text-primary">{partages} / {PARTAGES_REQUIS}</p>
         <div className="h-2 overflow-hidden rounded-full bg-muted"><div className="h-full bg-primary transition-all" style={{ width: `${(partages / PARTAGES_REQUIS) * 100}%` }} /></div>
       </div>
-      <Partager titre="Partager à mes amis" texte="Chaque partage compte. Partage à un ami différent à chaque fois." />
+      <Partager titre="Partager à mes amis" texte="Choisis un ami dans WhatsApp (ou une autre appli) et envoie-lui vraiment le lien. Copier le lien ne compte pas." />
     </div>
   );
   return <ContenuLecon id={id} />;
