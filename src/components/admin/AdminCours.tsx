@@ -216,7 +216,41 @@ function Lecteurs({ leconId }: { leconId: string }) {
   );
 }
 
+function EditRessource({ r, onFini }: { r: Ressource; onFini: () => Promise<void> }) {
+  const [titre, setTitre] = useState(r.titre ?? "");
+  const [contenu, setContenu] = useState(r.contenu ?? "");
+  const [url, setUrl] = useState(r.url ?? "");
+  const [err, setErr] = useState(""); const [occupe, setOccupe] = useState(false);
+  const enregistrer = async () => {
+    setErr("");
+    if (r.type === "texte" && !contenu.trim()) return setErr("Le texte ne peut pas être vide.");
+    if (r.url && !lireLienVideo(url)) return setErr("Lien vidéo non reconnu.");
+    setOccupe(true);
+    const maj: Record<string, unknown> = { titre: titre.trim(), contenu: r.type === "texte" ? contenu : contenu.trim() || null };
+    if (r.url) maj["url"] = url.trim();
+    const { error } = await db.from("cours_ressources").update(maj).eq("id", r.id);
+    setOccupe(false);
+    if (error) return setErr(msg(error));
+    await onFini();
+  };
+  return (
+    <div className="card-soft space-y-2">
+      <p className="text-sm font-semibold">Modifier ce contenu</p>
+      <input className="input" placeholder="Titre" value={titre} onChange={(e) => setTitre(e.target.value)} />
+      {r.url && <input className="input" placeholder="Lien de la vidéo" value={url} onChange={(e) => setUrl(e.target.value)} />}
+      <textarea className={`input ${r.type === "texte" ? "min-h-60" : "min-h-24"}`} placeholder={r.type === "texte" ? "Texte du cours" : "Description (facultatif)"} value={contenu} onChange={(e) => setContenu(e.target.value)} />
+      {r.type === "texte" && <p className="text-xs text-muted-foreground">Les illustrations apparaissent sous la forme [photo: …] ou [video: …] : tu peux les déplacer ou les supprimer dans le texte.</p>}
+      {err && <p className="text-sm text-destructive">{err}</p>}
+      <div className="flex gap-2">
+        <button onClick={() => void enregistrer()} disabled={occupe} className="btn-primary flex-1">{occupe ? "Enregistrement…" : "Enregistrer"}</button>
+        <button onClick={() => void onFini()} className="btn-ghost">Annuler</button>
+      </div>
+    </div>
+  );
+}
+
 function VueRessources({ lecon, classe, matiere }: { lecon: LeconCours; classe: string; matiere: string }) {
+  const [edition, setEdition] = useState<string | null>(null);
   const { items, erreur, recharger } = useListe<Ressource>(() => lireTable("cours_ressources", (q) => q.eq("lecon_id", lecon.id)), lecon.id);
   const agir = async (fn: () => Promise<unknown>) => { try { await fn(); await recharger(); } catch (e) { window.alert(msg(e)); } };
   if (erreur) return <Erreur texte={erreur} />;
@@ -227,12 +261,16 @@ function VueRessources({ lecon, classe, matiere }: { lecon: LeconCours; classe: 
       <Link to="/cours" search={{ classe, matiere, lecon: lecon.id }} className="btn-ghost w-full"><Eye className="h-4 w-4" /> Voir comme un élève</Link>
       {items.length === 0 && <p className="text-sm text-muted-foreground">Aucun contenu dans cette leçon. Ajoute une vidéo, un PDF, des photos ou du texte ci-dessous.</p>}
       {items.map((r, i) => (
-        <div key={r.id} className="feature-card flex items-center gap-2">
+        <div key={r.id} className="space-y-2">
+        <div className="feature-card flex items-center gap-2">
           <span className="shrink-0 rounded-md bg-muted px-1.5 py-0.5 text-[10px] font-bold">{ETIQUETTE[r.type]}</span>
           <span className="min-w-0 flex-1 truncate text-sm">{r.titre || (r.type === "texte" ? (r.contenu ?? "").slice(0, 40) : r.url ?? r.chemin?.split("/").pop() ?? "—")}</span>
           <button aria-label="Monter" disabled={i === 0} onClick={() => void agir(() => deplacer("cours_ressources", items, i, -1))} className="rounded-lg p-2 hover:bg-muted disabled:opacity-30"><ArrowUp className="h-4 w-4" /></button>
           <button aria-label="Descendre" disabled={i === items.length - 1} onClick={() => void agir(() => deplacer("cours_ressources", items, i, 1))} className="rounded-lg p-2 hover:bg-muted disabled:opacity-30"><ArrowDown className="h-4 w-4" /></button>
+          <button aria-label="Modifier" onClick={() => setEdition(edition === r.id ? null : r.id)} className="rounded-lg p-2 hover:bg-muted"><Pencil className="h-4 w-4" /></button>
           <button aria-label="Supprimer" onClick={() => { if (window.confirm("Supprimer ce contenu ?")) void agir(async () => { await viderFichiersRessource(r); const { error } = await db.from("cours_ressources").delete().eq("id", r.id); if (error) throw error; }); }} className="rounded-lg p-2 text-destructive hover:bg-muted"><Trash2 className="h-4 w-4" /></button>
+        </div>
+        {edition === r.id && <EditRessource r={r} onFini={async () => { setEdition(null); await recharger(); }} />}
         </div>
       ))}
       <FormRessource leconId={lecon.id} ordreDepart={prochainOrdre(items)} onFini={recharger} />
