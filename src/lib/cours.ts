@@ -37,9 +37,25 @@ export function nomFichierSur(nom: string): string {
 }
 
 /** Lien temporaire (1 h) pour lire un fichier privé. */
+const liens = new Map<string, { url: string; expire: number }>();
+/** Demande en une seule fois les liens de tous les fichiers d'une leçon (photos affichées tout de suite). */
+export async function prechargerLiens(chemins: string[]) {
+  const manquants = [...new Set(chemins)].filter((c) => { const l = liens.get(c); return !l || l.expire < Date.now(); });
+  if (!manquants.length) return;
+  const { data } = await supabase.storage.from(BUCKET).createSignedUrls(manquants, 3600);
+  for (const d of data ?? []) if (d.path && d.signedUrl) {
+    liens.set(d.path, { url: d.signedUrl, expire: Date.now() + 3000_000 });
+    if (/\.(jpe?g|png|webp|gif)$/i.test(d.path)) { const img = new Image(); img.src = d.signedUrl; }
+  }
+}
+export function lienEnCache(chemin: string): string | null {
+  const l = liens.get(chemin); return l && l.expire > Date.now() ? l.url : null;
+}
 export async function lienTemporaire(chemin: string, secondes = 3600): Promise<string> {
+  const c = lienEnCache(chemin); if (c) return c;
   const { data, error } = await supabase.storage.from(BUCKET).createSignedUrl(chemin, secondes);
   if (error || !data?.signedUrl) throw new Error(error?.message ?? "Lien indisponible");
+  liens.set(chemin, { url: data.signedUrl, expire: Date.now() + Math.min(secondes * 1000 - 600_000, 3000_000) });
   return data.signedUrl;
 }
 

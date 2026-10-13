@@ -41,20 +41,23 @@ async function deplacer<T extends { id: string; ordre: number }>(table: string, 
 type Vue =
   | { n: "classes" }
   | { n: "matieres"; classe: string; nomClasse: string }
+  | { n: "programme"; classe: string; nomClasse: string; matiere: string; nomMatiere: string }
   | { n: "chapitres"; classe: string; nomClasse: string; matiere: string; nomMatiere: string }
   | { n: "lecons"; classe: string; nomClasse: string; matiere: string; nomMatiere: string; chapitre: Chapitre }
-  | { n: "ressources"; classe: string; nomClasse: string; matiere: string; nomMatiere: string; chapitre: Chapitre; lecon: LeconCours };
+  | { n: "ressources"; classe: string; nomClasse: string; matiere: string; nomMatiere: string; chapitre: Chapitre; lecon: LeconCours; depuisProgramme?: boolean };
 
 /* ---------- écran principal ---------- */
 export function AdminCours() {
   const [vue, setVue] = useState<Vue>({ n: "classes" });
   const retour = () => {
     if (vue.n === "matieres") setVue({ n: "classes" });
-    else if (vue.n === "chapitres") setVue({ n: "matieres", classe: vue.classe, nomClasse: vue.nomClasse });
+    else if (vue.n === "chapitres" || vue.n === "programme") setVue({ n: "matieres", classe: vue.classe, nomClasse: vue.nomClasse });
     else if (vue.n === "lecons") setVue({ n: "chapitres", classe: vue.classe, nomClasse: vue.nomClasse, matiere: vue.matiere, nomMatiere: vue.nomMatiere });
+    else if (vue.n === "ressources" && vue.depuisProgramme) setVue({ n: "programme", classe: vue.classe, nomClasse: vue.nomClasse, matiere: vue.matiere, nomMatiere: vue.nomMatiere });
     else if (vue.n === "ressources") setVue({ n: "lecons", classe: vue.classe, nomClasse: vue.nomClasse, matiere: vue.matiere, nomMatiere: vue.nomMatiere, chapitre: vue.chapitre });
   };
   const chemin = vue.n === "classes" ? "Classes" : vue.n === "matieres" ? vue.nomClasse
+    : vue.n === "programme" ? `${vue.nomClasse} › ${vue.nomMatiere} › Leçons du programme`
     : vue.n === "chapitres" ? `${vue.nomClasse} › ${vue.nomMatiere}`
     : vue.n === "lecons" ? `${vue.nomClasse} › ${vue.nomMatiere} › ${vue.chapitre.titre}`
     : `${vue.chapitre.titre} › ${vue.lecon.titre}`;
@@ -79,12 +82,17 @@ export function AdminCours() {
       {vue.n === "matieres" && (
         <div className="space-y-2">
           {(CLASSES.find((c) => c.id === vue.classe)?.matieres ?? []).map((m) => (
-            <button key={m.id} onClick={() => setVue({ n: "chapitres", classe: vue.classe, nomClasse: vue.nomClasse, matiere: m.id, nomMatiere: m.nom })} className="feature-card flex w-full items-center justify-between text-left">
-              <span className="flex items-center gap-3"><span className="text-xl">{m.emoji}</span><span className="font-semibold">{m.nom}</span></span><ChevronRight className="h-4 w-4 text-muted-foreground" />
-            </button>
+            <div key={m.id} className="feature-card space-y-2">
+              <p className="flex items-center gap-3"><span className="text-xl">{m.emoji}</span><span className="font-semibold">{m.nom}</span></p>
+              <div className="grid grid-cols-2 gap-2">
+                <button onClick={() => setVue({ n: "programme", classe: vue.classe, nomClasse: vue.nomClasse, matiere: m.id, nomMatiere: m.nom })} className="btn-primary w-full text-xs">Leçons du programme</button>
+                <button onClick={() => setVue({ n: "chapitres", classe: vue.classe, nomClasse: vue.nomClasse, matiere: m.id, nomMatiere: m.nom })} className="btn-ghost w-full text-xs">Ajout manuel</button>
+              </div>
+            </div>
           ))}
         </div>
       )}
+      {vue.n === "programme" && <VueProgramme classe={vue.classe} matiere={vue.matiere} ouvrir={(chapitre, lecon) => setVue({ ...vue, n: "ressources", chapitre, lecon, depuisProgramme: true })} />}
       {vue.n === "chapitres" && <VueChapitres classe={vue.classe} matiere={vue.matiere} ouvrir={(chapitre) => setVue({ ...vue, n: "lecons", chapitre })} />}
       {vue.n === "lecons" && <VueLecons chapitre={vue.chapitre} ouvrir={(lecon) => setVue({ ...vue, n: "ressources", lecon })} />}
       {vue.n === "ressources" && <VueRessources lecon={vue.lecon} classe={vue.classe} matiere={vue.matiere} />}
@@ -123,6 +131,57 @@ function FormAjout({ titre, placeholder, onAjouter }: { titre: string; placehold
       <p className="text-sm font-semibold">{titre}</p>
       <input className="input" placeholder={placeholder} value={t} onChange={(e) => setT(e.target.value)} />
       <button onClick={() => void go()} disabled={occupe || !t.trim()} className="btn-primary w-full"><Plus className="h-4 w-4" /> Ajouter</button>
+    </div>
+  );
+}
+
+/* ---------- leçons du programme (déjà préinscrites) ---------- */
+const CHAPITRE_PROGRAMME = "Leçons du programme";
+function VueProgramme({ classe, matiere, ouvrir }: { classe: string; matiere: string; ouvrir: (c: Chapitre, l: LeconCours) => void }) {
+  const lecons = CLASSES.find((c) => c.id === classe)?.matieres.find((m) => m.id === matiere)?.lecons ?? [];
+  const [existantes, setExistantes] = useState<LeconCours[] | null>(null);
+  const [chapitre, setChapitre] = useState<Chapitre | null>(null);
+  const [occupe, setOccupe] = useState<string | null>(null);
+  useEffect(() => {
+    let annule = false;
+    (async () => {
+      const ch = (await lireTable<Chapitre>("cours_chapitres", (q) => q.eq("classe", classe).eq("matiere", matiere).eq("titre", CHAPITRE_PROGRAMME)))[0] ?? null;
+      const ls = ch ? await lireTable<LeconCours>("cours_lecons", (q) => q.eq("chapitre_id", ch.id)) : [];
+      if (!annule) { setChapitre(ch); setExistantes(ls); }
+    })().catch((e) => window.alert(msg(e)));
+    return () => { annule = true; };
+  }, [classe, matiere]);
+  const ouvrirLecon = async (titre: string, ordre: number) => {
+    setOccupe(titre);
+    try {
+      let ch = chapitre;
+      if (!ch) {
+        const { data, error } = await db.from("cours_chapitres").insert({ classe, matiere, titre: CHAPITRE_PROGRAMME, ordre: 0, publie: true }).select().single();
+        if (error) throw error; ch = data as Chapitre; setChapitre(ch);
+      }
+      let l = existantes?.find((x) => x.titre === titre);
+      if (!l) {
+        const { data, error } = await db.from("cours_lecons").insert({ chapitre_id: ch.id, titre, ordre, publie: true }).select().single();
+        if (error) throw error; l = data as LeconCours;
+      }
+      ouvrir(ch, l);
+    } catch (e) { window.alert(msg(e)); } finally { setOccupe(null); }
+  };
+  if (!existantes) return <p className="text-sm text-muted-foreground">Chargement…</p>;
+  if (!lecons.length) return <p className="text-sm text-muted-foreground">Aucune leçon dans le programme de cette matière.</p>;
+  return (
+    <div className="space-y-2">
+      <p className="text-xs text-muted-foreground">Touche une leçon, puis colle son contenu. Elle est publiée automatiquement pour les élèves.</p>
+      {lecons.map((l, i) => {
+        const deja = existantes.some((x) => x.titre === l.titre);
+        return (
+          <button key={l.id} disabled={occupe !== null} onClick={() => void ouvrirLecon(l.titre, i)} className="feature-card flex w-full items-center justify-between gap-2 text-left">
+            <span className="min-w-0 flex-1 text-sm font-semibold">{i + 1}. {l.titre}</span>
+            <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${deja ? "bg-primary/15 text-primary" : "bg-muted text-muted-foreground"}`}>{occupe === l.titre ? "…" : deja ? "Créée" : "À remplir"}</span>
+            <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+          </button>
+        );
+      })}
     </div>
   );
 }

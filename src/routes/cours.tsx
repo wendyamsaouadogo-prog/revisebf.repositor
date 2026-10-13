@@ -8,9 +8,10 @@ import { db } from "@/lib/db";
 import { useUser } from "@/lib/auth";
 import { useEnLigne } from "@/lib/reseau";
 import { msg } from "@/lib/admin";
-import { lireTable, type Chapitre, type LeconCours, type Ressource } from "@/lib/cours";
+import { prechargerLiens, lireTable, type Chapitre, type LeconCours, type Ressource } from "@/lib/cours";
 import { marquerVue, PARTAGES_REQUIS, usePartages } from "@/lib/partage";
 import { Partager } from "@/components/Partager";
+import { cheminsInseres } from "@/lib/cours-texte";
 
 export const Route = createFileRoute("/cours")({
   validateSearch: (s: Record<string, unknown>) => ({
@@ -177,14 +178,16 @@ function ContenuLecon({ id }: { id: string }) {
     const { data: l, error } = await db.from("cours_lecons").select("*").eq("id", id).maybeSingle();
     if (error) throw error;
     const ressources = l ? await lireTable<Ressource>("cours_ressources", (q) => q.eq("lecon_id", id)) : [];
+    const chemins = ressources.flatMap((r) => [...(r.chemin ? [r.chemin] : []), ...cheminsInseres(r.contenu ?? "")]);
+    await prechargerLiens(chemins).catch(() => {});
     return { lecon: (l ?? null) as LeconCours | null, ressources };
   }, id);
   if (erreur) return <Erreur texte={erreur} />;
   if (!data) return <p className="text-sm text-muted-foreground">Chargement…</p>;
   if (!data.lecon) return <p className="card-soft text-sm">Cette leçon n'est pas disponible.</p>;
   return (
-    <div className="space-y-4">
-      <h2 className="font-display text-lg font-bold">{data.lecon.titre}</h2>
+    <div className="-mx-3 space-y-4 sm:mx-0">
+      <h2 className="px-1 font-display text-2xl font-bold leading-tight">{data.lecon.titre}</h2>
       {data.ressources.length === 0 && <p className="text-sm text-muted-foreground">Le contenu de cette leçon arrive bientôt.</p>}
       {data.ressources.map((r) => <RessourceCours key={r.id} r={r} />)}
     </div>
