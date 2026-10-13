@@ -25,8 +25,11 @@ export function InstallGate({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     setState(isAppMode() ? "app" : "install");
+    const early = (window as unknown as { __bip?: BIPEvent | null }).__bip;
+    if (early) setPrompt(early);
     const onPrompt = (e: Event) => {
       e.preventDefault();
+      (window as unknown as { __bip?: BIPEvent | null }).__bip = e as BIPEvent;
       setPrompt(e as BIPEvent);
     };
     const onInstalled = () => setInstalled(true);
@@ -43,10 +46,16 @@ export function InstallGate({ children }: { children: ReactNode }) {
 
   const install = async () => {
     if (!prompt) return;
-    await prompt.prompt();
-    const { outcome } = await prompt.userChoice;
-    if (outcome === "accepted") setInstalled(true);
-    setPrompt(null);
+    const evt = prompt;
+    setPrompt(null); // un événement ne peut servir qu'une fois
+    (window as unknown as { __bip?: BIPEvent | null }).__bip = null;
+    try {
+      await evt.prompt();
+      const { outcome } = await evt.userChoice;
+      if (outcome === "accepted") setInstalled(true);
+    } catch (e) {
+      console.warn("Installation impossible", e);
+    }
   };
 
   return (

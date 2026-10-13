@@ -112,6 +112,13 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="fr">
       <head>
         <HeadContent />
+        {/* Garde l'événement d'installation de Chrome s'il arrive avant le chargement de l'appli. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e;});window.addEventListener('appinstalled',function(){window.__bip=null;});",
+          }}
+        />
       </head>
       <body>
         {children}
