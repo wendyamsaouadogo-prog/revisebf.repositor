@@ -198,6 +198,7 @@ const INFOS: Record<string, [string, string]> = {
   "histoire-geographie": ["Histoire-Géographie", "🌍"], svt: ["SVT", "🌱"],
   "physique-chimie": ["Physique-Chimie", "⚗️"], mathematiques: ["Mathématiques", "📐"],
   philosophie: ["Philosophie", "🤔"],
+  anglais: ["Anglais", "🇬🇧"],
 };
 function completer(classes: Classe[]): Classe[] {
   return classes.map((c) => {

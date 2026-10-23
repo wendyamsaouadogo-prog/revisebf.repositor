@@ -5,7 +5,7 @@ import type { BLecon } from "../banque";
 
 const mods = import.meta.glob<{ default: BLecon[] }>(["./*.ts", "!./index.ts"], { eager: true });
 
-const MATIERES = ["philosophie", "histoire-geographie", "geographie", "svt", "mathematiques", "physique-chimie"];
+const MATIERES = ["philosophie", "histoire-geographie", "geographie", "svt", "mathematiques", "physique-chimie", "anglais"];
 
 type Part = { classe: string; matiere: string; ordre: number; data: BLecon[] };
 const parts: Part[] = [];
