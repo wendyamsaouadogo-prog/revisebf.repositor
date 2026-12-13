@@ -6,7 +6,7 @@ import { db } from "@/lib/db";
 import { CLASSES } from "@/data/curriculum";
 import { msg } from "@/lib/admin";
 import {
-  envoyerFichier, lireLienVideo, lireTable, prochainOrdre, reduirePhoto, supprimerFichier, TAILLE_MAX,
+  assemblerChapitresVideo, envoyerFichier, lireLienVideo, lireTable, separerChapitresVideo, prochainOrdre, reduirePhoto, supprimerFichier, TAILLE_MAX,
   type Chapitre, type LeconCours, type Ressource, type TypeRessource,
 } from "@/lib/cours";
 
@@ -277,15 +277,23 @@ function Lecteurs({ leconId }: { leconId: string }) {
 
 function EditRessource({ r, onFini }: { r: Ressource; onFini: () => Promise<void> }) {
   const [titre, setTitre] = useState(r.titre ?? "");
-  const [contenu, setContenu] = useState(r.contenu ?? "");
+  const separe = r.type === "video" ? separerChapitresVideo(r.contenu) : null;
+  const [contenu, setContenu] = useState(separe ? separe.description : r.contenu ?? "");
+  const [chapitres, setChapitres] = useState(separe ? separe.texteChapitres : "");
   const [url, setUrl] = useState(r.url ?? "");
   const [err, setErr] = useState(""); const [occupe, setOccupe] = useState(false);
   const enregistrer = async () => {
     setErr("");
     if (r.type === "texte" && !contenu.trim()) return setErr("Le texte ne peut pas être vide.");
     if (r.url && !lireLienVideo(url)) return setErr("Lien vidéo non reconnu.");
+    let contenuFinal: string | null = r.type === "texte" ? contenu : contenu.trim() || null;
+    if (r.type === "video") {
+      const a = assemblerChapitresVideo(contenu, chapitres);
+      if (a.erreur) return setErr(a.erreur);
+      contenuFinal = a.contenu;
+    }
     setOccupe(true);
-    const maj: Record<string, unknown> = { titre: titre.trim(), contenu: r.type === "texte" ? contenu : contenu.trim() || null };
+    const maj: Record<string, unknown> = { titre: titre.trim(), contenu: contenuFinal };
     if (r.url) maj["url"] = url.trim();
     const { error } = await db.from("cours_ressources").update(maj).eq("id", r.id);
     setOccupe(false);
@@ -299,6 +307,12 @@ function EditRessource({ r, onFini }: { r: Ressource; onFini: () => Promise<void
       {r.url && <input className="input" placeholder="Lien de la vidéo" value={url} onChange={(e) => setUrl(e.target.value)} />}
       <textarea className={`input ${r.type === "texte" ? "min-h-60" : "min-h-24"}`} placeholder={r.type === "texte" ? "Texte du cours" : "Description (facultatif)"} value={contenu} onChange={(e) => setContenu(e.target.value)} />
       {r.type === "texte" && <p className="text-xs text-muted-foreground">Les illustrations apparaissent sous la forme [photo: …] ou [video: …] : tu peux les déplacer ou les supprimer dans le texte.</p>}
+      {r.type === "video" && (
+        <>
+          <textarea className="input min-h-24" placeholder={"Chapitres de la vidéo (facultatif), un par ligne :\n00:00 Introduction\n02:15 Les équations"} value={chapitres} onChange={(e) => setChapitres(e.target.value)} />
+          <p className="text-xs text-muted-foreground">Chaque ligne : le moment de la vidéo (minutes:secondes) puis le titre du chapitre. L'élève touche un chapitre pour y aller directement.</p>
+        </>
+      )}
       {err && <p className="text-sm text-destructive">{err}</p>}
       <div className="flex gap-2">
         <button onClick={() => void enregistrer()} disabled={occupe} className="btn-primary flex-1">{occupe ? "Enregistrement…" : "Enregistrer"}</button>
@@ -343,6 +357,7 @@ function FormRessource({ leconId, ordreDepart, onFini }: { leconId: string; ordr
   const [fichiers, setFichiers] = useState<File[]>([]); const [cleInput, setCleInput] = useState(0);
   const [etat, setEtat] = useState(""); const [err, setErr] = useState(""); const [occupe, setOccupe] = useState(false);
   const [description, setDescription] = useState("");
+  const [chapitres, setChapitres] = useState("");
   const zone = useRef<HTMLTextAreaElement>(null);
   const choixMedia = useRef<HTMLInputElement>(null);
   const [genreMedia, setGenreMedia] = useState<"photo" | "video">("photo");
@@ -375,12 +390,18 @@ function FormRessource({ leconId, ordreDepart, onFini }: { leconId: string; ordr
     inserer(`[video: ${l.trim()}${legende.trim() ? ` | ${legende.trim()}` : ""}]`);
   };
 
-  const choisirType = (t: TypeRessource) => { setType(t); setErr(""); setDescription(""); setEtat(""); setFichiers([]); setCleInput((k) => k + 1); };
+  const choisirType = (t: TypeRessource) => { setType(t); setErr(""); setDescription(""); setChapitres(""); setEtat(""); setFichiers([]); setCleInput((k) => k + 1); };
   const accept = type === "pdf" ? "application/pdf" : type === "image" ? "image/*" : "video/*";
 
   const ajouter = async () => {
     setErr(""); setEtat("");
     const envoyes: string[] = []; // fichiers déjà envoyés, à retirer si une étape échoue
+    let descriptionFinale: string | null = description.trim() || null;
+    if (type === "video") {
+      const a = assemblerChapitresVideo(description, chapitres);
+      if (a.erreur) return setErr(a.erreur);
+      descriptionFinale = a.contenu;
+    }
     try {
       if (type === "texte") {
         if (!texte.trim()) return setErr("Écris le texte du cours.");
@@ -388,7 +409,7 @@ function FormRessource({ leconId, ordreDepart, onFini }: { leconId: string; ordr
         if (error) throw error;
       } else if (type === "video" && !fichiers.length) {
         if (!lireLienVideo(lien)) return setErr("Lien non reconnu. Colle un lien YouTube, Vimeo ou un fichier .mp4.");
-        const { error } = await db.from("cours_ressources").insert({ lecon_id: leconId, type, titre: titre.trim(), url: lien.trim(), contenu: description.trim() || null, ordre: ordreDepart });
+        const { error } = await db.from("cours_ressources").insert({ lecon_id: leconId, type, titre: titre.trim(), url: lien.trim(), contenu: descriptionFinale, ordre: ordreDepart });
         if (error) throw error;
       } else {
         if (!fichiers.length) return setErr(type === "video" ? "Colle un lien ou choisis un fichier vidéo." : "Choisis au moins un fichier.");
@@ -403,12 +424,12 @@ function FormRessource({ leconId, ordreDepart, onFini }: { leconId: string; ordr
           const chemin = await envoyerFichier(leconId, corps, nom);
           envoyes.push(chemin);
           const nomAffiche = titre.trim() ? (fichiers.length > 1 ? `${titre.trim()} ${i + 1}` : titre.trim()) : type === "image" ? `Page ${i + 1}` : f.name.replace(/\.[^.]+$/, "");
-          const { error } = await db.from("cours_ressources").insert({ lecon_id: leconId, type, titre: nomAffiche, chemin, contenu: i === 0 && description.trim() ? description.trim() : null, ordre: ordre++ });
+          const { error } = await db.from("cours_ressources").insert({ lecon_id: leconId, type, titre: nomAffiche, chemin, contenu: i === 0 ? descriptionFinale : null, ordre: ordre++ });
           if (error) throw error;
           envoyes.pop(); // enregistré avec succès : on ne le supprime plus
         }
       }
-      setTitre(""); setLien(""); setTexte(""); setDescription(""); setFichiers([]); setCleInput((k) => k + 1); setEtat("✅ Ajouté.");
+      setTitre(""); setLien(""); setTexte(""); setDescription(""); setChapitres(""); setFichiers([]); setCleInput((k) => k + 1); setEtat("✅ Ajouté.");
       await onFini();
     } catch (e) {
       for (const c of envoyes) await supprimerFichier(c);
@@ -448,6 +469,12 @@ function FormRessource({ leconId, ordreDepart, onFini }: { leconId: string; ordr
       {type !== "texte" && (
         <textarea className="input min-h-24" value={description} onChange={(e) => setDescription(e.target.value)}
           placeholder={type === "pdf" ? "Description du PDF (facultatif) : ce qu'il contient, comment l'utiliser…" : type === "video" ? "Description de la vidéo (facultatif) : ce que l'élève va apprendre…" : "Texte accompagnant les photos (facultatif) : explications, résumé…"} />
+      )}
+      {type === "video" && (
+        <>
+          <textarea className="input min-h-24" value={chapitres} onChange={(e) => setChapitres(e.target.value)} placeholder={"Chapitres de la vidéo (facultatif), un par ligne :\n00:00 Introduction\n02:15 Les équations\n07:40 Exercice type"} />
+          <p className="text-xs text-muted-foreground">Chaque ligne : le moment de la vidéo (minutes:secondes) puis le titre du chapitre. Tu peux recopier les chapitres de la description YouTube. L'élève touche un chapitre pour y aller directement.</p>
+        </>
       )}
       {type === "image" && <p className="text-xs text-muted-foreground">Tu peux choisir plusieurs photos : une page par photo, dans l'ordre choisi. Elles sont réduites automatiquement pour charger vite.</p>}
       {err && <p className="text-sm text-destructive">{err}</p>}
