@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { Paperclip, RotateCcw, Send, Sparkles, X } from "lucide-react";
+import { Camera, MessageCircleQuestion, Paperclip, RotateCcw, Send, Sparkles, X } from "lucide-react";
 import { CLASSES, getClasse } from "@/data/curriculum";
 import { analyserTexte } from "@/lib/cours-texte";
 import { msg } from "@/lib/admin";
@@ -131,11 +131,26 @@ function Discussion({ userId }: { userId: string }) {
       </div>
 
       {echanges.length === 0 && !enCours && (
-        <div className="card-soft space-y-2 text-sm">
-          <p className="font-semibold">Comment ça marche ?</p>
-          <p className="text-muted-foreground">1. Prends ton sujet en photo (ou ajoute un PDF), ou écris ton exercice.</p>
-          <p className="text-muted-foreground">2. Dis ce que tu veux : comprendre, être guidé, ou faire corriger ta réponse.</p>
-          <p className="text-muted-foreground">3. L'IA t'explique pas à pas. Tu peux continuer à lui poser des questions.</p>
+        <div className="space-y-3">
+          <div className="relative overflow-hidden rounded-3xl p-5 text-primary-foreground shadow-lg" style={{ background: "linear-gradient(135deg, var(--primary), var(--primary-glow))" }}>
+            <div className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full bg-white/10" />
+            <p className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-[11px] font-bold uppercase tracking-wider"><Sparkles className="h-3.5 w-3.5" /> Espace IA Premium</p>
+            <p className="mt-3 font-display text-xl font-bold leading-tight">Ton professeur particulier, 24 h / 24</p>
+            <p className="mt-1 text-sm opacity-90">Envoie un sujet ou un exercice : l'IA t'explique, te guide et corrige pas à pas.</p>
+          </div>
+          <div className="grid grid-cols-3 gap-2">
+            {[
+              { I: Camera, t: "Envoie", s: "Photo, PDF ou texte" },
+              { I: MessageCircleQuestion, t: "Demande", s: "Comprendre, être guidé, corriger" },
+              { I: Sparkles, t: "Progresse", s: "Explications pas à pas" },
+            ].map(({ I, t, s }, i) => (
+              <div key={t} className="feature-card !p-3 text-center">
+                <span className="icon-badge tone-green mx-auto h-9 w-9"><I className="h-4 w-4" /></span>
+                <p className="mt-2 font-display text-sm font-bold">{i + 1}. {t}</p>
+                <p className="text-[11px] leading-snug text-muted-foreground">{s}</p>
+              </div>
+            ))}
+          </div>
         </div>
       )}
 

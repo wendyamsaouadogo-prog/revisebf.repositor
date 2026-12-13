@@ -6,6 +6,7 @@ import { getSettings, saveSettings, type Settings } from "@/lib/progress";
 import { CLASSES } from "@/data/curriculum";
 import { revoirGuide } from "@/components/Guide";
 import { Notifications } from "@/components/Notifications";
+import { InstallCard } from "@/components/InstallApp";
 
 export const Route = createFileRoute("/parametres")({
   head: () => ({ meta: [
@@ -41,6 +42,7 @@ function Parametres() {
         </label>
         <Link to="/compte" className="btn-ghost w-full">Mon compte (nom, numéro, mot de passe)</Link>
         <button onClick={revoirGuide} className="btn-ghost w-full">Revoir le guide de l'application</button>
+        <InstallCard />
         <Notifications />
         <Partager />
       </div>

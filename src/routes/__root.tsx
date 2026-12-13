@@ -12,7 +12,6 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { InstallGate } from "../components/InstallGate";
 import { SwRegister } from "../components/SwRegister";
 import { useContenuVersion } from "../components/ContenuLoader";
 
@@ -137,9 +136,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <SwRegister />
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <InstallGate>
-        <Outlet key={contenuVersion} />
-      </InstallGate>
+      <Outlet key={contenuVersion} />
     </QueryClientProvider>
   );
 }
