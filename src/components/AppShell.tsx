@@ -1,12 +1,14 @@
 import { Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
-import { Menu, X, Home, BookOpen, Play, Swords, BarChart3, Settings, Shield, Info, LifeBuoy, LogIn, LogOut, UserRound, ArrowLeft, Share2, GraduationCap, FileText, Bot } from "lucide-react";
+import { Menu, X, Home, Download, BookOpen, Play, Swords, BarChart3, Settings, Shield, Info, LifeBuoy, LogIn, LogOut, UserRound, ArrowLeft, Share2, GraduationCap, FileText, Bot } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { nomAffiche, useUser } from "@/lib/auth";
 import { MusicToggle } from "@/components/MusicToggle";
 import { Guide } from "@/components/Guide";
 import { RappelInscription } from "@/components/RappelInscription";
 import { Partager } from "@/components/Partager";
+import { InstallCard, InstallInvite } from "@/components/InstallApp";
+import { estInstallee } from "@/lib/install";
 import { Drapeau } from "@/components/Drapeau";
 import { initMusique } from "@/lib/audio";
 import { useLocation } from "@tanstack/react-router";
@@ -31,6 +33,9 @@ const NAV = [
 export function AppShell({ children, title }: { children: ReactNode; title?: string }) {
   const [open, setOpen] = useState(false);
   const [share, setShare] = useState(false);
+  const [install, setInstall] = useState(false);
+  const [deja, setDeja] = useState(true);
+  useEffect(() => { setDeja(estInstallee()); }, []);
   const { user } = useUser();
   const nav = useNavigate();
   const router = useRouter();
@@ -88,6 +93,11 @@ export function AppShell({ children, title }: { children: ReactNode; title?: str
                   <span className={`icon-badge h-8 w-8 ${tone}`}><Icon className="h-4 w-4" /></span> {label}
                 </Link>
               ))}
+              {!deja && (
+                <button onClick={() => { setOpen(false); setInstall(true); }} className="flex w-full items-center gap-3 rounded-xl px-2 py-2 text-sm font-medium hover:bg-muted">
+                  <span className="icon-badge h-8 w-8 tone-gold"><Download className="h-4 w-4" /></span> Installer l'application
+                </button>
+              )}
               <button onClick={() => { setOpen(false); setShare(true); }} className="flex w-full items-center gap-3 rounded-xl px-2 py-2 text-sm font-medium hover:bg-muted">
                 <span className="icon-badge h-8 w-8 tone-green"><Share2 className="h-4 w-4" /></span> Partager l'application
               </button>
@@ -111,7 +121,17 @@ export function AppShell({ children, title }: { children: ReactNode; title?: str
           </div>
         </div>
       )}
+      {install && (
+        <div className="fixed inset-0 z-50 grid place-items-center p-4">
+          <div className="absolute inset-0 bg-foreground/40" onClick={() => setInstall(false)} />
+          <div className="relative w-full max-w-md">
+            <button aria-label="Fermer" onClick={() => setInstall(false)} className="absolute right-3 top-3 z-10 rounded-lg p-1 hover:bg-muted"><X className="h-5 w-5" /></button>
+            <InstallCard />
+          </div>
+        </div>
+      )}
       <main className="mx-auto max-w-3xl px-4 py-6">
+        {pathname === "/" && <InstallInvite />}
         {pathname !== "/" && (
           <div className="mb-4 flex gap-2">
             <button onClick={retour} className="pill flex items-center gap-1.5"><ArrowLeft className="h-4 w-4" /> Retour</button>
