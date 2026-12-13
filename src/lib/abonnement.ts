@@ -10,13 +10,15 @@ export type Abonnement = {
 };
 export type Tarifs = {
   obligatoire: boolean; prixMensuel: number; prixAnnuel: number; instructions: string; iaLimite: number;
+  orangeNumero: string; moovNumero: string; titulaire: string;   // numéros Mobile Money affichés à l'élève
 };
 
 export const TARIFS_PAR_DEFAUT: Tarifs = {
   obligatoire: true, prixMensuel: 1000, prixAnnuel: 10000, iaLimite: 30,
-  instructions: "Envoie le montant par Orange Money ou Moov Money au numéro communiqué par l'administrateur, puis entre ci-dessous la référence de la transaction. Ton abonnement est activé après vérification.",
+  orangeNumero: "57 47 67 24", moovNumero: "", titulaire: "",
+  instructions: "Envoie le montant exact au numéro indiqué, puis entre ci-dessous la référence (ou l'identifiant) de la transaction reçue par SMS. Ton abonnement est activé après vérification.",
 };
-export const CLES_TARIFS = ["abo_obligatoire", "abo_prix_mensuel", "abo_prix_annuel", "abo_instructions", "ia_limite_jour"] as const;
+export const CLES_TARIFS = ["abo_obligatoire", "abo_prix_mensuel", "abo_prix_annuel", "abo_instructions", "ia_limite_jour", "abo_orange_numero", "abo_moov_numero", "abo_titulaire"] as const;
 
 export const formaterFCFA = (n: number) => `${n.toLocaleString("fr-FR")} FCFA`;
 export const nomPlan = (p: string) => (p === "annuel" ? "Annuel" : "Mensuel");
@@ -37,6 +39,10 @@ export async function lireTarifs(): Promise<Tarifs> {
     prixAnnuel: nombre(m["abo_prix_annuel"], TARIFS_PAR_DEFAUT.prixAnnuel),
     instructions: (m["abo_instructions"] ?? "").trim() || TARIFS_PAR_DEFAUT.instructions,
     iaLimite: Math.max(1, nombre(m["ia_limite_jour"], TARIFS_PAR_DEFAUT.iaLimite)),
+    // Un numéro vide enregistré par l'administrateur reste vide ; sans enregistrement, on prend la valeur par défaut.
+    orangeNumero: m["abo_orange_numero"] !== undefined ? m["abo_orange_numero"].trim() : TARIFS_PAR_DEFAUT.orangeNumero,
+    moovNumero: m["abo_moov_numero"] !== undefined ? m["abo_moov_numero"].trim() : TARIFS_PAR_DEFAUT.moovNumero,
+    titulaire: (m["abo_titulaire"] ?? "").trim(),
   };
 }
 

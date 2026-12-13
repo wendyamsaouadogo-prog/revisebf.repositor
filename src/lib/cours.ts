@@ -14,14 +14,25 @@ export const TAILLE_MAX = 50 * 1024 * 1024; // limite de Supabase (offre gratuit
 export const prochainOrdre = (l: { ordre: number }[]) => l.reduce((m, x) => Math.max(m, x.ordre), -1) + 1;
 
 /** Transforme un lien de vidéo en adresse « intégrable ». YouTube (vidéo ou playlist) et Vimeo, ou un fichier vidéo direct. */
-export type LienVideo = { genre: "iframe" | "direct"; src: string; fournisseur?: "youtube" | "vimeo" };
+export type LienVideo = { genre: "iframe" | "direct"; src: string; fournisseur?: "youtube" | "vimeo"; playlistId?: string; videoId?: string };
+
+/** Adresse intégrable d'une vidéo YouTube, éventuellement dans le contexte d'une playlist. */
+export function adresseYoutube(videoId: string | null, playlistId: string | null, lecture = false): string {
+  const base = videoId ? `https://www.youtube-nocookie.com/embed/${videoId}` : "https://www.youtube-nocookie.com/embed/videoseries";
+  const q = new URLSearchParams();
+  if (playlistId) q.set("list", playlistId);
+  q.set("rel", "0"); q.set("enablejsapi", "1");
+  if (lecture) q.set("autoplay", "1");
+  return `${base}?${q.toString()}`;
+}
+
 export function lireLienVideo(brut: string): LienVideo | null {
   const url = brut.trim();
   if (!/^https?:\/\//i.test(url)) return null;
+  const liste = /youtube\.com\/(?:playlist|watch|embed)[^#]*[?&]list=([\w-]+)/.exec(url)?.[1] ?? null;
   const yt = /(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/.exec(url);
-  if (yt) return { genre: "iframe", fournisseur: "youtube", src: `https://www.youtube-nocookie.com/embed/${yt[1]}?rel=0&enablejsapi=1` };
-  const pl = /youtube\.com\/playlist\?(?:[^#]*&)?list=([\w-]+)/.exec(url);
-  if (pl) return { genre: "iframe", fournisseur: "youtube", src: `https://www.youtube-nocookie.com/embed/videoseries?list=${pl[1]}&rel=0&enablejsapi=1` };
+  if (liste) return { genre: "iframe", fournisseur: "youtube", playlistId: liste, ...(yt?.[1] ? { videoId: yt[1] } : {}), src: adresseYoutube(yt?.[1] ?? null, liste) };
+  if (yt?.[1]) return { genre: "iframe", fournisseur: "youtube", videoId: yt[1], src: adresseYoutube(yt[1], null) };
   const vm = /vimeo\.com\/(?:video\/)?(\d+)/.exec(url);
   if (vm) return { genre: "iframe", fournisseur: "vimeo", src: `https://player.vimeo.com/video/${vm[1]}` };
   if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(url)) return { genre: "direct", src: url };
