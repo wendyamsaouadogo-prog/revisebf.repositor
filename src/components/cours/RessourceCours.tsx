@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ExternalLink, FileText } from "lucide-react";
 import { analyserTexte } from "@/lib/cours-texte";
-import { lienEnCache, lienTemporaire, lireLienVideo, type Ressource } from "@/lib/cours";
+import { formaterTemps, lienEnCache, lienTemporaire, lireLienVideo, separerChapitresVideo, type ChapitreVideo, type LienVideo, type Ressource } from "@/lib/cours";
 
 /** true tant que l'application est au premier plan (false dès qu'on la quitte). */
 function usePremierPlan() {
@@ -58,6 +58,67 @@ function Texte({ brut, premierPlan }: { brut: string; premierPlan: boolean }) {
   );
 }
 
+/** Vidéo d'un cours (lien YouTube / Vimeo, fichier .mp4 ou vidéo envoyée) avec ses chapitres cliquables. */
+function VideoCours({ externe, lien, lienOriginal, chapitres, premierPlan, titre }: {
+  externe: LienVideo | null; lien: string | null; lienOriginal: string | null; chapitres: ChapitreVideo[]; premierPlan: boolean; titre: string;
+}) {
+  const iframe = useRef<HTMLIFrameElement>(null);
+  const video = useRef<HTMLVideoElement>(null);
+  const [actif, setActif] = useState<number | null>(null);
+
+  const aller = (c: ChapitreVideo, i: number) => {
+    setActif(i);
+    if (externe?.genre === "iframe") {
+      const w = iframe.current?.contentWindow; if (!w) return;
+      if (externe.fournisseur === "vimeo") {
+        w.postMessage(JSON.stringify({ method: "setCurrentTime", value: c.debut }), "https://player.vimeo.com");
+        w.postMessage(JSON.stringify({ method: "play" }), "https://player.vimeo.com");
+      } else {
+        w.postMessage(JSON.stringify({ event: "command", func: "seekTo", args: [c.debut, true] }), "*");
+        w.postMessage(JSON.stringify({ event: "command", func: "playVideo", args: [] }), "*");
+      }
+    } else if (video.current) {
+      video.current.currentTime = c.debut;
+      void video.current.play().catch(() => {});
+    }
+  };
+  const ecouter = () => { try { iframe.current?.contentWindow?.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), "*"); } catch { /* sans importance */ } };
+
+  return (
+    <>
+      {externe?.genre === "iframe" && (
+        <div className="aspect-video overflow-hidden rounded-xl bg-black">
+          {!premierPlan ? <div className="flex h-full items-center justify-center text-sm text-white/70">Vidéo en pause</div> : <iframe ref={iframe} onLoad={ecouter} src={externe.src} title={titre || "Vidéo du cours"} className="h-full w-full" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />}
+        </div>
+      )}
+      {externe?.genre === "direct" && <video ref={video} src={externe.src} controls playsInline preload="metadata" className="w-full rounded-xl bg-black" />}
+      {!externe && (lien
+        ? <video ref={video} src={lien} controls playsInline preload="metadata" className="w-full rounded-xl bg-black" />
+        : <p className="text-sm text-muted-foreground">Chargement de la vidéo…</p>)}
+      {externe?.genre === "iframe" && lienOriginal && (
+        <p className="mt-2 text-xs text-muted-foreground">
+          La vidéo ne s'affiche pas ? <a href={lienOriginal} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary underline">Ouvrir sur {externe.fournisseur === "vimeo" ? "Vimeo" : "YouTube"}</a>
+        </p>
+      )}
+      {chapitres.length > 0 && (
+        <div className="mt-3">
+          <p className="mb-2 text-sm font-semibold">Chapitres de la vidéo</p>
+          <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border">
+            {chapitres.map((c, i) => (
+              <li key={`${c.debut}-${i}`}>
+                <button type="button" onClick={() => aller(c, i)} className={`flex w-full items-center gap-3 px-3 py-2.5 text-left text-sm hover:bg-muted ${actif === i ? "bg-primary/10 text-primary" : ""}`}>
+                  <span className="shrink-0 rounded-md bg-muted px-1.5 py-0.5 font-mono text-xs font-bold">{formaterTemps(c.debut)}</span>
+                  <span className="min-w-0 flex-1">{c.titre}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </>
+  );
+}
+
 /** Affiche une ressource d'un cours : vidéo, PDF, photo/page manuscrite ou texte. */
 export function RessourceCours({ r }: { r: Ressource }) {
   const [lien, setLien] = useState<string | null>(r.chemin ? lienEnCache(r.chemin) : null);
@@ -93,20 +154,14 @@ export function RessourceCours({ r }: { r: Ressource }) {
 
   if (r.type === "video") {
     const externe = r.url ? lireLienVideo(r.url) : null;
+    const { description, chapitres } = separerChapitresVideo(r.contenu);
     return (
       <div className="card-soft !px-4 !py-5">
         {titre}
-        {externe?.genre === "iframe" && (
-          <div className="aspect-video overflow-hidden rounded-xl bg-black">
-            {!premierPlan ? <div className="flex h-full items-center justify-center text-sm text-white/70">Vidéo en pause</div> : <iframe src={externe.src} title={r.titre || "Vidéo du cours"} className="h-full w-full" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />}
-          </div>
-        )}
-        {externe?.genre === "direct" && <video src={externe.src} controls playsInline preload="metadata" className="w-full rounded-xl bg-black" />}
-        {r.chemin && (lien
-          ? <video src={lien} controls playsInline preload="metadata" className="w-full rounded-xl bg-black" />
-          : <p className="text-sm text-muted-foreground">Chargement de la vidéo…</p>)}
-        {!externe && !r.chemin && <p className="text-sm text-muted-foreground">Vidéo indisponible.</p>}
-        {r.contenu?.trim() ? <div className="mt-3"><Texte brut={r.contenu} premierPlan={premierPlan} /></div> : null}
+        {(externe || r.chemin)
+          ? <VideoCours externe={externe} lien={r.chemin ? lien : null} lienOriginal={r.url} chapitres={chapitres} premierPlan={premierPlan} titre={r.titre} />
+          : <p className="text-sm text-muted-foreground">Vidéo indisponible.</p>}
+        {description ? <div className="mt-3"><Texte brut={description} premierPlan={premierPlan} /></div> : null}
       </div>
     );
   }
