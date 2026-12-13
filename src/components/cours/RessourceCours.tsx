@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { ExternalLink, FileText } from "lucide-react";
+import { ExternalLink, FileText, ListVideo, Play } from "lucide-react";
 import { analyserTexte } from "@/lib/cours-texte";
-import { formaterTemps, lienEnCache, lienTemporaire, lireLienVideo, separerChapitresVideo, type ChapitreVideo, type LienVideo, type Ressource } from "@/lib/cours";
+import { lireVideosPlaylist } from "@/lib/playlist.functions";
+import { adresseYoutube, formaterTemps, lienEnCache, lienTemporaire, lireLienVideo, separerChapitresVideo, type ChapitreVideo, type LienVideo, type Ressource } from "@/lib/cours";
 
 /** true tant que l'application est au premier plan (false dès qu'on la quitte). */
 function usePremierPlan() {
@@ -65,6 +66,25 @@ function VideoCours({ externe, lien, lienOriginal, chapitres, premierPlan, titre
   const iframe = useRef<HTMLIFrameElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const [actif, setActif] = useState<number | null>(null);
+  const playlistId = externe?.playlistId ?? null;
+  const [liste, setListe] = useState<{ videos: { id: string; titre: string; duree: string; miniature: string }[]; titre: string } | null>(null);
+  const [erreurListe, setErreurListe] = useState(false);
+  const [courante, setCourante] = useState<string | null>(null); // vidéo choisie dans la playlist
+  const [lancee, setLancee] = useState(false);                    // l'élève a cliqué : on démarre la lecture
+
+  useEffect(() => {
+    if (!playlistId) return;
+    let annule = false;
+    setListe(null); setErreurListe(false); setCourante(null); setLancee(false);
+    lireVideosPlaylist({ data: { id: playlistId } })
+      .then((l) => { if (!annule) setListe(l); })
+      .catch(() => { if (!annule) setErreurListe(true); });
+    return () => { annule = true; };
+  }, [playlistId]);
+
+  const choisir = (id: string) => { setCourante(id); setLancee(true); setActif(null); };
+  const srcLecteur = playlistId && courante ? adresseYoutube(courante, playlistId, lancee) : externe?.src ?? "";
+  const indexCourant = liste && courante ? liste.videos.findIndex((v) => v.id === courante) : -1;
 
   const aller = (c: ChapitreVideo, i: number) => {
     setActif(i);
@@ -88,7 +108,7 @@ function VideoCours({ externe, lien, lienOriginal, chapitres, premierPlan, titre
     <>
       {externe?.genre === "iframe" && (
         <div className="aspect-video overflow-hidden rounded-xl bg-black">
-          {!premierPlan ? <div className="flex h-full items-center justify-center text-sm text-white/70">Vidéo en pause</div> : <iframe ref={iframe} onLoad={ecouter} src={externe.src} title={titre || "Vidéo du cours"} className="h-full w-full" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />}
+          {!premierPlan ? <div className="flex h-full items-center justify-center text-sm text-white/70">Vidéo en pause</div> : <iframe key={srcLecteur} ref={iframe} onLoad={ecouter} src={srcLecteur} title={titre || "Vidéo du cours"} className="h-full w-full" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />}
         </div>
       )}
       {externe?.genre === "direct" && <video ref={video} src={externe.src} controls playsInline preload="metadata" className="w-full rounded-xl bg-black" />}
@@ -99,6 +119,36 @@ function VideoCours({ externe, lien, lienOriginal, chapitres, premierPlan, titre
         <p className="mt-2 text-xs text-muted-foreground">
           La vidéo ne s'affiche pas ? <a href={lienOriginal} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary underline">Ouvrir sur {externe.fournisseur === "vimeo" ? "Vimeo" : "YouTube"}</a>
         </p>
+      )}
+      {playlistId && (
+        <div className="mt-3">
+          <p className="mb-2 flex items-center gap-2 text-sm font-semibold">
+            <ListVideo className="h-4 w-4 text-primary" />
+            {liste ? `${liste.titre || "Playlist"} · ${liste.videos.length} vidéo${liste.videos.length > 1 ? "s" : ""}` : "Vidéos de la playlist"}
+          </p>
+          {!liste && !erreurListe && <p className="text-sm text-muted-foreground">Chargement de la liste des vidéos…</p>}
+          {erreurListe && <p className="text-xs text-muted-foreground">La liste des vidéos n'a pas pu être chargée. Utilise les boutons « suivant » du lecteur ci-dessus pour passer d'une vidéo à l'autre.</p>}
+          {liste && (
+            <ul className="max-h-[28rem] divide-y divide-border overflow-y-auto rounded-xl border border-border">
+              {liste.videos.map((v, i) => {
+                const en = (courante ? v.id === courante : i === 0);
+                return (
+                  <li key={`${v.id}-${i}`}>
+                    <button type="button" onClick={() => choisir(v.id)} className={`flex w-full items-center gap-3 px-2.5 py-2 text-left text-sm hover:bg-muted ${en ? "bg-primary/10" : ""}`}>
+                      <span className="w-5 shrink-0 text-center text-xs font-bold text-muted-foreground">{en && lancee ? <Play className="mx-auto h-3.5 w-3.5 text-primary" /> : i + 1}</span>
+                      <span className="relative h-12 w-20 shrink-0 overflow-hidden rounded-md bg-muted">
+                        <img src={v.miniature} alt="" loading="lazy" className="h-full w-full object-cover" />
+                        {v.duree && <span className="absolute bottom-0.5 right-0.5 rounded bg-black/75 px-1 text-[10px] font-semibold text-white">{v.duree}</span>}
+                      </span>
+                      <span className={`min-w-0 flex-1 leading-snug ${en ? "font-semibold text-primary" : ""}`}>{v.titre}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          {liste && indexCourant >= 0 && <p className="mt-1.5 text-xs text-muted-foreground">Vidéo {indexCourant + 1} sur {liste.videos.length}</p>}
+        </div>
       )}
       {chapitres.length > 0 && (
         <div className="mt-3">
