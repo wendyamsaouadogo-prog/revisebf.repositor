@@ -10,13 +10,15 @@ export function AdminTarifs() {
   const [obligatoire, setObligatoire] = useState(true);
   const [mensuel, setMensuel] = useState(""); const [annuel, setAnnuel] = useState("");
   const [instructions, setInstructions] = useState(""); const [limite, setLimite] = useState("");
+  const [orange, setOrange] = useState(""); const [moov, setMoov] = useState(""); const [titulaire, setTitulaire] = useState("");
   const [err, setErr] = useState(""); const [ok, setOk] = useState(""); const [occupe, setOccupe] = useState(false);
   const [ia, setIa] = useState<{ configure: boolean; modele: string | null } | "inconnu" | null>(null);
 
   useEffect(() => {
     lireTarifs().then((t) => {
       setObligatoire(t.obligatoire); setMensuel(String(t.prixMensuel)); setAnnuel(String(t.prixAnnuel));
-      setInstructions(t.instructions); setLimite(String(t.iaLimite)); setCharge(true);
+      setInstructions(t.instructions); setLimite(String(t.iaLimite));
+      setOrange(t.orangeNumero); setMoov(t.moovNumero); setTitulaire(t.titulaire); setCharge(true);
     }).catch((e) => setErr(msg(e)));
     etatEspaceIA().then(setIa).catch(() => setIa("inconnu"));
   }, []);
@@ -34,6 +36,9 @@ export function AdminTarifs() {
       { cle: "abo_prix_annuel", valeur: String(a) },
       { cle: "abo_instructions", valeur: instructions.trim() },
       { cle: "ia_limite_jour", valeur: String(l) },
+      { cle: "abo_orange_numero", valeur: orange.trim() },
+      { cle: "abo_moov_numero", valeur: moov.trim() },
+      { cle: "abo_titulaire", valeur: titulaire.trim() },
     ].map((x) => ({ ...x, updated_at: new Date().toISOString() }));
     const { error } = await db.from("app_textes").upsert(lignes, { onConflict: "cle" });
     setOccupe(false);
@@ -51,8 +56,12 @@ export function AdminTarifs() {
           <label className="space-y-1 text-xs font-semibold">Prix mensuel (FCFA)<input className="input" inputMode="numeric" value={mensuel} onChange={(e) => setMensuel(e.target.value.replace(/\D/g, ""))} /></label>
           <label className="space-y-1 text-xs font-semibold">Prix annuel (FCFA)<input className="input" inputMode="numeric" value={annuel} onChange={(e) => setAnnuel(e.target.value.replace(/\D/g, ""))} /></label>
         </div>
-        <label className="block space-y-1 text-xs font-semibold">Instructions de paiement (affichées à l'élève)
-          <textarea className="input min-h-28 font-normal" placeholder="Ex. Envoie 1 000 FCFA par Orange Money au 07 00 00 00, puis entre la référence de la transaction." value={instructions} onChange={(e) => setInstructions(e.target.value)} />
+        <p className="pt-1 text-sm font-semibold">Numéros de paiement (affichés à l'élève)</p>
+        <label className="block space-y-1 text-xs font-semibold">Numéro Orange Money<input className="input font-normal" inputMode="tel" placeholder="Ex. 07 00 00 00" value={orange} onChange={(e) => setOrange(e.target.value)} /></label>
+        <label className="block space-y-1 text-xs font-semibold">Numéro Moov Money<input className="input font-normal" inputMode="tel" placeholder="Laisse vide si tu n'en as pas encore" value={moov} onChange={(e) => setMoov(e.target.value)} /></label>
+        <label className="block space-y-1 text-xs font-semibold">Nom du titulaire (facultatif)<input className="input font-normal" placeholder="Ex. SAOUADOGO W E Epiphane" value={titulaire} onChange={(e) => setTitulaire(e.target.value)} /></label>
+        <label className="block space-y-1 text-xs font-semibold">Instructions de paiement (texte complémentaire affiché à l'élève)
+          <textarea className="input min-h-28 font-normal" placeholder="Ex. Envoie le montant exact, puis entre la référence de la transaction reçue par SMS." value={instructions} onChange={(e) => setInstructions(e.target.value)} />
         </label>
       </div>
       <div className="card-soft space-y-2">
