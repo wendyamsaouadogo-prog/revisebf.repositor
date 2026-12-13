@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Lock, WifiOff } from "lucide-react";
+import { Crown, Lock, WifiOff } from "lucide-react";
 import type { ReactNode } from "react";
 import type { User } from "@supabase/supabase-js";
 import { AppShell } from "@/components/AppShell";
@@ -49,14 +49,19 @@ export function NavSujets({ actif }: { actif: "sujets" | "ia" | "abonnement" }) 
   );
 }
 
-/** Carte affichée à un élève non abonné devant un contenu payant. */
+/** Carte premium affichée à un élève non abonné devant un contenu payant. */
 export function Verrou({ titre, texte }: { titre: string; texte: string }) {
   return (
-    <div className="card-soft space-y-3 text-center">
-      <Lock className="mx-auto h-8 w-8 text-primary" />
-      <p className="font-semibold">{titre}</p>
-      <p className="text-sm text-muted-foreground">{texte}</p>
-      <Link to="/abonnement" className="btn-primary w-full">Voir les abonnements</Link>
+    <div className="overflow-hidden rounded-3xl border border-primary/30 bg-card text-center" style={{ boxShadow: "var(--shadow-soft)" }}>
+      <div className="px-5 pb-5 pt-7 text-primary-foreground" style={{ background: "linear-gradient(135deg, var(--primary), var(--primary-glow))" }}>
+        <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-white/20"><Crown className="h-7 w-7" /></span>
+        <p className="mt-3 text-[11px] font-bold uppercase tracking-wider opacity-90">RéviseBF Premium</p>
+        <p className="mt-1 font-display text-xl font-bold leading-tight">{titre}</p>
+      </div>
+      <div className="space-y-3 p-5">
+        <p className="text-sm text-muted-foreground">{texte}</p>
+        <Link to="/abonnement" className="btn-primary w-full"><Crown className="h-4 w-4" /> Découvrir Premium</Link>
+      </div>
     </div>
   );
 }
