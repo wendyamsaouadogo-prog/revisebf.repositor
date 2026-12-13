@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Play, Swords, BookOpen, BarChart3, Settings, LifeBuoy, Sparkles, Trophy, Share2, GraduationCap } from "lucide-react";
+import { Play, Swords, BookOpen, BarChart3, Settings, LifeBuoy, Sparkles, Trophy, Share2, GraduationCap, FileText, Bot } from "lucide-react";
 import { AppShell, Copyright } from "@/components/AppShell";
 import { Partager } from "@/components/Partager";
 import { CLASSES, totalQuestions } from "@/data/curriculum";
@@ -22,6 +22,8 @@ const CARTES = [
   { to: "/duel", titre: "Duel en ligne", texte: "Crée un code, invite tes amis, le meilleur gagne.", icon: Swords, tone: "tone-red" },
   { to: "/classes", titre: "Réviser par classe", texte: "Toutes les leçons de la 6e à la Terminale.", icon: BookOpen, tone: "tone-gold" },
   { to: "/cours", titre: "Cours en ligne", texte: "Vidéos, PDF et leçons à lire (compte et Internet requis).", icon: GraduationCap, tone: "tone-violet" },
+  { to: "/sujets", titre: "Sujets et exercices", texte: "Sujets type BEPC et Bac, exercices et corrigés (abonnement).", icon: FileText, tone: "tone-gold" },
+  { to: "/espace-ia", titre: "Espace IA", texte: "Envoie un sujet : l'IA t'aide à le traiter pas à pas.", icon: Bot, tone: "tone-sky" },
   { to: "/progression", titre: "Progression", texte: "Tes scores et ta réussite par matière.", icon: BarChart3, tone: "tone-violet" },
   { to: "/parametres", titre: "Paramètres", texte: "Sons, chronomètre et classe par défaut.", icon: Settings, tone: "tone-green" },
   { to: "/aide", titre: "Aide", texte: "Une question ? Écris-nous sur WhatsApp.", icon: LifeBuoy, tone: "tone-red" },
