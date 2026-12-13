@@ -1,6 +1,6 @@
 import { Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
-import { Menu, X, Home, BookOpen, Play, Swords, BarChart3, Settings, Shield, Info, LifeBuoy, LogIn, LogOut, UserRound, ArrowLeft, Share2, GraduationCap } from "lucide-react";
+import { Menu, X, Home, BookOpen, Play, Swords, BarChart3, Settings, Shield, Info, LifeBuoy, LogIn, LogOut, UserRound, ArrowLeft, Share2, GraduationCap, FileText, Bot } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { nomAffiche, useUser } from "@/lib/auth";
 import { MusicToggle } from "@/components/MusicToggle";
@@ -17,6 +17,8 @@ const NAV = [
   { to: "/compte", label: "Mon compte", icon: UserRound, tone: "tone-violet" },
   { to: "/classes", label: "Réviser par classe", icon: BookOpen, tone: "tone-gold" },
   { to: "/cours", label: "Cours en ligne", icon: GraduationCap, tone: "tone-violet" },
+  { to: "/sujets", label: "Sujets et exercices", icon: FileText, tone: "tone-gold" },
+  { to: "/espace-ia", label: "Espace IA", icon: Bot, tone: "tone-sky" },
   { to: "/classique", label: "Mode classique", icon: Play, tone: "tone-sky" },
   { to: "/duel", label: "Duel en ligne", icon: Swords, tone: "tone-red" },
   { to: "/progression", label: "Progression", icon: BarChart3, tone: "tone-violet" },
@@ -75,7 +77,7 @@ export function AppShell({ children, title }: { children: ReactNode; title?: str
               <button aria-label="Fermer" onClick={() => setOpen(false)} className="rounded-lg p-2 hover:bg-muted"><X className="h-5 w-5" /></button>
             </div>
             <div className="space-y-1">
-              {NAV.map(({ to, label, icon: Icon, tone }) => ((to === "/duel" || to === "/cours") && !enLigne) ? (
+              {NAV.map(({ to, label, icon: Icon, tone }) => ((to === "/duel" || to === "/cours" || to === "/sujets" || to === "/espace-ia") && !enLigne) ? (
                 <span key={to} className="flex items-center gap-3 rounded-xl px-2 py-2 text-sm font-medium opacity-50">
                   <span className={`icon-badge h-8 w-8 ${tone}`}><Icon className="h-4 w-4" /></span> {label} <span className="text-[10px]">(connexion requise)</span>
                 </span>
