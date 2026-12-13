@@ -9,6 +9,13 @@ describe("liens vidéo", () => {
     expect(lireLienVideo("https://www.youtube.com/playlist?list=PLabc123")?.src).toContain("videoseries?list=PLabc123");
     expect(lireLienVideo("n'importe quoi")).toBeNull();
   });
+  it("repère l'identifiant de playlist (lien playlist ou vidéo dans une playlist)", () => {
+    expect(lireLienVideo("https://www.youtube.com/playlist?list=PLabc123")?.playlistId).toBe("PLabc123");
+    const l = lireLienVideo("https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=PLabc123&index=2");
+    expect(l?.playlistId).toBe("PLabc123");
+    expect(l?.videoId).toBe("dQw4w9WgXcQ");
+    expect(lireLienVideo("https://youtu.be/dQw4w9WgXcQ")?.playlistId).toBeUndefined();
+  });
 });
 
 describe("chapitres de vidéo", () => {
