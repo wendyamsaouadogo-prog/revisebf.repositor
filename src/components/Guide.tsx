@@ -5,15 +5,13 @@ const KEY = "revisebf-guide-vu";
 type Etape = { cible?: string; titre: string; texte: string };
 const ETAPES: Etape[] = [
   { titre: "Bienvenue sur RéviseBF 👋", texte: "Ce petit guide va te montrer toutes les fonctionnalités de l'application. Lis chaque explication puis appuie sur « Suivant »." },
-  { cible: "menu", titre: "Le menu", texte: "Ce bouton ouvre le menu : tu y retrouves toutes les pages (révision, duel, progression, paramètres, aide…)." },
+  { cible: "menu", titre: "Le menu", texte: "Ce bouton ouvre le menu : tu y retrouves toutes les pages (révision, duel, sujets, Espace IA, progression, paramètres, aide…)." },
   { cible: "connexion", titre: "Ton compte", texte: "Connecte-toi ou crée un compte gratuit avec ton e-mail ou ton numéro. Il est nécessaire pour jouer en duel." },
   { cible: "musique", titre: "La musique", texte: "Active ou coupe la musique de fond qui joue pendant les quiz, quand tu veux." },
   { cible: "/classique", titre: "Mode classique", texte: "Choisis ta classe, ta matière et le nombre de questions, puis réponds aux QCM et aux Vrai/Faux." },
   { cible: "/duel", titre: "Duel en ligne", texte: "« Lancer un duel » te donne un code à envoyer à tes amis. Eux le saisissent dans « Rejoindre un duel ». Vous répondez en direct aux mêmes questions, chronomètre en marche." },
   { cible: "/classes", titre: "Réviser par classe", texte: "Parcours toutes les leçons de la 6e à la Terminale (dont la Philosophie au lycée) et lance un quiz sur une leçon précise." },
-  { cible: "/progression", titre: "Progression", texte: "Retrouve tes scores passés et ton taux de réussite par matière." },
-  { cible: "/parametres", titre: "Paramètres", texte: "Règle les sons, la musique, le compte à rebours et ta classe par défaut." },
-  { cible: "/aide", titre: "Aide", texte: "Une question ? Contacte-nous directement sur WhatsApp." },
+  { cible: "menu", titre: "Progression, paramètres et aide", texte: "Dans le menu ☰, retrouve ta Progression (scores et réussite par matière), les Paramètres (sons, musique, compte à rebours, ta classe) et l'Aide (contact WhatsApp)." },
   { titre: "Pendant le jeu ⏱", texte: "Un chronomètre affiche le temps que tu mets. Bonne réponse : le public t'ovationne 👏. Mauvaise réponse : il te hue 😅. À la fin, tu vois ton score, ton temps total et tu peux partager ton bilan." },
   { titre: "C'est parti ! 🚀", texte: "Tu connais maintenant toute l'application. Bonne révision !" },
 ];
