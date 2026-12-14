@@ -40,8 +40,8 @@ export function AdminUtilisateurs({ moiId }: { moiId: string }) {
 
   const basculer = async (p: Profil) => {
     const est = admins.has(p.id);
-    if (est && p.id === moiId) return window.alert("Tu ne peux pas retirer tes propres droits administrateur.");
-    const question = est ? `Retirer les droits administrateur à ${p.nom} ?` : `Donner les droits administrateur à ${p.nom} ? Cette personne pourra tout modifier.`;
+    if (est && p.id === moiId) return window.alert("Tu ne peux pas te retirer toi-même de l'équipe ReviseBF.");
+    const question = est ? `Retirer ${p.nom} de l'équipe ReviseBF ?` : `Ajouter ${p.nom} à l'équipe ReviseBF ? Cette personne pourra tout modifier.`;
     if (!window.confirm(question)) return;
     const { error } = est
       ? await db.from("user_roles").delete().eq("user_id", p.id).eq("role", "admin")
@@ -66,14 +66,14 @@ export function AdminUtilisateurs({ moiId }: { moiId: string }) {
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold">
                   {p.nom}{p.id === moiId && <span className="font-normal text-muted-foreground"> (moi)</span>}
-                  {est && <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-semibold text-primary"><ShieldCheck className="h-3 w-3" />Admin</span>}
+                  {est && <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-semibold text-primary"><ShieldCheck className="h-3 w-3" />Équipe</span>}
                 </p>
                 <p className="text-xs text-muted-foreground">
                   Inscrit le {new Date(p.created_at).toLocaleDateString("fr-FR")}{p.classe ? ` · ${p.classe}` : ""}
                 </p>
               </div>
               <button onClick={() => void basculer(p)} disabled={est && p.id === moiId} className="pill !px-3 !py-1.5 text-xs disabled:opacity-40">
-                {est ? "Retirer admin" : "Nommer admin"}
+                {est ? "Retirer de l'équipe" : "Ajouter à l'équipe"}
               </button>
             </div>
           );
