@@ -4,6 +4,7 @@ import { Partager } from "@/components/Partager";
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { getSettings, saveSettings, type Settings } from "@/lib/progress";
+import { onMusique } from "@/lib/audio";
 import { CLASSES } from "@/data/curriculum";
 import { revoirGuide } from "@/components/Guide";
 import { Notifications } from "@/components/Notifications";
@@ -22,7 +23,7 @@ export const Route = createFileRoute("/parametres")({
 
 function Parametres() {
   const [s, setS] = useState<Settings | null>(null);
-  useEffect(() => setS(getSettings()), []);
+  useEffect(() => { setS(getSettings()); return onMusique(() => setS(getSettings())); }, []);
   if (!s) return <AppShell>{null}</AppShell>;
   const set = (p: Partial<Settings>) => { const n = { ...s, ...p }; setS(n); saveSettings(n); };
   return (

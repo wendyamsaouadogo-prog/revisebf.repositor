@@ -10,12 +10,13 @@ import { useAcces } from "@/lib/abonnement";
 import { reduirePhoto } from "@/lib/cours";
 import { demanderAideIA } from "@/lib/ia.functions";
 import { MAX_BASE64, MAX_PIECES, MIMES_IA, type PieceIA } from "@/lib/ia-validation";
-import { NavSujets, PorteSujets, Verrou } from "@/components/sujets/Porte";
+import { PorteSujets, Verrou } from "@/components/sujets/Porte";
+import { BlocAbonnement } from "@/components/sujets/BlocAbonnement";
 
 export const Route = createFileRoute("/espace-ia")({
   head: () => ({ meta: [
     { title: "Espace IA — RéviseBF" },
-    { name: "description", content: "Envoie un sujet que tu ne comprends pas : l'IA t'aide à le traiter pas à pas." },
+    { name: "description", content: "Envoie un sujet que tu ne comprends pas : IA ReviseBF t'aide à le traiter pas à pas." },
     NOINDEX,
   ] }),
   component: EspaceIAPage,
@@ -24,8 +25,8 @@ export const Route = createFileRoute("/espace-ia")({
 function EspaceIAPage() {
   return (
     <PorteSujets titre="Espace IA" icone={<Sparkles className="h-6 w-6 text-primary" />} chemin="/espace-ia"
-      intro="Envoie un sujet que tu ne comprends pas : l'IA t'aide à le traiter pas à pas.">
-      {(user) => (<><NavSujets actif="ia" /><Discussion userId={user.id} /></>)}
+      intro="Envoie un sujet que tu ne comprends pas : IA ReviseBF t'aide à le traiter pas à pas.">
+      {(user) => (<><Discussion userId={user.id} /><BlocAbonnement userId={user.id} /></>)}
     </PorteSujets>
   );
 }
@@ -91,7 +92,7 @@ function Discussion({ userId }: { userId: string }) {
 
   if (etat.chargement) return <p className="text-sm text-muted-foreground">Chargement…</p>;
   if (etat.erreur) return <p className="card-soft text-sm text-destructive">{etat.erreur} — vérifie que supabase-sujets-v1.sql a bien été exécuté.</p>;
-  if (!etat.acces) return <Verrou titre="L'Espace IA est réservé aux abonnés" texte="Abonne-toi pour envoyer un sujet à l'IA et être guidé pas à pas." />;
+  if (!etat.acces) return <Verrou titre="L'Espace IA est réservé aux abonnés" texte="Abonne-toi pour envoyer un sujet à IA ReviseBF et être guidé pas à pas." />;
 
   const matieres = getClasse(classe)?.matieres ?? [];
   const ajouter = (liste: FileList | null) => {
@@ -136,9 +137,9 @@ function Discussion({ userId }: { userId: string }) {
         <div className="space-y-3">
           <div className="relative overflow-hidden rounded-3xl p-5 text-primary-foreground shadow-lg" style={{ background: "linear-gradient(135deg, var(--primary), var(--primary-glow))" }}>
             <div className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full bg-white/10" />
-            <p className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-[11px] font-bold uppercase tracking-wider"><Sparkles className="h-3.5 w-3.5" /> Espace IA Premium</p>
+            <p className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-[11px] font-bold uppercase tracking-wider"><Sparkles className="h-3.5 w-3.5" /> IA ReviseBF · Premium</p>
             <p className="mt-3 font-display text-xl font-bold leading-tight">Ton professeur particulier, 24 h / 24</p>
-            <p className="mt-1 text-sm opacity-90">Envoie un sujet ou un exercice : l'IA t'explique, te guide et corrige pas à pas.</p>
+            <p className="mt-1 text-sm opacity-90">Envoie un sujet ou un exercice : IA ReviseBF t'explique, te guide et corrige pas à pas.</p>
           </div>
           <div className="grid grid-cols-3 gap-2">
             {[
@@ -169,7 +170,7 @@ function Discussion({ userId }: { userId: string }) {
             </div>
           </div>
         ))}
-        {envoi && <p className="mr-4 text-sm text-muted-foreground">L'IA réfléchit…</p>}
+        {envoi && <p className="mr-4 text-sm text-muted-foreground">IA ReviseBF réfléchit…</p>}
         <div ref={fin} />
       </div>
 
@@ -199,7 +200,7 @@ function Discussion({ userId }: { userId: string }) {
           {echanges.length > 0 && <button type="button" onClick={() => { setEchanges([]); setErr(""); }} className="flex items-center gap-1 font-semibold text-primary"><RotateCcw className="h-3.5 w-3.5" /> Nouvelle conversation</button>}
         </div>
       </div>
-      <p className="text-center text-xs text-muted-foreground">L'IA peut se tromper : vérifie toujours avec ton cours et ton professeur.</p>
+      <p className="text-center text-xs text-muted-foreground">IA ReviseBF peut se tromper : vérifie toujours avec ton cours et ton professeur.</p>
     </div>
   );
 }

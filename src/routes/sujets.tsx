@@ -11,7 +11,8 @@ import {
   type FichierSujet, type Sujet,
 } from "@/lib/sujets";
 import { db } from "@/lib/db";
-import { NavSujets, PorteSujets, Verrou } from "@/components/sujets/Porte";
+import { PorteSujets, Verrou } from "@/components/sujets/Porte";
+import { BlocAbonnement } from "@/components/sujets/BlocAbonnement";
 
 export const Route = createFileRoute("/sujets")({
   validateSearch: (s: Record<string, unknown>) => ({
@@ -37,8 +38,8 @@ function SujetsPage() {
       intro="Sujets type BEPC et Bac, exercices et corrigés pour t'entraîner.">
       {(user) => (
         <>
-          <NavSujets actif="sujets" />
           {sujet ? <VueSujet id={sujet} userId={user.id} /> : <Catalogue type={type} classe={classe} matiere={matiere} />}
+          <BlocAbonnement userId={user.id} />
         </>
       )}
     </PorteSujets>
@@ -153,7 +154,7 @@ function VueSujet({ id, userId }: { id: string; userId: string }) {
   if (!peutLire) return (
     <div className="space-y-4">
       {entete}
-      <Verrou titre="Ce sujet est réservé aux abonnés" texte="Abonne-toi pour lire tous les sujets, les exercices et leurs corrigés, et utiliser l'Espace IA." />
+      <Verrou titre="Ce sujet est réservé aux abonnés" texte="Abonne-toi pour lire tous les sujets, les exercices et leurs corrigés, et utiliser IA ReviseBF." />
     </div>
   );
 
@@ -173,7 +174,7 @@ function VueSujet({ id, userId }: { id: string; userId: string }) {
           )}
         </>
       )}
-      <Link to="/espace-ia" className="btn-primary w-full"><Sparkles className="h-4 w-4" /> Me faire aider par l'IA</Link>
+      <Link to="/espace-ia" className="btn-primary w-full"><Sparkles className="h-4 w-4" /> Me faire aider par IA ReviseBF</Link>
     </div>
   );
 }

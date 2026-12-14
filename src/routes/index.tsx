@@ -1,6 +1,6 @@
 import { seoPage, SITE_NAME, SITE_URL } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Play, Swords, BookOpen, BarChart3, Settings, LifeBuoy, Sparkles, Trophy, Share2, GraduationCap, FileText, Bot } from "lucide-react";
+import { Play, Swords, BookOpen, Sparkles, Trophy, Share2, GraduationCap, FileText, Bot, Crown, Check } from "lucide-react";
 import { AppShell, Copyright } from "@/components/AppShell";
 import { Partager } from "@/components/Partager";
 import { CLASSES, totalQuestions } from "@/data/curriculum";
@@ -36,11 +36,16 @@ const CARTES = [
   { to: "/classes", titre: "Réviser par classe", texte: "Toutes les leçons de la 6e à la Terminale.", icon: BookOpen, tone: "tone-gold" },
   { to: "/cours", titre: "Cours en ligne", texte: "Vidéos, PDF et leçons à lire (compte et Internet requis).", icon: GraduationCap, tone: "tone-violet" },
   { to: "/sujets", titre: "Sujets et exercices", texte: "Sujets type BEPC et Bac, exercices et corrigés (abonnement).", icon: FileText, tone: "tone-gold" },
-  { to: "/espace-ia", titre: "Espace IA", texte: "Envoie un sujet : l'IA t'aide à le traiter pas à pas.", icon: Bot, tone: "tone-sky" },
-  { to: "/progression", titre: "Progression", texte: "Tes scores et ta réussite par matière.", icon: BarChart3, tone: "tone-violet" },
-  { to: "/parametres", titre: "Paramètres", texte: "Sons, chronomètre et classe par défaut.", icon: Settings, tone: "tone-green" },
-  { to: "/aide", titre: "Aide", texte: "Une question ? Écris-nous sur WhatsApp.", icon: LifeBuoy, tone: "tone-red" },
+  { to: "/espace-ia", titre: "Espace IA", texte: "Envoie un sujet : IA ReviseBF t'aide à le traiter pas à pas.", icon: Bot, tone: "tone-sky" },
 ] as const;
+
+// Progression, Paramètres et Aide sont dans le menu (bouton ☰), plus sur l'accueil.
+
+const AVANTAGES_PREMIUM = [
+  "Tous les sujets type BEPC et Bac, avec exercices et corrigés détaillés",
+  "IA ReviseBF : envoie un sujet (texte, photo ou PDF), elle t'explique et te guide pas à pas",
+  "Une aide disponible à toute heure, pour réviser à ton rythme",
+];
 
 function Index() {
   return (
@@ -76,6 +81,23 @@ function Index() {
           </Link>
         ))}
       </div>
+
+      <section className="mt-7 overflow-hidden rounded-3xl border border-primary/30 bg-card" style={{ boxShadow: "var(--shadow-soft)" }}>
+        <div className="px-5 pb-4 pt-5 text-primary-foreground" style={{ background: "linear-gradient(135deg, var(--primary), var(--primary-glow))" }}>
+          <p className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-[11px] font-bold uppercase tracking-wider"><Crown className="h-3.5 w-3.5" /> Espace premium</p>
+          <h2 className="mt-3 font-display text-xl font-bold leading-tight">RéviseBF Premium</h2>
+          <p className="mt-1 text-sm opacity-90">Va plus loin dans tes révisions : des sujets d'examen corrigés et ton assistant IA ReviseBF.</p>
+        </div>
+        <div className="space-y-3 p-5">
+          <ul className="space-y-2 text-sm">
+            {AVANTAGES_PREMIUM.map((t) => (
+              <li key={t} className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" /><span>{t}</span></li>
+            ))}
+          </ul>
+          <p className="text-xs text-muted-foreground">Les quiz, les duels et les cours en ligne restent accessibles à tous.</p>
+          <Link to="/abonnement" className="btn-primary w-full"><Crown className="h-4 w-4" /> Découvrir Premium</Link>
+        </div>
+      </section>
 
       <section className="mt-7">
         <h2 className="mb-2 font-display text-lg font-bold">Réviser par classe</h2>
