@@ -37,18 +37,6 @@ export function PorteSujets({ titre, icone, intro, chemin, children }: {
   );
 }
 
-/** Les trois pages de la section : sujets, espace IA, abonnement. */
-export function NavSujets({ actif }: { actif: "sujets" | "ia" | "abonnement" }) {
-  const base = "pill flex-1 text-center text-xs";
-  return (
-    <div className="mb-4 flex gap-2">
-      <Link to="/sujets" search={{ type: "", classe: "", matiere: "", sujet: "" }} className={`${base} ${actif === "sujets" ? "pill-on" : ""}`}>Sujets</Link>
-      <Link to="/espace-ia" className={`${base} ${actif === "ia" ? "pill-on" : ""}`}>Espace IA</Link>
-      <Link to="/abonnement" className={`${base} ${actif === "abonnement" ? "pill-on" : ""}`}>Abonnement</Link>
-    </div>
-  );
-}
-
 /** Carte premium affichée à un élève non abonné devant un contenu payant. */
 export function Verrou({ titre, texte }: { titre: string; texte: string }) {
   return (
@@ -60,7 +48,7 @@ export function Verrou({ titre, texte }: { titre: string; texte: string }) {
       </div>
       <div className="space-y-3 p-5">
         <p className="text-sm text-muted-foreground">{texte}</p>
-        <Link to="/abonnement" className="btn-primary w-full"><Crown className="h-4 w-4" /> Découvrir Premium</Link>
+        <button type="button" onClick={() => document.getElementById("premium")?.scrollIntoView({ behavior: "smooth", block: "start" })} className="btn-primary w-full"><Crown className="h-4 w-4" /> Découvrir Premium</button>
       </div>
     </div>
   );
