@@ -11,6 +11,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "test": "vitest run",
+    "sitemap": "node tools/generer-sitemap.mjs",
     "test:watch": "vitest"
   },
   "overrides": {
