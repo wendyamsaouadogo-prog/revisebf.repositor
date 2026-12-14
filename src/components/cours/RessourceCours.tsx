@@ -60,8 +60,8 @@ function Texte({ brut, premierPlan }: { brut: string; premierPlan: boolean }) {
 }
 
 /** Vidéo d'un cours (lien YouTube / Vimeo, fichier .mp4 ou vidéo envoyée) avec ses chapitres cliquables. */
-function VideoCours({ externe, lien, lienOriginal, chapitres, premierPlan, titre }: {
-  externe: LienVideo | null; lien: string | null; lienOriginal: string | null; chapitres: ChapitreVideo[]; premierPlan: boolean; titre: string;
+function VideoCours({ externe, lien, chapitres, premierPlan, titre }: {
+  externe: LienVideo | null; lien: string | null; chapitres: ChapitreVideo[]; premierPlan: boolean; titre: string;
 }) {
   const iframe = useRef<HTMLIFrameElement>(null);
   const video = useRef<HTMLVideoElement>(null);
@@ -115,11 +115,6 @@ function VideoCours({ externe, lien, lienOriginal, chapitres, premierPlan, titre
       {!externe && (lien
         ? <video ref={video} src={lien} controls playsInline preload="metadata" className="w-full rounded-xl bg-black" />
         : <p className="text-sm text-muted-foreground">Chargement de la vidéo…</p>)}
-      {externe?.genre === "iframe" && lienOriginal && (
-        <p className="mt-2 text-xs text-muted-foreground">
-          La vidéo ne s'affiche pas ? <a href={lienOriginal} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary underline">Ouvrir sur {externe.fournisseur === "vimeo" ? "Vimeo" : "YouTube"}</a>
-        </p>
-      )}
       {playlistId && (
         <div className="mt-3">
           <p className="mb-2 flex items-center gap-2 text-sm font-semibold">
@@ -209,7 +204,7 @@ export function RessourceCours({ r }: { r: Ressource }) {
       <div className="card-soft !px-4 !py-5">
         {titre}
         {(externe || r.chemin)
-          ? <VideoCours externe={externe} lien={r.chemin ? lien : null} lienOriginal={r.url} chapitres={chapitres} premierPlan={premierPlan} titre={r.titre} />
+          ? <VideoCours externe={externe} lien={r.chemin ? lien : null} chapitres={chapitres} premierPlan={premierPlan} titre={r.titre} />
           : <p className="text-sm text-muted-foreground">Vidéo indisponible.</p>}
         {description ? <div className="mt-3"><Texte brut={description} premierPlan={premierPlan} /></div> : null}
       </div>
