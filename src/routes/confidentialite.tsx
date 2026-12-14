@@ -1,23 +1,74 @@
-import { seoPage, NOINDEX } from "@/lib/seo";
+import { seoPage } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { Page } from "@/components/AppShell";
 
+const WA = "https://wa.me/22657476724?text=" + encodeURIComponent("Bonjour, j'ai une question sur mes données sur RéviseBF.");
+
+function H({ children }: { children: React.ReactNode }) {
+  return <h2 className="pt-3 font-display text-base font-bold text-foreground">{children}</h2>;
+}
+function Liste({ items }: { items: React.ReactNode[] }) {
+  return <ul className="list-disc space-y-1 pl-5">{items.map((t, i) => <li key={i}>{t}</li>)}</ul>;
+}
+
 export const Route = createFileRoute("/confidentialite")({
-  head: () => seoPage({ path: "/confidentialite", title: "Politique de confidentialité — RéviseBF", description: "Quelles données RéviseBF utilise, pourquoi, et comment tu gardes le contrôle de tes informations personnelles." }),
+  head: () => seoPage({ path: "/confidentialite", title: "Politique de confidentialité — RéviseBF", description: "Quelles données RéviseBF utilise, pourquoi, comment elles sont protégées, et comment tu gardes le contrôle de tes informations personnelles." }),
   component: () => (
     <Page title="Politique de confidentialité">
-      <p>Chez RéviseBF, nous respectons ta vie privée. Nous utilisons le moins de données possible, uniquement pour faire fonctionner l'application.</p>
-      <h2 className="font-display text-base font-bold text-foreground">Sans compte</h2>
-      <p>Tu peux réviser librement sans t'inscrire. Tes scores, ta classe et tes réglages restent alors uniquement sur ton téléphone. Tu peux les effacer à tout moment depuis la page Progression.</p>
+      <p className="text-xs">Dernière mise à jour : décembre 2026</p>
+      <p>Chez RéviseBF, nous respectons ta vie privée. Nous utilisons le moins de données possible, uniquement pour faire fonctionner l'application et t'aider à réviser. Cette page t'explique, simplement, ce qui est enregistré, pourquoi, et ce que tu peux faire.</p>
+
+      <H>Qui est responsable de tes données ?</H>
+      <p>L'équipe RéviseBF. Pour toute question sur tes données, écris-nous sur WhatsApp au <a className="font-semibold text-primary" href={WA} target="_blank" rel="noreferrer">+226 57 47 67 24</a>.</p>
+
+      <H>1. Sans compte</H>
+      <p>Tu peux réviser librement sans t'inscrire. Tes scores, ta classe, tes réglages et ta progression restent alors uniquement sur ton téléphone. Tu peux les effacer à tout moment depuis la page Progression, ou en supprimant les données du site dans ton navigateur.</p>
       <p>Pour savoir combien de téléphones utilisent l'application, un identifiant aléatoire (sans ton nom, ton numéro ni ta position) est créé sur ton téléphone et compté de façon anonyme. Il est relié à ton compte seulement si tu t'en crées un.</p>
-      <h2 className="font-display text-base font-bold text-foreground">Avec un compte</h2>
-      <p>Le compte sert seulement aux duels en ligne. Nous enregistrons ton nom, ton e-mail ou ton numéro de téléphone, et tes scores de duel. Ton mot de passe est chiffré : personne, pas même nous, ne peut le lire.</p>
-      <h2 className="font-display text-base font-bold text-foreground">IA ReviseBF</h2>
-      <p>Quand tu utilises l'Espace IA, le texte, les photos ou les PDF que tu envoies sont transmis de façon sécurisée à IA ReviseBF, uniquement pour préparer sa réponse. Ils ne sont pas enregistrés dans ton compte : seul le nombre de questions posées chaque jour est compté. N'envoie pas d'informations personnelles (numéro de téléphone, adresse, photo de toi).</p>
-      <h2 className="font-display text-base font-bold text-foreground">Ce que nous ne faisons jamais</h2>
-      <p>Pas de publicité, pas de traceurs publicitaires, et aucune revente de tes données. Les autres joueurs d'un duel ne voient que ton nom et ton score.</p>
-      <h2 className="font-display text-base font-bold text-foreground">Tes droits</h2>
-      <p>Tu peux demander la suppression de ton compte et de tes données à tout moment en nous écrivant sur WhatsApp au +226 57 47 67 24.</p>
+
+      <H>2. Avec un compte</H>
+      <p>Le compte te permet de jouer en duel, de suivre ton abonnement Premium et d'utiliser les espaces qui demandent une connexion. Nous enregistrons :</p>
+      <Liste items={[
+        "ton nom (celui que tu choisis, il peut être un prénom ou un pseudo) ;",
+        "ton adresse e-mail, qui sert d'identifiant de connexion et à t'envoyer le message de confirmation ;",
+        "ton mot de passe, protégé : personne, pas même l'équipe RéviseBF, ne peut le lire ;",
+        "tes scores et résultats de duel.",
+      ]} />
+      <p>Les autres joueurs d'un duel voient uniquement ton nom et ton score.</p>
+
+      <H>3. Abonnement Premium et paiement</H>
+      <p>Le paiement se fait par Mobile Money, en dehors de l'application. Quand tu envoies ta demande d'abonnement, nous enregistrons la formule choisie, le montant et la référence de la transaction que tu nous donnes, afin de vérifier ton paiement et d'activer ton accès. L'application ne te demande jamais ton code secret Mobile Money ni ton code PIN : ne les communique à personne, pas même à l'équipe.</p>
+
+      <H>4. IA ReviseBF</H>
+      <p>Quand tu utilises l'Espace IA, le texte, les photos ou les PDF que tu envoies sont transmis de façon sécurisée à IA ReviseBF, uniquement pour préparer sa réponse. Ils ne sont pas enregistrés dans ton compte : seul le nombre de questions posées chaque jour est compté pour appliquer la limite d'utilisation.</p>
+      <p>N'envoie pas d'informations personnelles (numéro de téléphone, adresse, photo de toi ou d'une autre personne). IA ReviseBF peut se tromper : vérifie toujours avec ton cours et ton enseignant.</p>
+
+      <H>5. Notifications</H>
+      <p>Si tu acceptes les notifications, un identifiant technique de ton téléphone est enregistré pour pouvoir t'envoyer des rappels de révision et des annonces de l'équipe RéviseBF. Tu peux les désactiver à tout moment dans les Paramètres de l'application ou dans les réglages de ton téléphone.</p>
+
+      <H>6. Cours en ligne et vidéos</H>
+      <p>Certaines vidéos des cours en ligne sont lues depuis un service de vidéo externe. Comme sur n'importe quel site, ce service peut alors recevoir des informations techniques de ton appareil (comme ton adresse IP) pour diffuser la vidéo. RéviseBF ne lui transmet ni ton nom ni ton compte.</p>
+
+      <H>7. Où sont gardées tes données, et comment elles sont protégées</H>
+      <p>Les données de compte sont stockées sur une base de données sécurisée, avec des règles d'accès : chaque élève ne peut consulter que ses propres informations, et seule l'équipe RéviseBF autorisée peut accéder à l'espace de gestion. Les échanges entre ton téléphone et l'application sont chiffrés (HTTPS). Aucune protection n'est parfaite : choisis un mot de passe que personne ne devine et ne le partage pas.</p>
+
+      <H>8. Combien de temps nous les gardons</H>
+      <p>Les données de ton compte sont conservées tant que ton compte existe. Si tu demandes la suppression de ton compte, tes informations sont effacées. Les données gardées uniquement sur ton téléphone restent sous ton contrôle.</p>
+
+      <H>9. Les élèves mineurs</H>
+      <p>RéviseBF est faite pour des élèves, souvent mineurs. Nous ne demandons que le strict nécessaire. Nous conseillons aux plus jeunes de créer leur compte avec l'accord d'un parent ou d'un tuteur, et de ne jamais partager leur mot de passe.</p>
+
+      <H>10. Ce que nous ne faisons jamais</H>
+      <Liste items={[
+        "Pas de publicité et pas de traceurs publicitaires.",
+        "Aucune revente de tes données.",
+        "Aucune demande de ton code secret Mobile Money.",
+      ]} />
+
+      <H>11. Tes droits</H>
+      <p>Tu peux à tout moment nous demander de te dire quelles données nous avons sur toi, de corriger une information, ou de supprimer ton compte et tes données. Écris-nous sur WhatsApp au <a className="font-semibold text-primary" href={WA} target="_blank" rel="noreferrer">+226 57 47 67 24</a> en indiquant l'adresse e-mail de ton compte : l'équipe RéviseBF te répond rapidement.</p>
+
+      <H>12. Changements de cette politique</H>
+      <p>Si nous changeons la façon dont nous utilisons tes données, nous mettrons cette page à jour et la date ci-dessus changera.</p>
     </Page>
   ),
 });

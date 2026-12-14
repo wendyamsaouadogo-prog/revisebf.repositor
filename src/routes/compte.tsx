@@ -3,12 +3,12 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { supabase } from "@/integrations/supabase/client";
-import { identifiantVersEmail, nomAffiche, useUser } from "@/lib/auth";
+import { nomAffiche, useUser } from "@/lib/auth";
 
 export const Route = createFileRoute("/compte")({
   head: () => ({ meta: [
     { title: "Mon compte — RéviseBF" },
-    { name: "description", content: "Modifie ton nom, ton numéro et ton mot de passe RéviseBF." },
+    { name: "description", content: "Modifie ton nom, ton adresse e-mail et ton mot de passe RéviseBF." },
     { property: "og:title", content: "Mon compte — RéviseBF" },
     { property: "og:description", content: "Gère ton profil RéviseBF." },
     NOINDEX,
@@ -20,12 +20,12 @@ function Compte() {
   const { user, pret } = useUser();
   const [nom, setNom] = useState(""); const [id, setId] = useState(""); const [mdp, setMdp] = useState("");
   const [msg, setMsg] = useState(""); const [err, setErr] = useState("");
-  useEffect(() => { if (user) { setNom(nomAffiche(user)); setId(user.email?.endsWith("@tel.revisebf.app") ? user.email.split("@")[0]! : user.email ?? ""); } }, [user]);
+  useEffect(() => { if (user) { setNom(nomAffiche(user)); setId(user.email ?? ""); } }, [user]);
 
   const run = async (p: Promise<{ error: { message: string } | null }>, ok: string) => {
     setMsg(""); setErr("");
     const { error } = await p;
-    if (error) setErr(error.message.includes("registered") || error.message.includes("exists") ? "Ce numéro / e-mail est déjà utilisé." : error.message);
+    if (error) setErr(error.message.includes("registered") || error.message.includes("exists") ? "Cette adresse e-mail est déjà utilisée." : error.message);
     else setMsg(ok);
   };
 
@@ -43,10 +43,10 @@ function Compte() {
           <input className="input" value={nom} onChange={(e) => setNom(e.target.value)} maxLength={40} />
           <button className="btn-primary w-full">Enregistrer le nom</button>
         </form>
-        <form className="card-soft space-y-2" onSubmit={(e) => { e.preventDefault(); const email = identifiantVersEmail(id); if (!email) return setErr("Identifiant invalide"); run(supabase.auth.updateUser({ email }), "Numéro / e-mail mis à jour. Utilise-le à ta prochaine connexion."); }}>
-          <label className="text-sm font-semibold">Numéro de téléphone ou e-mail</label>
-          <input className="input" value={id} onChange={(e) => setId(e.target.value)} />
-          <button className="btn-primary w-full">Changer le numéro</button>
+        <form className="card-soft space-y-2" onSubmit={(e) => { e.preventDefault(); const email = id.trim().toLowerCase(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setErr("Entre une adresse e-mail valide (ex : awa@gmail.com)."); run(supabase.auth.updateUser({ email }), "Un e-mail de confirmation vient d'être envoyé : ouvre le lien qu'il contient pour valider ta nouvelle adresse."); }}>
+          <label className="text-sm font-semibold">Adresse e-mail</label>
+          <input className="input" type="email" inputMode="email" autoComplete="email" value={id} onChange={(e) => setId(e.target.value)} />
+          <button className="btn-primary w-full">Changer l'adresse e-mail</button>
         </form>
         <form className="card-soft space-y-2" onSubmit={(e) => { e.preventDefault(); if (mdp.length < 6) return setErr("6 caractères minimum"); run(supabase.auth.updateUser({ password: mdp }), "Mot de passe changé."); setMdp(""); }}>
           <label className="text-sm font-semibold">Nouveau mot de passe</label>

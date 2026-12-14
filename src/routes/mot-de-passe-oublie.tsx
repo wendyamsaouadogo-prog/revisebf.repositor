@@ -45,7 +45,7 @@ function OubliPage() {
             <button disabled={load} className="btn-primary w-full">{load ? "Envoi…" : "Envoyer le lien"}</button>
           </form>
         )}
-        <p className="text-xs text-muted-foreground">Compte créé avec un numéro de téléphone ? La réinitialisation par e-mail n'est pas possible : contacte l'aide.</p>
+        <p className="text-xs text-muted-foreground">Tu ne reçois rien ? Vérifie ton dossier spam, ou contacte l'équipe ReviseBF depuis la page Aide.</p>
         <Link to="/auth" search={{ next: "/" }} className="text-sm text-primary underline">Retour à la connexion</Link>
       </div>
     </AppShell>

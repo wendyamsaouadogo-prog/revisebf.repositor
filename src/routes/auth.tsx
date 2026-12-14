@@ -10,7 +10,7 @@ export const Route = createFileRoute("/auth")({
   validateSearch: (s: Record<string, unknown>) => ({ next: typeof s["next"] === "string" && s["next"].startsWith("/") ? (s["next"] as string) : "/" }),
   head: () => ({ meta: [
     { title: "Connexion — RéviseBF" },
-    { name: "description", content: "Connecte-toi ou crée ton compte RéviseBF avec ton e-mail ou ton numéro." },
+    { name: "description", content: "Connecte-toi ou crée ton compte RéviseBF avec ton adresse e-mail." },
     { property: "og:title", content: "Connexion — RéviseBF" },
     { property: "og:description", content: "Crée ton compte pour jouer en duel avec tes amis." },
     NOINDEX,
@@ -19,7 +19,7 @@ export const Route = createFileRoute("/auth")({
 });
 
 const schema = z.object({
-  id: z.string().trim().min(3, "Entre ton e-mail ou ton numéro").max(255),
+  id: z.string().trim().min(3, "Entre ton adresse e-mail").email("Entre une adresse e-mail valide (ex : awa@gmail.com)").max(255),
   mdp: z.string().min(6, "6 caractères minimum").max(72),
 });
 
@@ -57,13 +57,13 @@ function AuthPage() {
         </div>
         <form onSubmit={go} className="space-y-3">
           {mode === "up" && <input className="input" placeholder="Ton nom (ex : Awa)" value={nom} onChange={(e) => setNom(e.target.value)} maxLength={40} />}
-          <input className="input" placeholder="E-mail ou numéro de téléphone" value={id} onChange={(e) => setId(e.target.value)} autoComplete="username" />
+          <input className="input" type="email" inputMode="email" placeholder="Ton adresse e-mail" value={id} onChange={(e) => setId(e.target.value)} autoComplete="email" />
           <input className="input" type="password" placeholder="Mot de passe" value={mdp} onChange={(e) => setMdp(e.target.value)} autoComplete={mode === "in" ? "current-password" : "new-password"} />
           {err && <p className="text-sm text-destructive">{err}</p>}
           <button disabled={load} className="btn-primary w-full">{load ? "Patiente…" : mode === "in" ? "Se connecter" : "Créer mon compte"}</button>
         </form>
         {mode === "in" && <Link to="/mot-de-passe-oublie" className="block text-sm text-primary underline">Mot de passe oublié ?</Link>}
-        <p className="text-xs text-muted-foreground">Avec un numéro, utilise toujours le même format (ex : 57476724).</p>
+        <p className="text-xs text-muted-foreground">{mode === "up" ? "Après l'inscription, tu reçois un e-mail de confirmation : ouvre le lien qu'il contient, puis connecte-toi. Pense à vérifier ton dossier spam." : "Pas encore de compte ? Appuie sur « S'inscrire » : une adresse e-mail est nécessaire."}</p>
       </div>
     </AppShell>
   );

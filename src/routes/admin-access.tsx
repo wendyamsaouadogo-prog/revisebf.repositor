@@ -13,7 +13,7 @@ import { AdminNotifications } from "@/components/admin/AdminNotifications";
 import type { User } from "@supabase/supabase-js";
 
 export const Route = createFileRoute("/admin-access")({
-  head: () => ({ meta: [{ title: "Administration — RéviseBF" }, { name: "robots", content: "noindex, nofollow" }] }),
+  head: () => ({ meta: [{ title: "Équipe — RéviseBF" }, { name: "robots", content: "noindex, nofollow" }] }),
   component: AdminAcces,
 });
 
@@ -54,8 +54,8 @@ function Connexion() {
   };
   return (
     <form onSubmit={entrer} className="card-soft mx-auto mt-10 max-w-sm space-y-3">
-      <h1 className="font-display text-xl font-bold">Espace administrateur</h1>
-      <p className="text-sm text-muted-foreground">Connecte-toi avec le compte administrateur.</p>
+      <h1 className="font-display text-xl font-bold">Espace équipe ReviseBF</h1>
+      <p className="text-sm text-muted-foreground">Connecte-toi avec le compte de l'équipe ReviseBF.</p>
       <input className="input" type="email" autoComplete="email" placeholder="E-mail" value={id} onChange={(e) => setId(e.target.value)} />
       <input className="input" type="password" autoComplete="current-password" placeholder="Mot de passe" value={mdp} onChange={(e) => setMdp(e.target.value)} />
       {err && <p className="text-sm text-destructive">{err}</p>}
@@ -70,7 +70,7 @@ function Refuse({ nom }: { nom: string }) {
     <div className="card-soft mx-auto mt-10 max-w-sm space-y-3 text-center">
       <ShieldAlert className="mx-auto h-8 w-8 text-destructive" />
       <h1 className="font-display text-lg font-bold">Accès refusé</h1>
-      <p className="text-sm text-muted-foreground">Le compte « {nom} » n'a pas les droits administrateur.</p>
+      <p className="text-sm text-muted-foreground">Le compte « {nom} » n'a pas accès à l'espace de l'équipe ReviseBF.</p>
       <button onClick={() => { if (window.confirm("Veux-tu vraiment te déconnecter ?")) void supabase.auth.signOut(); }} className="btn-ghost w-full"><LogOut className="h-4 w-4" /> Changer de compte</button>
       <Link to="/" className="block text-xs font-semibold text-primary underline">Retour à l'application</Link>
     </div>
@@ -92,7 +92,7 @@ function Panneau({ user }: { user: User }) {
     <div className="space-y-4">
       <header className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="font-display text-xl font-bold">Administration</h1>
+          <h1 className="font-display text-xl font-bold">Équipe ReviseBF</h1>
           <p className="truncate text-xs text-muted-foreground">Connecté : {nomAffiche(user)}</p>
         </div>
         <div className="flex shrink-0 gap-2">
