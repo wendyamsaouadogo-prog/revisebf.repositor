@@ -1,15 +1,15 @@
-// Appel à l'API Google Gemini. Ce fichier ne tourne que sur le serveur : la clé n'arrive jamais dans le navigateur.
+// Moteur de l'IA ReviseBF. Ce fichier ne tourne que sur le serveur : la clé n'arrive jamais dans le navigateur.
 // Variables à ajouter sur Vercel (Settings → Environment Variables) :
-//   GEMINI_API_KEY = ta clé Google AI Studio (obligatoire)
-//   GEMINI_MODEL   = nom du modèle (facultatif, par défaut « gemini-flash-latest »)
+//   IA_API_KEY = la clé du service d'IA (obligatoire). L'ancien nom GEMINI_API_KEY marche toujours.
+//   IA_MODEL   = nom du modèle (facultatif). L'ancien nom GEMINI_MODEL marche toujours.
 import { consigneIA, type DemandeIA } from "@/lib/ia-validation";
 
 export type ConfigGemini = { cle: string; modele: string };
 
 export function lireConfigGemini(): ConfigGemini | null {
-  const cle = process.env["GEMINI_API_KEY"]?.trim();
+  const cle = (process.env["IA_API_KEY"] ?? process.env["GEMINI_API_KEY"])?.trim();
   if (!cle) return null;
-  const modele = (process.env["GEMINI_MODEL"]?.trim() || "gemini-flash-latest").replace(/[^A-Za-z0-9._-]/g, "");
+  const modele = ((process.env["IA_MODEL"] ?? process.env["GEMINI_MODEL"])?.trim() || "gemini-flash-latest").replace(/[^A-Za-z0-9._-]/g, "");
   return { cle, modele };
 }
 
@@ -40,19 +40,17 @@ export async function appelerGemini(cfg: ConfigGemini, demande: DemandeIA): Prom
       signal: AbortSignal.timeout(55_000),
     });
   } catch {
-    throw new Error("L'IA met trop de temps à répondre. Réessaie dans un instant.");
+    throw new Error("IA ReviseBF met trop de temps à répondre. Réessaie dans un instant.");
   }
   const json = (await res.json().catch(() => ({}))) as Reponse;
   if (!res.ok) {
-    if (res.status === 429) throw new Error("L'IA est très sollicitée en ce moment. Réessaie dans une minute.");
-    if (res.status === 400 && /api key/i.test(json.error?.message ?? "")) throw new Error("La clé GEMINI_API_KEY est refusée par Google : vérifie-la sur Vercel.");
-    if (res.status === 403) throw new Error("Google refuse l'accès avec cette clé GEMINI_API_KEY : vérifie qu'elle est active.");
-    if (res.status === 404) throw new Error(`Le modèle « ${cfg.modele} » n'existe pas : corrige la variable GEMINI_MODEL sur Vercel.`);
-    console.error("[Gemini]", res.status, json.error?.message);
-    throw new Error("L'IA n'a pas pu répondre. Réessaie dans un instant.");
+    if (res.status === 429) throw new Error("IA ReviseBF est très sollicitée en ce moment. Réessaie dans une minute.");
+    // Détails techniques : uniquement dans les journaux du serveur, jamais montrés à l'élève.
+    console.error("[IA ReviseBF]", res.status, json.error?.message);
+    throw new Error("IA ReviseBF n'a pas pu répondre. Réessaie dans un instant.");
   }
-  if (json.promptFeedback?.blockReason) throw new Error("L'IA ne peut pas traiter ce contenu. Essaie avec une autre photo ou un autre texte.");
+  if (json.promptFeedback?.blockReason) throw new Error("IA ReviseBF ne peut pas traiter ce contenu. Essaie avec une autre photo ou un autre texte.");
   const texte = (json.candidates?.[0]?.content?.parts ?? []).map((p) => p.text ?? "").join("").trim();
-  if (!texte) throw new Error("L'IA n'a rien répondu. Reformule ta question ou renvoie une photo plus nette.");
+  if (!texte) throw new Error("IA ReviseBF n'a rien répondu. Reformule ta question ou renvoie une photo plus nette.");
   return texte;
 }

@@ -4,7 +4,7 @@
 // tout le son s'arrête. Il reprend quand on revient (si la musique est activée).
 // On utilise l'API « Web Audio » et non une balise <audio> : Android n'affiche alors AUCUN badge
 // « musique en cours » dans la barre de notifications et ne laisse pas le son tourner en arrière-plan.
-import { getSettings, saveSettings } from "@/lib/progress";
+import { EVT_REGLAGES, getSettings, saveSettings } from "@/lib/progress";
 
 const URL_MUSIQUE = "/sons/music.mp3";
 const URL_OVATION_COURTE = "/sons/cheer-short.mp3";
@@ -95,9 +95,18 @@ export function maj() {
   if (getSettings().musique) void demarrerMusique(); else arreterMusique();
 }
 
+/** Un réglage vient de changer (page Paramètres ou bouton du haut) : on applique tout de suite. */
+function reglagesChanges() {
+  if (!getSettings().sons) arreterEffets(); // « Sons et ovations » désactivé : on coupe aussi ce qui joue en ce moment
+  maj();                                    // « Musique de fond » : démarre ou coupe la musique
+  listeners.forEach((l) => l());            // met à jour le bouton musique et la page Paramètres
+}
+
 function installerEcoute() {
   if (ecouteInstallee || typeof document === "undefined") return;
   ecouteInstallee = true;
+  window.addEventListener(EVT_REGLAGES, reglagesChanges);
+  window.addEventListener("storage", (e) => { if (e.key === "hg-bf-settings") reglagesChanges(); }); // autre onglet
   document.addEventListener("visibilitychange", maj);
   window.addEventListener("pagehide", toutCouper);
   window.addEventListener("pageshow", maj);
@@ -122,8 +131,8 @@ export function setEnJeu(_v: boolean) { maj(); }
 
 export function musiqueActive() { return getSettings().musique; }
 export function basculerMusique() {
-  const s = getSettings(); saveSettings({ ...s, musique: !s.musique }); maj();
-  listeners.forEach((l) => l());
+  const s = getSettings();
+  saveSettings({ ...s, musique: !s.musique }); // saveSettings prévient l'audio : musique démarrée ou coupée aussitôt
 }
 export function onMusique(l: () => void) { listeners.add(l); return () => { listeners.delete(l); }; }
 

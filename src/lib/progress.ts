@@ -18,4 +18,9 @@ export function getSettings(): Settings {
   if (typeof window === "undefined") return d;
   try { return { ...d, ...JSON.parse(localStorage.getItem(SKEY) || "{}") }; } catch { return d; }
 }
-export function saveSettings(s: Settings) { localStorage.setItem(SKEY, JSON.stringify(s)); }
+/** Événement envoyé à chaque changement de réglage : le son, la musique et les écrans s'alignent tout de suite. */
+export const EVT_REGLAGES = "revisebf:reglages";
+export function saveSettings(s: Settings) {
+  localStorage.setItem(SKEY, JSON.stringify(s));
+  if (typeof window !== "undefined") window.dispatchEvent(new Event(EVT_REGLAGES));
+}

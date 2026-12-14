@@ -16,7 +16,7 @@ async function limiteParJour(sb: Souple): Promise<number> {
   return Number.isFinite(n) && n >= 1 ? Math.round(n) : 30;
 }
 
-/** Pose une question à l'IA (réservé aux abonnés, avec une limite par jour). */
+/** Pose une question à IA ReviseBF (réservé aux abonnés, avec une limite par jour). */
 export const demanderAideIA = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => validerDemandeIA(d))
@@ -27,7 +27,7 @@ export const demanderAideIA = createServerFn({ method: "POST" })
 
     const { appelerGemini, lireConfigGemini } = await import("@/lib/gemini.server");
     const cfg = lireConfigGemini();
-    if (!cfg) throw new Error("L'Espace IA n'est pas encore activé : la clé GEMINI_API_KEY n'a pas été ajoutée sur le serveur.");
+    if (!cfg) throw new Error("IA ReviseBF n'est pas encore disponible. Réessaie un peu plus tard.");
 
     const limite = await limiteParJour(sb);
     const { data: restant, error } = await sb.rpc("ia_consommer", { _limite: limite });
@@ -43,7 +43,7 @@ export const demanderAideIA = createServerFn({ method: "POST" })
     }
   });
 
-/** Réservé à l'administrateur : la clé Gemini est-elle présente sur le serveur ? (la clé n'est jamais renvoyée) */
+/** Réservé à l'administrateur : la clé de l'IA est-elle présente sur le serveur ? (la clé n'est jamais renvoyée) */
 export const etatEspaceIA = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
