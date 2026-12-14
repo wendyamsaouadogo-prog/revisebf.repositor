@@ -1,3 +1,4 @@
+import { NOINDEX } from "@/lib/seo";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ChevronRight, ExternalLink, Eye, FileText, Lock, Sparkles } from "lucide-react";
@@ -24,6 +25,7 @@ export const Route = createFileRoute("/sujets")({
     { name: "description", content: "Sujets du BEPC et du Bac, exercices et corrigés pour s'entraîner." },
     { property: "og:title", content: "Sujets et exercices — RéviseBF" },
     { property: "og:description", content: "Sujets type BEPC et Bac, exercices et corrigés." },
+    NOINDEX,
   ] }),
   component: SujetsPage,
 });

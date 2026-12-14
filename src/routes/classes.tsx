@@ -1,14 +1,10 @@
+import { seoPage, NOINDEX } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AppShell } from "@/components/AppShell";
 import { CLASSES } from "@/data/curriculum";
 
 export const Route = createFileRoute("/classes")({
-  head: () => ({ meta: [
-    { title: "Réviser par classe — RéviseBF" },
-    { name: "description", content: "Choisis ta classe, de la 6e à la Terminale, pour réviser matière par matière." },
-    { property: "og:title", content: "Réviser par classe — RéviseBF" },
-    { property: "og:description", content: "Toutes les classes du post-primaire et du secondaire." },
-  ] }),
+  head: () => seoPage({ path: "/classes", title: "Réviser par classe, de la 6e à la Terminale — RéviseBF", description: "Choisis ta classe (6e, 5e, 4e, 3e, 2nde, 1ère, Terminale) et révise matière par matière avec des quiz adaptés aux programmes du Burkina Faso." }),
   component: Classes,
 });
 

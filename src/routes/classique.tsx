@@ -1,14 +1,10 @@
+import { seoPage, NOINDEX } from "@/lib/seo";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { AppShell } from "@/components/AppShell";
 import { Picker } from "@/components/Picker";
 
 export const Route = createFileRoute("/classique")({
-  head: () => ({ meta: [
-    { title: "Mode classique — RéviseBF" },
-    { name: "description", content: "Lance un quiz par classe et par matière." },
-    { property: "og:title", content: "Mode classique — RéviseBF" },
-    { property: "og:description", content: "QCM et Vrai/Faux chronométrés." },
-  ] }),
+  head: () => seoPage({ path: "/classique", title: "Quiz de révision par classe et par matière — RéviseBF", description: "Lance un quiz chronométré de QCM et de Vrai/Faux : choisis ta classe, ta matière et ton nombre de questions pour réviser au Burkina Faso." }),
   component: () => {
     const nav = useNavigate();
     return (

@@ -1,3 +1,4 @@
+import { NOINDEX } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import { Copy, Crown, Users } from "lucide-react";
@@ -17,6 +18,7 @@ export const Route = createFileRoute("/duel")({
     { name: "description", content: "Crée un duel, partage le code à tes amis et affrontez-vous sur les mêmes questions." },
     { property: "og:title", content: "Duel en ligne — RéviseBF" },
     { property: "og:description", content: "Plusieurs joueurs, mêmes questions, un classement final." },
+    NOINDEX,
   ] }),
   component: Duel,
 });

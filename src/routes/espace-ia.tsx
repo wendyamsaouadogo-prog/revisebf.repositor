@@ -1,3 +1,4 @@
+import { NOINDEX } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Camera, MessageCircleQuestion, Paperclip, RotateCcw, Send, Sparkles, X } from "lucide-react";
@@ -15,6 +16,7 @@ export const Route = createFileRoute("/espace-ia")({
   head: () => ({ meta: [
     { title: "Espace IA — RéviseBF" },
     { name: "description", content: "Envoie un sujet que tu ne comprends pas : l'IA t'aide à le traiter pas à pas." },
+    NOINDEX,
   ] }),
   component: EspaceIAPage,
 });

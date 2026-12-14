@@ -1,3 +1,4 @@
+import { NOINDEX } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { CheckCircle2, XCircle, Loader2 } from "lucide-react";
@@ -13,6 +14,7 @@ export const Route = createFileRoute("/confirmation")({
     { property: "og:description", content: "Ton compte RéviseBF est en cours de confirmation." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
+    NOINDEX,
   ] }),
   component: ConfirmationPage,
 });

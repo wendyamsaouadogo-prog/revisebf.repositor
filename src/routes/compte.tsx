@@ -1,3 +1,4 @@
+import { NOINDEX } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
@@ -10,6 +11,7 @@ export const Route = createFileRoute("/compte")({
     { name: "description", content: "Modifie ton nom, ton numéro et ton mot de passe RéviseBF." },
     { property: "og:title", content: "Mon compte — RéviseBF" },
     { property: "og:description", content: "Gère ton profil RéviseBF." },
+    NOINDEX,
   ] }),
   component: Compte,
 });

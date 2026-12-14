@@ -1,3 +1,4 @@
+import { NOINDEX } from "@/lib/seo";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { z } from "zod";
@@ -12,6 +13,7 @@ export const Route = createFileRoute("/auth")({
     { name: "description", content: "Connecte-toi ou crée ton compte RéviseBF avec ton e-mail ou ton numéro." },
     { property: "og:title", content: "Connexion — RéviseBF" },
     { property: "og:description", content: "Crée ton compte pour jouer en duel avec tes amis." },
+    NOINDEX,
   ] }),
   component: AuthPage,
 });

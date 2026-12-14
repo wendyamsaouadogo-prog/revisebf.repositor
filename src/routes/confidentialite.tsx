@@ -1,13 +1,9 @@
+import { seoPage, NOINDEX } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { Page } from "@/components/AppShell";
 
 export const Route = createFileRoute("/confidentialite")({
-  head: () => ({ meta: [
-    { title: "Politique de confidentialité — RéviseBF" },
-    { name: "description", content: "Quelles données RéviseBF utilise, pourquoi, et comment tu gardes le contrôle." },
-    { property: "og:title", content: "Confidentialité — RéviseBF" },
-    { property: "og:description", content: "Le minimum de données, jamais revendues." },
-  ] }),
+  head: () => seoPage({ path: "/confidentialite", title: "Politique de confidentialité — RéviseBF", description: "Quelles données RéviseBF utilise, pourquoi, et comment tu gardes le contrôle de tes informations personnelles." }),
   component: () => (
     <Page title="Politique de confidentialité">
       <p>Chez RéviseBF, nous respectons ta vie privée. Nous utilisons le moins de données possible, uniquement pour faire fonctionner l'application.</p>

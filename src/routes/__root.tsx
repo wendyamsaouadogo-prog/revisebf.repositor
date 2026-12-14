@@ -14,6 +14,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { SwRegister } from "../components/SwRegister";
 import { useContenuVersion } from "../components/ContenuLoader";
+import { OG_IMAGE, OG_IMAGE_ALT, SITE_NAME } from "../lib/seo";
 
 function NotFoundComponent() {
   return (
@@ -81,13 +82,20 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" },
       { name: "theme-color", content: "#047a32" },
-      { title: "RéviseBF" },
-      { name: "description", content: "Quiz de révision pour les élèves du Burkina Faso" },
+      { title: "RéviseBF — Révision et quiz du collège au lycée, Burkina Faso" },
+      { name: "description", content: "Plateforme de révision pour les élèves du Burkina Faso : quiz QCM et Vrai/Faux de la 6e à la Terminale, cours en ligne, sujets BEPC et Bac, duels entre amis." },
       { name: "author", content: "SAOUADOGO W E Epiphane" },
-      { property: "og:title", content: "RéviseBF" },
-      { property: "og:description", content: "Quiz de révision pour les élèves du Burkina Faso" },
+      { property: "og:site_name", content: SITE_NAME },
+      { property: "og:title", content: "RéviseBF — Révision et quiz du collège au lycée, Burkina Faso" },
+      { property: "og:description", content: "Quiz QCM et Vrai/Faux de la 6e à la Terminale, cours en ligne et sujets BEPC et Bac pour les élèves du Burkina Faso." },
       { property: "og:type", content: "website" },
+      { property: "og:locale", content: "fr_FR" },
+      { property: "og:image", content: OG_IMAGE },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      { property: "og:image:alt", content: OG_IMAGE_ALT },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: OG_IMAGE },
     ],
     links: [
       {

@@ -1,3 +1,4 @@
+import { NOINDEX } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { AppShell } from "@/components/AppShell";
@@ -17,6 +18,7 @@ export const Route = createFileRoute("/quiz")({
     { name: "description", content: "Choisis ton nombre de questions et réponds aux QCM et Vrai/Faux de ta leçon." },
     { property: "og:title", content: "Quiz — RéviseBF" },
     { property: "og:description", content: "Teste tes connaissances et partage ton bilan." },
+    NOINDEX,
   ] }),
   component: QuizPage,
 });

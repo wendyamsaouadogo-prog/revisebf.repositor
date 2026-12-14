@@ -1,3 +1,4 @@
+import { NOINDEX } from "@/lib/seo";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
@@ -11,6 +12,7 @@ export const Route = createFileRoute("/reset-password")({
     { property: "og:description", content: "Définis ton nouveau mot de passe RéviseBF." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
+    NOINDEX,
   ] }),
   component: ResetPage,
 });

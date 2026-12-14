@@ -1,3 +1,4 @@
+import { NOINDEX } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ChevronRight, GraduationCap, Lock, WifiOff } from "lucide-react";
@@ -23,6 +24,7 @@ export const Route = createFileRoute("/cours")({
     { name: "description", content: "Vidéos, PDF et leçons à lire en ligne, de la 6e à la Terminale." },
     { property: "og:title", content: "Cours en ligne — RéviseBF" },
     { property: "og:description", content: "Des cours en vidéo, PDF et texte pour réviser." },
+    NOINDEX,
   ] }),
   component: CoursPage,
 });

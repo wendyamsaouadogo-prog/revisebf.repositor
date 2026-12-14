@@ -1,13 +1,9 @@
+import { seoPage, NOINDEX } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { AUTEUR, Copyright, Page } from "@/components/AppShell";
 
 export const Route = createFileRoute("/a-propos")({
-  head: () => ({ meta: [
-    { title: "À propos — RéviseBF" },
-    { name: "description", content: "RéviseBF, l'application de révision pensée pour les élèves du Burkina Faso, créée et développée par SAOUADOGO W E Epiphane." },
-    { property: "og:title", content: "À propos — RéviseBF" },
-    { property: "og:description", content: "Notre mission : aider chaque élève burkinabè à réussir." },
-  ] }),
+  head: () => seoPage({ path: "/a-propos", title: "À propos de RéviseBF — Révision scolaire au Burkina Faso", description: "RéviseBF aide les élèves du Burkina Faso à réviser de la 6e à la Terminale avec des quiz QCM et Vrai/Faux. Découvre la mission et le créateur de la plateforme." }),
   component: () => (
     <Page title="À propos" footer={<Copyright className="mt-6" />}>
       <p className="text-base font-semibold text-foreground">Réviser mieux, réussir ensemble.</p>

@@ -1,3 +1,4 @@
+import { NOINDEX } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Partager } from "@/components/Partager";
 import { useEffect, useState } from "react";
@@ -14,6 +15,7 @@ export const Route = createFileRoute("/parametres")({
     { name: "description", content: "Règle les sons, le chronomètre et ta classe." },
     { property: "og:title", content: "Paramètres — RéviseBF" },
     { property: "og:description", content: "Personnalise ta révision." },
+    NOINDEX,
   ] }),
   component: Parametres,
 });

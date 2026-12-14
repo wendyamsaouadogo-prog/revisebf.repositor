@@ -1,3 +1,4 @@
+import { NOINDEX } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { AppShell } from "@/components/AppShell";
@@ -11,6 +12,7 @@ export const Route = createFileRoute("/mot-de-passe-oublie")({
     { property: "og:description", content: "Réinitialise ton mot de passe RéviseBF." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
+    NOINDEX,
   ] }),
   component: OubliPage,
 });

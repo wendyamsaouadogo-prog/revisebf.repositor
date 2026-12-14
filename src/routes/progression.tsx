@@ -1,3 +1,4 @@
+import { NOINDEX } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
@@ -10,6 +11,7 @@ export const Route = createFileRoute("/progression")({
     { name: "description", content: "Tes scores et statistiques de révision." },
     { property: "og:title", content: "Ma progression — RéviseBF" },
     { property: "og:description", content: "Suis tes résultats par matière." },
+    NOINDEX,
   ] }),
   component: Progression,
 });

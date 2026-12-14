@@ -1,3 +1,4 @@
+import { seoPage, SITE_NAME, SITE_URL } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Play, Swords, BookOpen, BarChart3, Settings, LifeBuoy, Sparkles, Trophy, Share2, GraduationCap, FileText, Bot } from "lucide-react";
 import { AppShell, Copyright } from "@/components/AppShell";
@@ -6,14 +7,26 @@ import { CLASSES, totalQuestions } from "@/data/curriculum";
 import eleves from "@/assets/eleves.jpg";
 
 export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: "RéviseBF — Quiz de révision de la 6e à la Terminale" },
-      { name: "description", content: "Révise l'Histoire-Géographie, les SVT, la Physique-Chimie et les Maths, de la 6e à la Terminale, avec des quiz adaptés aux élèves du Burkina Faso." },
-      { property: "og:title", content: "RéviseBF — Quiz pour les élèves du Burkina Faso" },
-      { property: "og:description", content: "QCM, Vrai/Faux, duels en ligne entre amis et suivi de progression." },
-    ],
-  }),
+  head: () => {
+    const base = seoPage({
+      path: "/",
+      title: "RéviseBF — Révision et quiz du collège au lycée, Burkina Faso",
+      description: "Plateforme de révision pour les élèves du Burkina Faso : quiz QCM et Vrai/Faux de la 6e à la Terminale, cours en ligne, sujets BEPC et Bac, duels entre amis.",
+    });
+    return {
+      ...base,
+      scripts: [{
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@graph": [
+            { "@type": "WebSite", "@id": `${SITE_URL}/#site`, name: SITE_NAME, url: `${SITE_URL}/`, inLanguage: "fr", description: "Plateforme de révision scolaire pour les élèves du Burkina Faso, de la 6e à la Terminale." },
+            { "@type": "Organization", "@id": `${SITE_URL}/#org`, name: SITE_NAME, url: `${SITE_URL}/`, logo: `${SITE_URL}/icon-512.png`, founder: { "@type": "Person", name: "SAOUADOGO W E Epiphane" } },
+          ],
+        }),
+      }],
+    };
+  },
   component: Index,
 });
 
@@ -35,8 +48,8 @@ function Index() {
       <section className="hero grid items-center gap-4 sm:grid-cols-[1.2fr_1fr]">
         <div>
           <p className="text-xs font-semibold uppercase tracking-widest opacity-85">Burkina Faso · 6e → Terminale</p>
-          <h1 className="mt-2 font-display text-3xl font-bold leading-tight sm:text-4xl">« Réviser mieux, réussir ensemble. »</h1>
-          <p className="mt-1 font-display text-sm font-semibold opacity-90">— ENOCK et amis</p>
+          <h1 className="mt-2 font-display text-3xl font-bold leading-tight sm:text-4xl">Révise tes cours de la 6e à la Terminale au Burkina Faso</h1>
+          <p className="mt-2 font-display text-sm font-semibold opacity-90">« Réviser mieux, réussir ensemble. » — ENOCK et amis</p>
           <p className="mt-2 max-w-md text-sm opacity-90">{CLASSES.length} classes, {totalQuestions().toLocaleString("fr-FR")} questions de QCM et de Vrai/Faux, classées par matière et par leçon.</p>
           <div className="mt-5 flex flex-wrap gap-2">
             <Link to="/classique" className="btn-hero">Commencer</Link>
@@ -64,8 +77,27 @@ function Index() {
         ))}
       </div>
 
+      <section className="mt-7">
+        <h2 className="mb-2 font-display text-lg font-bold">Réviser par classe</h2>
+        <p className="mb-3 text-sm text-muted-foreground">
+          RéviseBF aide les élèves du Burkina Faso à réviser de la 6e à la Terminale : quiz de QCM et de Vrai/Faux par matière et par leçon
+          (Histoire-Géographie, SVT, Physique-Chimie, Mathématiques, Anglais et Philosophie selon les classes), cours en ligne,
+          sujets type BEPC et Bac avec corrigés, et duels entre amis.
+        </p>
+        <div className="flex flex-wrap gap-2">
+          {CLASSES.map((c) => (
+            <Link key={c.id} to="/revision/$classe" params={{ classe: c.id }} className="pill">Réviser en {c.nom}</Link>
+          ))}
+        </div>
+      </section>
+
       <div className="mt-7"><Partager /></div>
-      <Copyright className="mt-8" />
+      <nav aria-label="Informations" className="mt-8 flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+        <Link to="/a-propos" className="underline">À propos</Link>
+        <Link to="/aide" className="underline">Aide et contact</Link>
+        <Link to="/confidentialite" className="underline">Confidentialité</Link>
+      </nav>
+      <Copyright className="mt-3" />
     </AppShell>
   );
 }

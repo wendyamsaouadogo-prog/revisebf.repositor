@@ -1,3 +1,4 @@
+import { NOINDEX } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { BadgeCheck, Bot, Check, Clock, Copy, Crown, FileText, ShieldCheck, Sparkles, Zap } from "lucide-react";
@@ -9,6 +10,7 @@ export const Route = createFileRoute("/abonnement")({
   head: () => ({ meta: [
     { title: "Abonnement Premium — RéviseBF" },
     { name: "description", content: "Passe à RéviseBF Premium : tous les sujets, les corrigés et l'Espace IA." },
+    NOINDEX,
   ] }),
   component: AbonnementPage,
 });

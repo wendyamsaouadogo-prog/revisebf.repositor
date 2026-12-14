@@ -1,3 +1,4 @@
+import { seoPage, NOINDEX } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { MessageCircle } from "lucide-react";
 import { Page } from "@/components/AppShell";
@@ -5,12 +6,7 @@ import { Page } from "@/components/AppShell";
 const WA = "https://wa.me/22657476724?text=" + encodeURIComponent("Bonjour, j'ai une question sur RéviseBF.");
 
 export const Route = createFileRoute("/aide")({
-  head: () => ({ meta: [
-    { title: "Aide et contact — RéviseBF" },
-    { name: "description", content: "Comment utiliser RéviseBF et nous joindre sur WhatsApp." },
-    { property: "og:title", content: "Aide et contact — RéviseBF" },
-    { property: "og:description", content: "Questions fréquentes et contact WhatsApp." },
-  ] }),
+  head: () => seoPage({ path: "/aide", title: "Aide et contact — RéviseBF", description: "Comment utiliser RéviseBF pour réviser tes cours, et comment contacter l'équipe sur WhatsApp en cas de question ou de problème." }),
   component: () => (
     <Page title="Aide / Contact">
       <a href={WA} target="_blank" rel="noreferrer" className="btn-primary w-full"><MessageCircle className="h-4 w-4" /> Nous écrire sur WhatsApp · 57 47 67 24</a>

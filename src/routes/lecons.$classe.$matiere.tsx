@@ -1,3 +1,4 @@
+import { seoPage } from "@/lib/seo";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { AppShell } from "@/components/AppShell";
 import { getClasse, getMatiere } from "@/data/curriculum";
@@ -5,14 +6,13 @@ import { getClasse, getMatiere } from "@/data/curriculum";
 export const Route = createFileRoute("/lecons/$classe/$matiere")({
   loader: ({ params }) => {
     const m = getMatiere(params.classe, params.matiere); if (!m) throw notFound();
-    return { titre: `${m.nom} ${getClasse(params.classe)!.nom}` };
+    return { titre: `${m.nom} ${getClasse(params.classe)!.nom}`, nbLecons: m.lecons.length, nbQuestions: m.questions.length };
   },
-  head: ({ loaderData }) => ({ meta: [
-    { title: `${loaderData?.titre ?? "Leçons"} — RéviseBF` },
-    { name: "description", content: `Leçons et quiz de ${loaderData?.titre ?? ""}.` },
-    { property: "og:title", content: `${loaderData?.titre ?? "Leçons"} — RéviseBF` },
-    { property: "og:description", content: "Révise chaque leçon avec des QCM et des Vrai/Faux." },
-  ] }),
+  head: ({ loaderData, params }) => seoPage({
+    path: `/lecons/${params.classe}/${params.matiere}`,
+    title: `${loaderData?.titre ?? "Leçons"} : leçons et quiz — RéviseBF`,
+    description: `Révise ${loaderData?.titre ?? "ta matière"} avec ${loaderData?.nbLecons ?? ""} leçons et ${loaderData?.nbQuestions ?? ""} questions de QCM et de Vrai/Faux, selon le programme du Burkina Faso.`,
+  }),
   component: Lecons,
 });
 

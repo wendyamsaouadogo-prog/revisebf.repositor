@@ -1,15 +1,15 @@
+import { seoPage } from "@/lib/seo";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { AppShell } from "@/components/AppShell";
 import { getClasse } from "@/data/curriculum";
 
 export const Route = createFileRoute("/revision/$classe")({
-  loader: ({ params }) => { const c = getClasse(params.classe); if (!c) throw notFound(); return { nom: c.nom }; },
-  head: ({ loaderData }) => ({ meta: [
-    { title: `Matières de ${loaderData?.nom ?? "la classe"} — RéviseBF` },
-    { name: "description", content: `Les matières à réviser en ${loaderData?.nom ?? ""}.` },
-    { property: "og:title", content: `Réviser en ${loaderData?.nom ?? ""} — RéviseBF` },
-    { property: "og:description", content: "Choisis une matière puis une leçon." },
-  ] }),
+  loader: ({ params }) => { const c = getClasse(params.classe); if (!c) throw notFound(); return { nom: c.nom, matieres: c.matieres.map((m) => m.nom).join(", ") }; },
+  head: ({ loaderData, params }) => seoPage({
+    path: `/revision/${params.classe}`,
+    title: `Réviser en ${loaderData?.nom ?? "classe"} : matières et quiz — RéviseBF`,
+    description: `Révise en ${loaderData?.nom ?? "classe"} au Burkina Faso : ${loaderData?.matieres ?? "toutes les matières"}. Quiz QCM et Vrai/Faux par matière et par leçon.`,
+  }),
   component: ClassePage,
 });
 
