@@ -31,7 +31,7 @@ export const etatNotificationsServeur = createServerFn({ method: "POST" })
   .handler(async ({ context }) => {
     const sb = context.supabase as unknown as Souple;
     const { data: admin } = await sb.rpc("has_role", { _user_id: context.userId, _role: "admin" });
-    if (admin !== true) throw new Error("Réservé aux administrateurs");
+    if (admin !== true) throw new Error("Réservé à l'équipe ReviseBF");
     const { lireCompteService } = await import("@/lib/fcm.server");
     try {
       const sa = lireCompteService();
@@ -41,14 +41,14 @@ export const etatNotificationsServeur = createServerFn({ method: "POST" })
     }
   });
 
-/** Envoie une annonce aux téléphones choisis. Réservé à l'administrateur (vérifié ici ET par les règles de la base). */
+/** Envoie une annonce aux téléphones choisis. Réservé à l'équipe ReviseBF (vérifié ici ET par les règles de la base). */
 export const diffuserNotification = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => validerAnnonce(d))
   .handler(async ({ data, context }) => {
     const sb = context.supabase as unknown as Souple;
     const { data: admin } = await sb.rpc("has_role", { _user_id: context.userId, _role: "admin" });
-    if (admin !== true) throw new Error("Réservé aux administrateurs");
+    if (admin !== true) throw new Error("Réservé à l'équipe ReviseBF");
 
     const { lireCompteService, envoyerAJetons } = await import("@/lib/fcm.server");
     const sa = lireCompteService();

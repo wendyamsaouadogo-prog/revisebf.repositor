@@ -39,7 +39,7 @@ export async function lireTarifs(): Promise<Tarifs> {
     prixAnnuel: nombre(m["abo_prix_annuel"], TARIFS_PAR_DEFAUT.prixAnnuel),
     instructions: (m["abo_instructions"] ?? "").trim() || TARIFS_PAR_DEFAUT.instructions,
     iaLimite: Math.max(1, nombre(m["ia_limite_jour"], TARIFS_PAR_DEFAUT.iaLimite)),
-    // Un numéro vide enregistré par l'administrateur reste vide ; sans enregistrement, on prend la valeur par défaut.
+    // Un numéro vide enregistré par l'équipe ReviseBF reste vide ; sans enregistrement, on prend la valeur par défaut.
     orangeNumero: m["abo_orange_numero"] !== undefined ? m["abo_orange_numero"].trim() : TARIFS_PAR_DEFAUT.orangeNumero,
     moovNumero: m["abo_moov_numero"] !== undefined ? m["abo_moov_numero"].trim() : TARIFS_PAR_DEFAUT.moovNumero,
     titulaire: (m["abo_titulaire"] ?? "").trim(),
@@ -81,7 +81,7 @@ export function useAcces(userId: string | undefined): EtatAcces {
 
 /**
  * Point d'entrée du paiement.
- * Aujourd'hui : l'élève envoie l'argent par Mobile Money et entre sa référence ; l'administrateur vérifie et active (Administration → Sujets → Abonnés).
+ * Aujourd'hui : l'élève envoie l'argent par Mobile Money et entre sa référence ; l'équipe ReviseBF vérifie et active (espace équipe → Sujets → Abonnés).
  * Plus tard : brancher ici le paiement automatique (Orange Money, Moov Money, CinetPay…) en appelant ton serveur,
  * qui écrira lui-même dans la table « abonnements » avec statut « actif » et la date de fin.
  */

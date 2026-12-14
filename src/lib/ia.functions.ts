@@ -43,13 +43,13 @@ export const demanderAideIA = createServerFn({ method: "POST" })
     }
   });
 
-/** Réservé à l'administrateur : la clé de l'IA est-elle présente sur le serveur ? (la clé n'est jamais renvoyée) */
+/** Réservé à l'équipe ReviseBF : la clé de l'IA est-elle présente sur le serveur ? (la clé n'est jamais renvoyée) */
 export const etatEspaceIA = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const sb = context.supabase as unknown as Souple;
     const { data: admin } = await sb.rpc("has_role", { _user_id: context.userId, _role: "admin" });
-    if (admin !== true) throw new Error("Réservé aux administrateurs");
+    if (admin !== true) throw new Error("Réservé à l'équipe ReviseBF");
     const { lireConfigGemini } = await import("@/lib/gemini.server");
     const cfg = lireConfigGemini();
     return { configure: !!cfg, modele: cfg?.modele ?? null };
