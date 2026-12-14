@@ -65,13 +65,13 @@ export function AdminTarifs() {
         </label>
       </div>
       <div className="card-soft space-y-2">
-        <p className="text-sm font-semibold">Espace IA</p>
+        <p className="text-sm font-semibold">IA ReviseBF</p>
         <label className="block space-y-1 text-xs font-semibold">Questions par élève et par jour<input className="input" inputMode="numeric" value={limite} onChange={(e) => setLimite(e.target.value.replace(/\D/g, ""))} /></label>
         <p className="text-xs text-muted-foreground">
-          {ia === null ? "Vérification de la clé Gemini…"
-            : ia === "inconnu" ? "Impossible de vérifier la clé Gemini pour le moment."
-            : ia.configure ? `✅ Clé Gemini détectée sur le serveur (modèle : ${ia.modele}).`
-            : "⚠️ Clé Gemini absente : ajoute la variable GEMINI_API_KEY sur Vercel, puis redéploie."}
+          {ia === null ? "Vérification de la clé de IA ReviseBF…"
+            : ia === "inconnu" ? "Impossible de vérifier la clé de IA ReviseBF pour le moment."
+            : ia.configure ? `✅ IA ReviseBF est active sur le serveur (modèle : ${ia.modele}).`
+            : "⚠️ Clé de IA ReviseBF absente : ajoute la variable IA_API_KEY sur Vercel, puis redéploie."}
         </p>
       </div>
       {err && <p className="text-sm text-destructive">{err}</p>}
