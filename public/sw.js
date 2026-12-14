@@ -1,6 +1,6 @@
 /* RéviseBF — service worker unique : mode hors ligne + notifications push.
    Pour forcer une mise à jour du cache chez tous les élèves, change VERSION. */
-const VERSION = "v1";
+const VERSION = "v2";
 const CACHE_PAGES = `revisebf-pages-${VERSION}`;
 const CACHE_STATIC = `revisebf-static-${VERSION}`;
 const MAX_STATIC = 400;
