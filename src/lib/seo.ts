@@ -4,7 +4,7 @@
 // Si tu changes d'adresse principale un jour, modifie cette seule ligne puis relance : npm run sitemap
 export const SITE_URL = "https://www.revisebf.me";
 export const SITE_NAME = "RéviseBF";
-export const OG_IMAGE = `${SITE_URL}/og-image.png`;
+export const OG_IMAGE = `${SITE_URL}/og-image-v2.png`;
 export const OG_IMAGE_ALT = "RéviseBF — révision scolaire de la 6e à la Terminale au Burkina Faso";
 
 /** Balise à ajouter aux pages privées ou sans contenu public : Google ne les met pas dans ses résultats. */
