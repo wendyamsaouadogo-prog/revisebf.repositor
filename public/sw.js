@@ -1,11 +1,11 @@
 /* RéviseBF — service worker unique : mode hors ligne + notifications push.
    Pour forcer une mise à jour du cache chez tous les élèves, change VERSION. */
-const VERSION = "v2";
+const VERSION = "v3";
 const CACHE_PAGES = `revisebf-pages-${VERSION}`;
 const CACHE_STATIC = `revisebf-static-${VERSION}`;
 const MAX_STATIC = 400;
 
-const COQUILLE = ["/", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/favicon.png", "/apple-touch-icon.png"];
+const COQUILLE = ["/", "/manifest.webmanifest", "/logo-v2-192.png", "/logo-v2-512.png", "/logo-v2-maskable-512.png", "/logo-v2-48.png", "/logo-v2-apple-180.png", "/favicon.ico"];
 const SONS = ["/sons/music.mp3", "/sons/cheer-short.mp3", "/sons/cheer-long.mp3", "/sons/fail.mp3", "/sons/boo-short.mp3", "/sons/boo-long.mp3"];
 // Pages qu'on ne garde jamais en copie (liens reçus par e-mail, appels serveur).
 const JAMAIS_EN_CACHE = ["/confirmation", "/reset-password", "/mot-de-passe-oublie", "/_serverFn", "/api/"];
@@ -179,8 +179,8 @@ self.addEventListener("push", (event) => {
   const lien = d.url || (p.fcmOptions && p.fcmOptions.link) || "/classique";
   event.waitUntil(self.registration.showNotification(n.title || d.title || "RéviseBF", {
     body: n.body || d.body || "",
-    icon: "/icon-192.png",
-    badge: "/icon-192.png",
+    icon: "/logo-v2-192.png",
+    badge: "/logo-v2-48.png",
     vibrate: [200, 100, 200],
     silent: false,
     tag: d.tag || undefined,
