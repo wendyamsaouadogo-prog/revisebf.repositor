@@ -60,7 +60,7 @@ export function InstallGate({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-background px-6 py-10 text-center">
-      <img src="/icon-192.png" alt="RéviseBF" width={112} height={112} className="rounded-3xl shadow-lg" />
+      <img src="/logo-v2-192.png" alt="RéviseBF" width={112} height={112} className="rounded-3xl shadow-lg" />
       <h1 className="mt-6 text-3xl font-bold text-foreground">RéviseBF</h1>
       <p className="mt-2 max-w-sm text-muted-foreground">
         Quiz de révision de la 6e à la Terminale. Installe l'application sur ton téléphone pour jouer et défier tes amis.

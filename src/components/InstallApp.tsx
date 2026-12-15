@@ -55,7 +55,7 @@ export function InstallInvite() {
   return (
     <div className="mb-4 rounded-2xl border border-primary/30 bg-primary/10 p-4 animate-in fade-in">
       <div className="flex items-start gap-3">
-        <img src="/icon-192.png" alt="" width={44} height={44} className="rounded-xl shadow" />
+        <img src="/logo-v2-192.png" alt="" width={44} height={44} className="rounded-xl shadow" />
         <div className="min-w-0 flex-1">
           <p className="font-display font-bold">Installe RéviseBF sur ton téléphone</p>
           <p className="text-sm text-muted-foreground">Accède à l'application en un clic depuis ton écran d'accueil.</p>
