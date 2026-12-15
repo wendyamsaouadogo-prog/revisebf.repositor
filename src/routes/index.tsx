@@ -21,7 +21,7 @@ export const Route = createFileRoute("/")({
           "@context": "https://schema.org",
           "@graph": [
             { "@type": "WebSite", "@id": `${SITE_URL}/#site`, name: SITE_NAME, url: `${SITE_URL}/`, inLanguage: "fr", description: "Plateforme de révision scolaire pour les élèves du Burkina Faso, de la 6e à la Terminale." },
-            { "@type": "Organization", "@id": `${SITE_URL}/#org`, name: SITE_NAME, url: `${SITE_URL}/`, logo: `${SITE_URL}/icon-512.png`, founder: { "@type": "Person", name: "SAOUADOGO W E Epiphane" } },
+            { "@type": "Organization", "@id": `${SITE_URL}/#org`, name: SITE_NAME, url: `${SITE_URL}/`, logo: `${SITE_URL}/logo-v2-512.png`, founder: { "@type": "Person", name: "SAOUADOGO W E Epiphane" } },
           ],
         }),
       }],
