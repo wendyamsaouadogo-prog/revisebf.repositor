@@ -1,14 +1,13 @@
 import { db } from "@/lib/db";
+import { messageClair } from "@/lib/erreurs";
 import type { Classe } from "@/data/curriculum";
 import { preparerImport, type Ligne, type PlanImport } from "@/lib/admin-import";
 
 export { slugifier, slugUnique } from "@/lib/admin-import";
 
-/** Texte lisible pour une erreur (les erreurs Supabase ne sont pas des « Error » classiques). */
+/** Texte clair pour une erreur, sans détail technique. */
 export function msg(e: unknown): string {
-  if (e instanceof Error) return e.message;
-  if (e && typeof e === "object" && "message" in e) return String((e as { message: unknown }).message);
-  return String(e);
+  return messageClair(e);
 }
 
 /** Demande à la base (pas au navigateur) si cette personne est administrateur. */
@@ -38,7 +37,7 @@ export async function importerContenu(classes: Classe[], progression: (fait: num
     for (let i = 0; i < lignes.length; i += 400) {
       const lot = lignes.slice(i, i + 400);
       const { error } = await db.from(table).insert(lot);
-      if (error) throw new Error(`${table} : ${error.message}`);
+      if (error) throw new Error(error.message);
       fait += lot.length; progression(fait, total);
     }
   };

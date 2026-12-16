@@ -53,7 +53,7 @@ export async function envoyerImageService(dossier: string, fichier: File): Promi
   if (blob.size > IMAGE_SERVICE_MAX) throw new Error("Image trop lourde (3 Mo maximum). Choisis une image plus légère.");
   const chemin = `${dossier}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext.replace(/[^a-z0-9]/g, "") || "jpg"}`;
   const { error } = await supabase.storage.from(BUCKET_IMAGES_SERVICES).upload(chemin, blob, { upsert: false, contentType: blob.type || "image/jpeg" });
-  if (error) throw new Error("L'envoi de l'image a échoué. Vérifie ta connexion (et que supabase-services-v2.sql a été exécuté), puis réessaie.");
+  if (error) throw new Error("L'envoi de l'image a échoué. Vérifie ta connexion, puis réessaie.");
   return chemin;
 }
 
