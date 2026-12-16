@@ -1,3 +1,4 @@
+import { ImageAnnonce } from "@/components/services/ImageAnnonce";
 import { NOINDEX } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
@@ -6,7 +7,7 @@ import { CLASSES } from "@/data/curriculum";
 import { db } from "@/lib/db";
 import { msg } from "@/lib/admin";
 import { useAcces } from "@/lib/abonnement";
-import { nomTypeService, TYPES_SERVICE, urlImageService, type Demande, type Prestataire, type TypeService } from "@/lib/services";
+import { nomTypeService, TYPES_SERVICE, type Demande, type Prestataire, type TypeService } from "@/lib/services";
 import { PorteSujets, Verrou } from "@/components/sujets/Porte";
 import { IconeService, PastilleService } from "@/components/services/IconeService";
 
@@ -31,7 +32,7 @@ function ServicesPage() {
 function Services({ userId }: { userId: string }) {
   const etat = useAcces(userId);
   if (etat.chargement) return <p className="text-sm text-muted-foreground">Chargement…</p>;
-  if (etat.erreur) return <p className="card-soft text-sm text-destructive">{etat.erreur} — vérifie que supabase-sujets-v1.sql a bien été exécuté.</p>;
+  if (etat.erreur) return <p className="card-soft text-sm text-destructive">{etat.erreur}</p>;
   if (!etat.acces) return (
     <div className="space-y-4">
       <Verrou retour="/services" titre="Les services éducatifs sont réservés aux abonnés" texte="Abonne-toi à RéviseBF Premium pour trouver un professeur à domicile, une librairie ou un lieu de cours d'appui, et faire une demande." />
@@ -117,7 +118,7 @@ function Catalogue({ userId }: { userId: string }) {
         {visibles.length === 0 && <p className="card-soft text-sm text-muted-foreground">{liste.length === 0 ? "Les premiers professionnels arrivent bientôt." : "Aucun résultat pour ce choix."}</p>}
         {visibles.map((s) => (
           <article key={s.id} className="card-soft space-y-3 !p-4">
-            {s.image && <img src={urlImageService(s.image)} alt={`Image de ${s.nom}`} loading="lazy" className="aspect-video w-full rounded-xl border border-border bg-muted object-cover" />}
+            <ImageAnnonce fiche={s} />
             <div className="flex items-start gap-3">
               <PastilleService type={s.type} />
               <div className="min-w-0 flex-1">

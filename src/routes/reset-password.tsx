@@ -1,3 +1,4 @@
+import { messageClair } from "@/lib/erreurs";
 import { NOINDEX } from "@/lib/seo";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -42,7 +43,7 @@ function ResetPage() {
     setLoad(true);
     const { error } = await supabase.auth.updateUser({ password: mdp });
     setLoad(false);
-    if (error) return setErr(error.message);
+    if (error) return setErr(messageClair(error));
     setOk(true);
     setTimeout(() => nav({ to: "/" }), 1500);
   };

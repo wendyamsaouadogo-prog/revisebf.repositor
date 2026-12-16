@@ -37,12 +37,12 @@ export const Route = createFileRoute("/")({
 function IconeAssistant({ className }: { className?: string }) { return <AssistantIA anime={false} className={`${className ?? ""} !h-8 !w-8`} />; }
 
 const CARTES = [
-  { to: "/classique", titre: "Mode classique", texte: "Choisis ta classe, ta matière et ton nombre de questions.", icon: Play, tone: "tone-sky" },
-  { to: "/duel", titre: "Duel en ligne", texte: "Crée un code, invite tes amis, le meilleur gagne.", icon: Swords, tone: "tone-red" },
-  { to: "/classes", titre: "Réviser par classe", texte: "Toutes les leçons de la 6e à la Terminale.", icon: BookOpen, tone: "tone-gold" },
-  { to: "/cours", titre: "Cours en ligne", texte: "Vidéos, PDF et leçons à lire (compte et Internet requis).", icon: GraduationCap, tone: "tone-green" },
-  { to: "/sujets", titre: "Sujets et exercices", texte: "Sujets type BEPC et Bac, exercices et corrigés (abonnement).", icon: FileText, tone: "tone-sky" },
-  { to: "/espace-ia", titre: "Espace IA", texte: "Envoie un sujet : IA ReviseBF t'aide à le traiter pas à pas.", icon: IconeAssistant, tone: "tone-teal" },
+  { to: "/classique", titre: "Mode classique", texte: "Choisis ta classe, ta matière et ton nombre de questions.", icon: Play, anim: "ico-play", tone: "tone-sky" },
+  { to: "/duel", titre: "Duel en ligne", texte: "Crée un code, invite tes amis, le meilleur gagne.", icon: Swords, anim: "ico-duel", tone: "tone-red" },
+  { to: "/classes", titre: "Réviser par classe", texte: "Toutes les leçons de la 6e à la Terminale.", icon: BookOpen, anim: "ico-livre", tone: "tone-gold" },
+  { to: "/cours", titre: "Cours en ligne", texte: "Vidéos, PDF et leçons à lire (compte et Internet requis).", icon: GraduationCap, anim: "ico-diplome", tone: "tone-green" },
+  { to: "/sujets", titre: "Sujets et exercices", texte: "Sujets type BEPC et Bac, exercices et corrigés (abonnement).", icon: FileText, anim: "ico-sujet", tone: "tone-sky" },
+  { to: "/espace-ia", titre: "Espace IA", texte: "Envoie un sujet : IA ReviseBF t'aide à le traiter pas à pas.", icon: IconeAssistant, anim: "", tone: "tone-teal" },
 ] as const;
 
 // Progression, Paramètres et Aide sont dans le menu (bouton ☰), plus sur l'accueil.
@@ -75,11 +75,12 @@ function Index() {
 
       <h2 className="mb-3 mt-7 font-display text-lg font-bold">Que veux-tu faire ?</h2>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        {CARTES.map(({ to, titre, texte, icon: Icon, tone }) => (
+        {CARTES.map(({ to, titre, texte, icon: Icon, anim, tone }) => (
           <Link key={to} to={to} data-guide={to} className="feature-card">
-            <span className={`icon-badge ${tone}`}><Icon className="h-5 w-5" /></span>
+            <span className={`icon-badge ${tone}`}><Icon className={`h-5 w-5 ${anim}`} /></span>
             <span className="mt-3 block font-display font-semibold">{titre}</span>
             <span className="mt-1 block text-xs text-muted-foreground">{texte}</span>
+            <span className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-primary">Ouvrir <ArrowRight className="ico-fleche h-3.5 w-3.5" /></span>
           </Link>
         ))}
       </div>

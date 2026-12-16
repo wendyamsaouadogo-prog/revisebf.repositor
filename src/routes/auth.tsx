@@ -1,3 +1,4 @@
+import { messageClair } from "@/lib/erreurs";
 import { NOINDEX } from "@/lib/seo";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
@@ -42,7 +43,7 @@ function AuthPage() {
       ? await supabase.auth.signInWithPassword({ email, password: mdp })
       : await supabase.auth.signUp({ email, password: mdp, options: { emailRedirectTo: `${window.location.origin}/confirmation`, data: { nom: nom.trim().slice(0, 40) } } });
     setLoad(false);
-    if (r.error) return setErr(r.error.message.includes("Invalid") ? "Identifiant ou mot de passe incorrect." : r.error.message.includes("not confirmed") ? "Confirme d'abord ton e-mail (vérifie ta boîte mail)." : r.error.message.includes("registered") ? "Ce compte existe déjà, connecte-toi." : r.error.message);
+    if (r.error) return setErr(r.error.message.includes("Invalid") ? "Identifiant ou mot de passe incorrect." : r.error.message.includes("not confirmed") ? "Confirme d'abord ton e-mail (vérifie ta boîte mail)." : r.error.message.includes("registered") ? "Ce compte existe déjà, connecte-toi." : messageClair(r.error.message));
     if (!r.data.session) { setMode("in"); return setErr("Compte créé ! Ouvre le lien de confirmation reçu par e-mail, puis connecte-toi."); }
     nav({ to: next });
   };

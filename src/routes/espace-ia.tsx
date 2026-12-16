@@ -91,7 +91,7 @@ function Discussion({ userId }: { userId: string }) {
   useEffect(() => { fin.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [echanges, enCours]);
 
   if (etat.chargement) return <p className="text-sm text-muted-foreground">Chargement…</p>;
-  if (etat.erreur) return <p className="card-soft text-sm text-destructive">{etat.erreur} — vérifie que supabase-sujets-v1.sql a bien été exécuté.</p>;
+  if (etat.erreur) return <p className="card-soft text-sm text-destructive">{etat.erreur}</p>;
   if (!etat.acces) return <Verrou retour="/espace-ia" titre="L'Espace IA est réservé aux abonnés" texte="Abonne-toi pour envoyer un sujet à IA ReviseBF et être guidé pas à pas." />;
 
   const matieres = getClasse(classe)?.matieres ?? [];

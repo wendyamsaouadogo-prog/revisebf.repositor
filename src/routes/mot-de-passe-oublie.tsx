@@ -1,3 +1,4 @@
+import { messageClair } from "@/lib/erreurs";
 import { NOINDEX } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
@@ -28,7 +29,7 @@ function OubliPage() {
     setLoad(true);
     const { error } = await supabase.auth.resetPasswordForEmail(v, { redirectTo: `${window.location.origin}/reset-password` });
     setLoad(false);
-    if (error) return setErr(error.message);
+    if (error) return setErr(messageClair(error));
     setOk(true);
   };
 

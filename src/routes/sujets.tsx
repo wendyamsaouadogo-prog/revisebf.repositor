@@ -1,3 +1,4 @@
+import { messageClair } from "@/lib/erreurs";
 import { NOINDEX } from "@/lib/seo";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -115,7 +116,7 @@ function VueSujet({ id, userId }: { id: string; userId: string }) {
     setSujet(undefined); setFichiers(null); setErreur(""); setCorrige(false);
     db.from("sujets").select("*").eq("id", id).maybeSingle().then(({ data, error }: { data: Sujet | null; error: { message: string } | null }) => {
       if (annule) return;
-      if (error) setErreur(error.message); else setSujet(data);
+      if (error) setErreur(messageClair(error)); else setSujet(data);
     });
     return () => { annule = true; };
   }, [id]);

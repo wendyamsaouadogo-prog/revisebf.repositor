@@ -1,3 +1,4 @@
+import { messageClair } from "@/lib/erreurs";
 import { NOINDEX } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -25,7 +26,7 @@ function Compte() {
   const run = async (p: Promise<{ error: { message: string } | null }>, ok: string) => {
     setMsg(""); setErr("");
     const { error } = await p;
-    if (error) setErr(error.message.includes("registered") || error.message.includes("exists") ? "Cette adresse e-mail est déjà utilisée." : error.message);
+    if (error) setErr(error.message.includes("registered") || error.message.includes("exists") ? "Cette adresse e-mail est déjà utilisée." : messageClair(error.message));
     else setMsg(ok);
   };
 

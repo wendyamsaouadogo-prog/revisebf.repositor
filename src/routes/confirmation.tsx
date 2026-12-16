@@ -1,3 +1,4 @@
+import { messageClair } from "@/lib/erreurs";
 import { NOINDEX } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -35,7 +36,7 @@ function ConfirmationPage() {
       let error = null;
       if (code) ({ error } = await supabase.auth.exchangeCodeForSession(code));
       else if (tokenHash && type) ({ error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type }));
-      if (error) { setMsg(error.message); return setEtat("err"); }
+      if (error) { setMsg(messageClair(error)); return setEtat("err"); }
       const { data } = await supabase.auth.getSession();
       if (data.session || hash.get("access_token")) return setEtat("ok");
       setMsg("Le lien est invalide ou a expiré.");

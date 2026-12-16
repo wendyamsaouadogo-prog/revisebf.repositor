@@ -65,7 +65,7 @@ function SectionPro({ userId }: { userId: string }) {
 
         {etat.acces && <p className="flex items-center gap-2 rounded-xl bg-muted/70 px-3 py-2 text-sm font-semibold"><BadgeCheck className="h-4 w-4" /> Premium professionnel actif</p>}
         {!etat.acces && etat.enAttente && <p className="flex items-center gap-2 rounded-xl bg-muted/70 px-3 py-2 text-sm font-semibold"><Clock className="h-4 w-4" /> Paiement en cours de vérification</p>}
-        {etat.erreur && <p className="text-xs text-destructive">{etat.erreur} — vérifie que supabase-services-v1.sql a bien été exécuté.</p>}
+        {etat.erreur && <p className="text-xs text-destructive">{etat.erreur}</p>}
 
         <button type="button" onClick={() => setOuvert((o) => !o)} aria-expanded={ouvert} className={ouvert ? "btn-ghost w-full" : "btn-primary w-full"}>
           {ouvert ? "Masquer" : etat.acces ? "Voir mon abonnement" : "Souscrire au Premium professionnel"}
