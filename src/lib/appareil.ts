@@ -43,25 +43,25 @@ export function estRobot(ua: string = typeof navigator === "undefined" ? "" : na
 }
 
 /**
- * Dit à la base « ce COMPTE utilise l'application ».
- * - Seules les personnes connectées sont comptées (un visiteur sans compte, un robot ou un aperçu de lien ne comptent jamais).
- * - La base garde UNE seule ligne par compte (clé = identifiant du compte) : se reconnecter, changer de téléphone,
- *   vider les données ou ouvrir l'application cent fois ne crée jamais un second « utilisateur ».
- * Silencieux en cas d'échec.
+ * Dit à la base « ce téléphone utilise l'application INSTALLÉE ». Silencieux en cas d'échec.
+ * - Avec ou sans compte : une personne qui utilise l'application hors connexion compte aussi.
+ * - Le site ouvert dans un navigateur (Chrome…) n'est PAS compté, ni les robots et aperçus de liens : seuls les
+ *   téléphones où l'application est installée (ouverte depuis l'écran d'accueil) sont signalés.
+ * - Un téléphone = un identifiant : l'ouvrir cent fois ne crée pas cent lignes (la base met à jour la même ligne).
  */
 export async function signalerAppareil(userId: string | null = null) {
   if (typeof window === "undefined" || !navigator.onLine) return;
-  if (!userId || estRobot()) return;
+  if (estRobot() || !estInstalle()) return;
   const dejaLie = localStorage.getItem(CLE_USER) ?? "";
-  const nouvelleConnexion = dejaLie !== userId;
+  const nouvelleConnexion = !!userId && dejaLie !== userId; // une connexion toute neuve est signalée tout de suite
   const dernier = Number(localStorage.getItem(CLE_VU) || 0);
   if (!nouvelleConnexion && Date.now() - dernier < DELAI_MS) return;
   localStorage.setItem(CLE_VU, String(Date.now()));
   try {
-    const { error } = await db.rpc("signaler_utilisateur", {
-      _appareil: identifiantAppareil(), _installe: estInstalle(), _plateforme: plateformeDepuis(navigator.userAgent),
+    const { error } = await db.rpc("signaler_appareil", {
+      _id: identifiantAppareil(), _installe: true, _plateforme: plateformeDepuis(navigator.userAgent),
     });
     if (error) { localStorage.setItem(CLE_VU, "0"); return; }
-    localStorage.setItem(CLE_USER, userId);
+    if (userId) localStorage.setItem(CLE_USER, userId);
   } catch { localStorage.setItem(CLE_VU, "0"); }
 }
