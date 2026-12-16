@@ -34,6 +34,7 @@ export function AssistantIA({ className = "h-28 w-28", anime = true, titre = "IA
       <circle cx="110" cy="186" r="9.5" fill={`url(#${id("or")})`} filter={`url(#${id("lueur")})`} />
       <circle cx="107" cy="183" r="2.6" fill="#fff" opacity="0.85" />
 
+      <g className="robot-tete">
       {/* antenne */}
       <line x1="110" y1="46" x2="110" y2="24" stroke="#0f766e" strokeWidth="5" strokeLinecap="round" />
       <circle cx="110" cy="17" r="9.5" fill={`url(#${id("or")})`} filter={`url(#${id("lueur")})`} />
@@ -44,10 +45,12 @@ export function AssistantIA({ className = "h-28 w-28", anime = true, titre = "IA
       <ellipse cx="84" cy="58" rx="30" ry="7" fill="#fff" opacity="0.75" transform="rotate(-14 84 58)" />
       <rect x="56" y="70" width="108" height="60" rx="30" fill={`url(#${id("visiere")})`} />
       <ellipse cx="92" cy="80" rx="26" ry="4.5" fill="#fff" opacity="0.16" transform="rotate(-8 92 80)" />
+      <g className="robot-yeux">
       <ellipse cx="88" cy="100" rx="11" ry="14" fill={`url(#${id("oeil")})`} filter={`url(#${id("lueur")})`} />
       <ellipse cx="132" cy="100" rx="11" ry="14" fill={`url(#${id("oeil")})`} filter={`url(#${id("lueur")})`} />
       <circle cx="84.5" cy="94" r="3.6" fill="#fff" />
       <circle cx="128.5" cy="94" r="3.6" fill="#fff" />
+      </g>
       <path d="M99 118 Q110 127 121 118" fill="none" stroke="#67e8f9" strokeWidth="3.2" strokeLinecap="round" />
 
       {/* casque audio */}
@@ -63,6 +66,8 @@ export function AssistantIA({ className = "h-28 w-28", anime = true, titre = "IA
       <path d="M34 132 C36 158 66 158 90 144" fill="none" stroke="#115e59" strokeWidth="4.5" strokeLinecap="round" />
       <circle cx="93" cy="143" r="7.5" fill="#06222b" />
       <circle cx="91" cy="141" r="2.2" fill="#fff" opacity="0.7" />
+
+      </g>
 
       {/* étincelles */}
       <path d="M196 38 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z" fill="#fbbf24" />

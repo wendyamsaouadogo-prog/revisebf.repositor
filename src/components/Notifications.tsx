@@ -1,3 +1,4 @@
+import { messageClair } from "@/lib/erreurs";
 import { useEffect, useState } from "react";
 import { Bell, BellOff } from "lucide-react";
 import { activerNotifications, desactiverNotifications, lireEtat, type Etat } from "@/lib/push";
@@ -30,7 +31,7 @@ export function Notifications() {
       if (r.status === "open-in-new-tab") setInfo("Ouvre l'application installée (ou un nouvel onglet) pour les activer.");
       else if (r.status === "denied") setInfo("Autorisation refusée. Tu peux la donner dans les réglages du navigateur.");
     } catch (e) {
-      setInfo("Erreur : " + (e instanceof Error ? e.message : String(e)));
+      setInfo(messageClair(e));
     } finally { setOccupe(false); }
   };
   const tester = async () => {
@@ -41,7 +42,7 @@ export function Notifications() {
       await envoyerNotification({ data: { token } });
       setInfo("✅ Test envoyé : regarde ta barre de notifications.");
     } catch (e) {
-      setInfo("Le test a échoué : " + (e instanceof Error ? e.message : String(e)));
+      setInfo("Le test a échoué. " + messageClair(e));
     } finally { setOccupe(false); }
   };
   const bloque = etat === "non-configure" || etat === "non-supporte" || etat === "refuse";

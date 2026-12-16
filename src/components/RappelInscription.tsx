@@ -1,3 +1,4 @@
+import { messageClair } from "@/lib/erreurs";
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "@tanstack/react-router";
 import { Bell } from "lucide-react";
@@ -67,7 +68,7 @@ export function RappelInscription() {
         setEtatNotif(lireEtat());
         if (r.status === "denied") setMsg("Autorisation refusée. Tu pourras l'activer plus tard dans Paramètres.");
         else if (r.status !== "registered") setMsg("Impossible d'activer les notifications sur cet appareil.");
-      } catch (e) { setMsg("Erreur : " + (e instanceof Error ? e.message : String(e))); }
+      } catch (e) { setMsg(messageClair(e)); }
       finally { setOccupe(false); }
     };
     return coque(
