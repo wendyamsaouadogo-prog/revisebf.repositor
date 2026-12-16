@@ -1,6 +1,7 @@
 import { NOINDEX } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
+import { AssistantIA } from "@/components/AssistantIA";
 import { Camera, MessageCircleQuestion, Paperclip, RotateCcw, Send, Sparkles, X } from "lucide-react";
 import { CLASSES, getClasse } from "@/data/curriculum";
 import { analyserTexte } from "@/lib/cours-texte";
@@ -24,7 +25,7 @@ export const Route = createFileRoute("/espace-ia")({
 
 function EspaceIAPage() {
   return (
-    <PorteSujets titre="Espace IA" icone={<Sparkles className="h-6 w-6 text-primary" />} chemin="/espace-ia" theme="ia"
+    <PorteSujets titre="Espace IA" icone={<Sparkles className="h-6 w-6 text-primary" />} chemin="/espace-ia" theme="ia" illustration={<AssistantIA className="h-28 w-28" />}
       intro="Envoie un sujet que tu ne comprends pas : IA ReviseBF t'aide à le traiter pas à pas.">
       {(user) => (<><Discussion userId={user.id} /><BlocAbonnement userId={user.id} /></>)}
     </PorteSujets>
@@ -137,9 +138,10 @@ function Discussion({ userId }: { userId: string }) {
         <div className="space-y-3">
           <div className="relative overflow-hidden rounded-3xl p-5 text-primary-foreground shadow-lg" style={{ background: "linear-gradient(135deg, var(--primary), var(--primary-glow))" }}>
             <div className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full bg-white/10" />
-            <p className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-[11px] font-bold uppercase tracking-wider"><Sparkles className="h-3.5 w-3.5" /> IA ReviseBF · Premium</p>
-            <p className="mt-3 font-display text-xl font-bold leading-tight">Ton professeur particulier, 24 h / 24</p>
-            <p className="mt-1 text-sm opacity-90">Envoie un sujet ou un exercice : IA ReviseBF t'explique, te guide et corrige pas à pas.</p>
+            <AssistantIA className="pointer-events-none absolute -bottom-2 right-0 h-32 w-32" />
+            <p className="relative inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-[11px] font-bold uppercase tracking-wider"><Sparkles className="h-3.5 w-3.5" /> IA ReviseBF · Premium</p>
+            <p className="relative mt-3 pr-24 font-display text-xl font-extrabold leading-tight tracking-tight">Ton assistant d'étude, 24 h / 24</p>
+            <p className="relative mt-1 pr-24 text-sm leading-relaxed opacity-95">Envoie un sujet ou un exercice : IA ReviseBF t'explique, te guide et corrige pas à pas.</p>
           </div>
           <div className="grid grid-cols-3 gap-2">
             {[
@@ -159,8 +161,9 @@ function Discussion({ userId }: { userId: string }) {
 
       <div className="space-y-3">
         {[...echanges, ...(enCours ? [enCours] : [])].map((e, i) => (
-          <div key={i} className={e.role === "user" ? "ml-8" : "mr-4"}>
-            <div className={`rounded-2xl px-4 py-3 ${e.role === "user" ? "bg-primary text-primary-foreground" : "card-soft"}`}>
+          <div key={i} className={e.role === "user" ? "ml-8" : "mr-4 flex items-start gap-2"}>
+            {e.role !== "user" && <AssistantIA anime={false} className="mt-1 h-10 w-10 shrink-0" />}
+            <div className={`rounded-2xl px-4 py-3 ${e.role === "user" ? "bg-primary text-primary-foreground" : "card-soft min-w-0 flex-1"}`}>
               {e.role === "user" ? (
                 <>
                   {e.noms && e.noms.length > 0 && <p className="mb-1 text-xs opacity-80">📎 {e.noms.join(", ")}</p>}
@@ -170,7 +173,7 @@ function Discussion({ userId }: { userId: string }) {
             </div>
           </div>
         ))}
-        {envoi && <p className="mr-4 text-sm text-muted-foreground">IA ReviseBF réfléchit…</p>}
+        {envoi && <p className="mr-4 flex items-center gap-2 text-sm text-muted-foreground"><AssistantIA className="h-10 w-10" /> IA ReviseBF réfléchit…</p>}
         <div ref={fin} />
       </div>
 

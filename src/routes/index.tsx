@@ -1,7 +1,8 @@
 import { seoPage, SITE_NAME, SITE_URL } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Play, Swords, BookOpen, Sparkles, Trophy, Share2, GraduationCap, FileText, Bot, Crown } from "lucide-react";
+import { Play, Swords, BookOpen, Sparkles, Trophy, Share2, GraduationCap, FileText, Crown } from "lucide-react";
 import { ComparatifOffres } from "@/components/sujets/ComparatifOffres";
+import { AssistantIA } from "@/components/AssistantIA";
 import { useTarifs } from "@/lib/abonnement";
 import { AppShell, Copyright } from "@/components/AppShell";
 import { Partager } from "@/components/Partager";
@@ -32,13 +33,16 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
+/** Le petit robot casqué sert d'icône à la carte « Espace IA ». */
+function IconeAssistant({ className }: { className?: string }) { return <AssistantIA anime={false} className={`${className ?? ""} !h-8 !w-8`} />; }
+
 const CARTES = [
   { to: "/classique", titre: "Mode classique", texte: "Choisis ta classe, ta matière et ton nombre de questions.", icon: Play, tone: "tone-sky" },
   { to: "/duel", titre: "Duel en ligne", texte: "Crée un code, invite tes amis, le meilleur gagne.", icon: Swords, tone: "tone-red" },
   { to: "/classes", titre: "Réviser par classe", texte: "Toutes les leçons de la 6e à la Terminale.", icon: BookOpen, tone: "tone-gold" },
   { to: "/cours", titre: "Cours en ligne", texte: "Vidéos, PDF et leçons à lire (compte et Internet requis).", icon: GraduationCap, tone: "tone-green" },
   { to: "/sujets", titre: "Sujets et exercices", texte: "Sujets type BEPC et Bac, exercices et corrigés (abonnement).", icon: FileText, tone: "tone-sky" },
-  { to: "/espace-ia", titre: "Espace IA", texte: "Envoie un sujet : IA ReviseBF t'aide à le traiter pas à pas.", icon: Bot, tone: "tone-violet" },
+  { to: "/espace-ia", titre: "Espace IA", texte: "Envoie un sujet : IA ReviseBF t'aide à le traiter pas à pas.", icon: IconeAssistant, tone: "tone-teal" },
 ] as const;
 
 // Progression, Paramètres et Aide sont dans le menu (bouton ☰), plus sur l'accueil.
@@ -80,19 +84,31 @@ function Index() {
         ))}
       </div>
 
+      {/* IA ReviseBF : l'assistant mis en avant */}
+      <section className="relative mt-8 overflow-hidden rounded-3xl p-5 text-white" style={{ background: "linear-gradient(135deg, oklch(0.4 0.09 215), oklch(0.52 0.11 200) 60%, oklch(0.66 0.12 185))", boxShadow: "0 14px 34px -14px oklch(0.4 0.1 205 / 0.55)" }}>
+        <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10" />
+        <AssistantIA className="pointer-events-none absolute -bottom-3 -right-1 h-40 w-40" />
+        <p className="relative inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-[11px] font-bold uppercase tracking-wider"><Sparkles className="h-3.5 w-3.5" /> Nouveau · Premium</p>
+        <h2 className="relative mt-3 max-w-[62%] font-display text-xl font-extrabold leading-tight tracking-tight">IA ReviseBF, ton assistant d'étude</h2>
+        <p className="relative mt-2 max-w-[62%] text-sm leading-relaxed opacity-95">Bloqué sur un exercice ? Envoie-le en photo : IA ReviseBF t'explique, te guide et corrige pas à pas, à toute heure.</p>
+        <Link to="/espace-ia" className="relative mt-4 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-teal shadow-md">Découvrir IA ReviseBF</Link>
+      </section>
+
+      {/* Gratuit / Premium */}
       <section className="mt-8" aria-labelledby="offres">
-        <p className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-primary"><Crown className="h-3.5 w-3.5" /> Gratuit ou Premium</p>
-        <h2 id="offres" className="mt-2 font-display text-xl font-extrabold leading-tight tracking-tight">Choisis comment tu veux réviser</h2>
-        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">Le gratuit te suffit pour t'entraîner. Premium te donne en plus les sujets d'examen corrigés et IA ReviseBF, ton assistant qui t'explique pas à pas.</p>
+        <p className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-primary"><Crown className="h-3.5 w-3.5" /> RéviseBF Premium</p>
+        <h2 id="offres" className="mt-2 font-display text-xl font-extrabold leading-tight tracking-tight">Donne-toi toutes les chances de réussir</h2>
+        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">Avec Premium, tu t'entraînes sur de vrais sujets de type BEPC et Bac, tu comprends tes erreurs grâce aux corrigés détaillés, et IA ReviseBF t'accompagne pas à pas.</p>
         <div className="mt-5">
           <ComparatifOffres
             tarifs={tarifs}
             libre={tarifs ? !tarifs.obligatoire : false}
-            ctaGratuit={<Link to="/classique" className="btn-ghost w-full !px-3 !py-2.5 text-xs">Rester en gratuit</Link>}
+            ctaGratuit={<Link to="/classique" className="block w-full py-2.5 text-center text-xs font-semibold text-muted-foreground underline">Continuer en gratuit</Link>}
             ctaPremium={<Link to="/abonnement" className="btn-primary w-full !px-3 !py-2.5 text-xs"><Crown className="h-4 w-4" /> Passer à Premium</Link>}
           />
         </div>
-        <p className="mt-3 text-center text-xs text-muted-foreground">Pas de pression : tu peux rester en gratuit aussi longtemps que tu veux.</p>
+        <Link to="/abonnement" className="btn-primary mt-4 w-full"><Crown className="h-4 w-4" /> Je passe à Premium</Link>
+        <p className="mt-2 text-center text-xs text-muted-foreground">Activation rapide après vérification de ton paiement par l'équipe ReviseBF.</p>
       </section>
 
       <section className="mt-7">
