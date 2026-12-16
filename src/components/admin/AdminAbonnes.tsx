@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { db } from "@/lib/db";
 import { msg } from "@/lib/admin";
-import { dureeJours, formaterFCFA, nomPlan, lireTarifs, type Abonnement, type Plan, type StatutAbo, type Tarifs } from "@/lib/abonnement";
+import { dureeJours, formaterFCFA, lienCapture, nomPlan, lireTarifs, type Abonnement, type Plan, type StatutAbo, type Tarifs } from "@/lib/abonnement";
 
 type Ligne = Abonnement & { nom: string };
 type Filtre = "en_attente" | "actif" | "tous";
@@ -57,7 +57,7 @@ export function AdminAbonnes() {
   return (
     <div className="space-y-3">
       <p className="rounded-xl bg-muted px-3 py-2 text-xs text-muted-foreground">
-        Quand un élève envoie sa demande, vérifie le paiement Mobile Money (montant et référence), puis touche <b>Activer</b>.
+        Quand un élève envoie sa demande, vérifie le paiement Mobile Money (montant, et référence ou capture d'écran), puis touche <b>Activer</b>.
       </p>
       <div className="grid grid-cols-3 gap-2">
         {([["en_attente", "En attente"], ["actif", "Actifs"], ["tous", "Tous"]] as const).map(([id, label]) => (
@@ -73,6 +73,7 @@ export function AdminAbonnes() {
               <p className="truncate text-sm font-semibold">{a.nom}</p>
               <p className="text-xs text-muted-foreground">{nomPlan(a.plan)}{a.montant != null ? ` · ${formaterFCFA(a.montant)}` : ""} · demandé le {jour(a.created_at)}</p>
               {a.reference && <p className="text-xs">Référence : <b>{a.reference}</b></p>}
+              {a.capture && <CapturePaiement chemin={a.capture} />}
               {a.statut === "actif" && <p className="text-xs text-muted-foreground">Du {jour(a.debut)} au {jour(a.fin)}{a.source === "offert" ? " · offert" : ""}</p>}
             </div>
             <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${a.statut === "actif" ? "bg-primary/15 text-primary" : "bg-muted text-muted-foreground"}`}>{STATUT[a.statut]}</span>
@@ -128,6 +129,28 @@ function Offrir({ onFait }: { onFait: () => Promise<void> }) {
           <button onClick={() => void offrir(p, "annuel")} className="pill !px-3 !py-1.5 text-xs">1 an</button>
         </div>
       ))}
+    </div>
+  );
+}
+
+/** Capture d'écran du paiement envoyée par l'élève (lien temporaire, visible seulement par l'équipe ReviseBF). */
+function CapturePaiement({ chemin }: { chemin: string }) {
+  const [url, setUrl] = useState<string | null>(null);
+  const [err, setErr] = useState(""); const [occupe, setOccupe] = useState(false);
+  const voir = async () => {
+    setOccupe(true); setErr("");
+    try { setUrl(await lienCapture(chemin)); } catch (e) { setErr(msg(e)); } finally { setOccupe(false); }
+  };
+  if (url) return (
+    <div className="space-y-1">
+      <a href={url} target="_blank" rel="noreferrer"><img src={url} alt="Capture du paiement" className="max-h-72 w-full rounded-xl border border-border object-contain" /></a>
+      <button type="button" onClick={() => setUrl(null)} className="text-xs font-semibold text-primary underline">Masquer la capture</button>
+    </div>
+  );
+  return (
+    <div>
+      <button type="button" onClick={() => void voir()} disabled={occupe} className="text-xs font-semibold text-primary underline">{occupe ? "Chargement…" : "📷 Voir la capture d'écran"}</button>
+      {err && <p className="text-xs text-destructive">{err} — vérifie que supabase-premium-v2.sql a bien été exécuté.</p>}
     </div>
   );
 }
