@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { BadgeCheck, Camera, Check, Clock, Copy, Crown, HelpCircle, ShieldCheck, Sparkles, X } from "lucide-react";
 import { msg } from "@/lib/admin";
 import { demanderAbonnement, dureeJours, formaterFCFA, nomPlan, useAcces, type Plan } from "@/lib/abonnement";
-import { ComparatifOffres } from "@/components/sujets/ComparatifOffres";
+import { CartePremium } from "@/components/sujets/ComparatifOffres";
 
 /** Bloc « Abonnement Premium » : comparaison Gratuit / Premium, formules, paiement, état de l'abonnement.
  *  Affiché sous Sujets, sous l'Espace IA et sur la page Abonnement. Toujours en couleur « or ». */
@@ -66,17 +66,14 @@ export function BlocAbonnement({ userId, separe = true }: { userId: string; sepa
     } catch (e) { setErr(msg(e)); } finally { setOccupe(false); }
   };
 
-  const ctaGratuit = (
-    <Link to="/classique" className="btn-ghost w-full !px-3 !py-2.5 text-xs">{actif ? "Faire un quiz" : "Rester en gratuit"}</Link>
-  );
   const ctaPremium = actif ? (
-    <button type="button" onClick={versFormules} className="btn-primary w-full !px-3 !py-2.5 text-xs"><Crown className="h-4 w-4" /> Renouveler</button>
+    <button type="button" onClick={versFormules} className="btn-primary w-full"><Crown className="h-4 w-4" /> Renouveler</button>
   ) : enAttente ? (
-    <span className="btn-ghost w-full !px-3 !py-2.5 text-xs opacity-80"><Clock className="h-4 w-4" /> En vérification</span>
+    <span className="btn-ghost w-full opacity-80"><Clock className="h-4 w-4" /> Paiement en vérification</span>
   ) : libre ? (
-    <span className="btn-ghost w-full !px-3 !py-2.5 text-xs opacity-80">Déjà ouvert à tous</span>
+    <span className="btn-ghost w-full opacity-80">Déjà ouvert à tous</span>
   ) : (
-    <button type="button" onClick={versFormules} className="btn-primary w-full !px-3 !py-2.5 text-xs"><Crown className="h-4 w-4" /> Passer à Premium</button>
+    <button type="button" onClick={versFormules} className="btn-primary w-full"><Crown className="h-4 w-4" /> Choisir ma formule</button>
   );
 
   return (
@@ -109,12 +106,12 @@ export function BlocAbonnement({ userId, separe = true }: { userId: string; sepa
         )}
       </div>
 
-      {/* Gratuit à gauche, Premium à droite */}
+      {/* Premium seul : la personne est déjà venue ici pour passer à Premium */}
       <div className="space-y-2">
-        <h2 className="font-display text-lg font-extrabold tracking-tight">Gratuit ou Premium ?</h2>
-        <p className="text-sm leading-relaxed text-muted-foreground">Tu peux rester en gratuit autant que tu veux. Passe à Premium quand tu veux aller plus loin.</p>
+        <h2 className="font-display text-lg font-extrabold tracking-tight">Ce que Premium t'apporte</h2>
+        <p className="text-sm leading-relaxed text-muted-foreground">Les sujets d'examen corrigés et IA ReviseBF te font gagner du temps et t'aident à comprendre tes erreurs, pour arriver prêt le jour de l'examen.</p>
       </div>
-      <ComparatifOffres tarifs={tarifs} plan={actif || etat.acces && !libre ? "premium" : "gratuit"} libre={libre} ctaGratuit={ctaGratuit} ctaPremium={ctaPremium} />
+      <CartePremium tarifs={tarifs} plan={actif || (etat.acces && !libre) ? "premium" : null} libre={libre} cta={ctaPremium} />
 
       {ok && <p className="card-soft text-sm font-semibold text-primary">{ok}</p>}
 
@@ -130,20 +127,28 @@ export function BlocAbonnement({ userId, separe = true }: { userId: string; sepa
       ) : (
         <>
           <div id="formules" className="scroll-mt-20 space-y-3">
-            <h2 className="font-display text-lg font-extrabold tracking-tight">{actif ? "Renouveler mon abonnement" : "Choisis ta formule Premium"}</h2>
-            <div className="grid grid-cols-2 gap-3">
+            <h2 className="font-display text-lg font-extrabold tracking-tight">{actif ? "Renouveler mon abonnement" : "Étape 1 · Choisis ta formule"}</h2>
+            <p className="flex items-center gap-2 text-sm font-semibold text-primary">
+              <span className="relative flex h-2.5 w-2.5"><span className={`absolute inline-flex h-full w-full rounded-full bg-primary opacity-60 ${choix ? "" : "animate-ping"}`} /><span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-primary" /></span>
+              {choix ? `Formule choisie : ${nomPlan(choix).toLowerCase()}. Tu peux en changer en touchant l'autre.` : "Touche une des deux formules pour la choisir."}
+            </p>
+            <div role="radiogroup" aria-label="Formule Premium" className="grid grid-cols-2 gap-3">
               {(["mensuel", "annuel"] as const).map((p) => {
                 const vedette = p === "annuel" && economie > 0;
+                const choisi = choix === p;
                 return (
-                  <button key={p} type="button" onClick={() => { setChoix(p); setErr(""); setOk(""); }}
-                    className={`relative rounded-2xl border bg-card p-4 pt-5 text-left transition hover:-translate-y-0.5 ${choix === p ? "border-primary ring-2 ring-primary" : vedette ? "border-primary/50" : "border-border"}`}
+                  <button key={p} type="button" role="radio" aria-checked={choisi} onClick={() => { setChoix(p); setErr(""); setOk(""); setTimeout(() => document.getElementById("paiement")?.scrollIntoView({ behavior: "smooth", block: "start" }), 80); }}
+                    className={`relative flex flex-col rounded-2xl border-2 bg-card p-4 pt-5 text-left transition hover:-translate-y-0.5 active:scale-[0.98] ${choisi ? "border-primary bg-primary/5 ring-2 ring-primary/40" : vedette ? "border-primary/50" : "border-border"}`}
                     style={{ boxShadow: "var(--shadow-soft)" }}>
                     {vedette && <span className="absolute -top-2.5 left-3 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-primary-foreground" style={DEGRADE}>Le plus avantageux</span>}
-                    <span className="block font-display text-sm font-bold">{nomPlan(p)}</span>
+                    <span className="flex items-center justify-between gap-2">
+                      <span className="font-display text-sm font-bold">{nomPlan(p)}</span>
+                      <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 ${choisi ? "border-primary bg-primary text-primary-foreground" : "border-muted-foreground/40 bg-card"}`}>{choisi && <Check className="h-3.5 w-3.5" strokeWidth={3.5} />}</span>
+                    </span>
                     <span className="prix mt-1 block text-2xl font-extrabold text-primary">{formaterFCFA(prix(p))}</span>
                     <span className="mt-0.5 block text-xs text-muted-foreground">{p === "annuel" ? `soit ≈ ${formaterFCFA(parMois)} / mois` : `${dureeJours(p)} jours`}</span>
-                    {vedette && <span className="mt-2 inline-block rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-bold text-primary">Économise {formaterFCFA(economie)}</span>}
-                    {choix === p && <Check className="absolute right-3 top-3 h-5 w-5 rounded-full bg-primary p-1 text-primary-foreground" />}
+                    {vedette && <span className="mt-2 inline-block self-start rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-bold text-primary">Économise {formaterFCFA(economie)}</span>}
+                    <span className={`mt-3 rounded-xl px-3 py-2 text-center text-xs font-bold ${choisi ? "bg-primary text-primary-foreground" : "border border-primary/40 text-primary"}`}>{choisi ? "✓ Formule choisie" : "Choisir cette formule"}</span>
                   </button>
                 );
               })}
@@ -151,11 +156,11 @@ export function BlocAbonnement({ userId, separe = true }: { userId: string; sepa
           </div>
 
           {choix && (
-            <div className="card-soft space-y-4">
-              <p className="font-display text-base font-extrabold tracking-tight">Paiement · {nomPlan(choix)} · {formaterFCFA(prix(choix))}</p>
+            <div id="paiement" className="card-soft scroll-mt-20 space-y-4">
+              <p className="font-display text-base font-extrabold tracking-tight">Étape 2 · Paiement · {nomPlan(choix)} · {formaterFCFA(prix(choix))}</p>
 
               {/* Étape 1 */}
-              <Etape n={1} titre="Envoie l'argent">
+              <Etape n="A" titre="Envoie l'argent">
                 <div className="grid grid-cols-2 gap-2">
                   {(["orange", "moov"] as const).map((m) => (
                     <button key={m} type="button" onClick={() => { setMoyen(m); setCopie(false); }} className={`pill text-center ${moyen === m ? "pill-on" : ""}`}>{m === "orange" ? "Orange Money" : "Moov Money"}</button>
@@ -175,7 +180,7 @@ export function BlocAbonnement({ userId, separe = true }: { userId: string; sepa
               </Etape>
 
               {/* Étape 2 */}
-              <Etape n={2} titre="Prouve ton paiement">
+              <Etape n="B" titre="Prouve ton paiement">
                 <div className="space-y-2 rounded-2xl border border-primary/30 bg-primary/5 p-3 text-xs leading-relaxed">
                   <p className="flex items-center gap-1.5 text-sm font-bold"><HelpCircle className="h-4 w-4 text-primary" /> C'est quoi la référence ?</p>
                   <p>C'est le <b>code unique</b> de ton paiement. Tu le trouves dans le SMS de confirmation reçu après avoir payé : il est souvent écrit « Réf », « ID de transaction » ou « Transaction ID ».</p>
@@ -215,7 +220,7 @@ export function BlocAbonnement({ userId, separe = true }: { userId: string; sepa
               {err && <p className="text-sm font-medium text-destructive">{err}</p>}
 
               {/* Étape 3 */}
-              <Etape n={3} titre="Envoie ta demande">
+              <Etape n="C" titre="Envoie ta demande">
                 <button onClick={() => void envoyer()} disabled={occupe || !numero || (!reference.trim() && !capture)} className="btn-primary w-full"><Sparkles className="h-4 w-4" /> {occupe ? "Envoi…" : "J'ai payé, envoyer ma demande"}</button>
                 <p className="text-center text-[11px] leading-relaxed text-muted-foreground">Chaque paiement est vérifié par l'équipe ReviseBF avant l'activation. Une question ? <Link to="/aide" className="font-semibold text-primary underline">Aide / Contact</Link></p>
               </Etape>
@@ -227,7 +232,7 @@ export function BlocAbonnement({ userId, separe = true }: { userId: string; sepa
   );
 }
 
-function Etape({ n, titre, children }: { n: number; titre: string; children: React.ReactNode }) {
+function Etape({ n, titre, children }: { n: string; titre: string; children: React.ReactNode }) {
   return (
     <div className="space-y-2.5">
       <p className="flex items-center gap-2 font-display text-sm font-bold">

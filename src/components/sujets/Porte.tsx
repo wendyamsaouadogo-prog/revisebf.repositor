@@ -1,32 +1,22 @@
 import { Link } from "@tanstack/react-router";
 import { Crown, Lock, WifiOff } from "lucide-react";
-import { useEffect, useLayoutEffect, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import type { User } from "@supabase/supabase-js";
 import { AppShell } from "@/components/AppShell";
 import { useUser } from "@/lib/auth";
 import { useEnLigne } from "@/lib/reseau";
 
 export type ThemeSection = "sujets" | "ia" | "premium";
-const useEffetPrecoce = typeof window !== "undefined" ? useLayoutEffect : useEffect;
-
-/** Donne à toute la page la couleur de sa section (bleu : sujets, violet : IA, or : premium). */
-export function useThemeSection(theme: ThemeSection) {
-  useEffetPrecoce(() => {
-    const html = document.documentElement;
-    html.dataset["theme"] = theme;
-    return () => { if (html.dataset["theme"] === theme) delete html.dataset["theme"]; };
-  }, [theme]);
-}
 
 /** Page de la section Sujets : demande Internet et un compte, puis affiche le contenu. */
-export function PorteSujets({ titre, icone, intro, chemin, theme, children }: {
-  titre: string; icone: ReactNode; intro: string; chemin: string; theme: ThemeSection; children: (user: User) => ReactNode;
+export function PorteSujets({ titre, icone, intro, chemin, theme, illustration, children }: {
+  titre: string; icone: ReactNode; intro: string; chemin: string; theme: ThemeSection; illustration?: ReactNode; children: (user: User) => ReactNode;
 }) {
   const { user, pret } = useUser();
   const enLigne = useEnLigne();
-  useThemeSection(theme);
   return (
     <AppShell>
+      <div className={`palette-${theme}`}>
       <div className="relative mb-5 overflow-hidden rounded-3xl p-5 text-primary-foreground" style={{ background: "linear-gradient(135deg, var(--primary), var(--primary-glow))", boxShadow: "var(--shadow-soft)" }}>
         <div className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full bg-white/10" />
         <div className="pointer-events-none absolute -bottom-10 right-12 h-24 w-24 rounded-full bg-white/10" />
@@ -34,7 +24,8 @@ export function PorteSujets({ titre, icone, intro, chemin, theme, children }: {
           <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white/20 [&_svg]:!text-primary-foreground">{icone}</span>
           {titre}
         </h1>
-        <p className="relative mt-2 text-sm leading-relaxed opacity-95">{intro}</p>
+        <p className={`relative mt-2 text-sm leading-relaxed opacity-95 ${illustration ? "pr-24" : ""}`}>{intro}</p>
+        {illustration && <div className="pointer-events-none absolute -bottom-1 right-1">{illustration}</div>}
       </div>
       {!enLigne ? (
         <div className="card-soft space-y-2 text-center">
@@ -53,6 +44,7 @@ export function PorteSujets({ titre, icone, intro, chemin, theme, children }: {
           <Link to="/auth" search={{ next: chemin }} className="btn-primary w-full">Connexion / Inscription</Link>
         </div>
       ) : children(user)}
+      </div>
     </AppShell>
   );
 }
