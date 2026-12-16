@@ -50,7 +50,7 @@ export function PorteSujets({ titre, icone, intro, chemin, theme, illustration, 
 }
 
 /** Carte premium affichée à un élève non abonné devant un contenu payant. */
-export function Verrou({ titre, texte }: { titre: string; texte: string }) {
+export function Verrou({ titre, texte, retour }: { titre: string; texte: string; retour?: "/sujets" | "/espace-ia" | "/services" }) {
   return (
     <div className="overflow-hidden rounded-3xl border border-primary/30 bg-card text-center" style={{ boxShadow: "var(--shadow-soft)" }}>
       <div className="px-5 pb-5 pt-7 text-primary-foreground" style={{ background: "linear-gradient(135deg, var(--primary), var(--primary-glow))" }}>
@@ -60,7 +60,7 @@ export function Verrou({ titre, texte }: { titre: string; texte: string }) {
       </div>
       <div className="space-y-3 p-5">
         <p className="text-sm text-muted-foreground">{texte}</p>
-        <button type="button" onClick={() => document.getElementById("premium")?.scrollIntoView({ behavior: "smooth", block: "start" })} className="btn-primary w-full"><Crown className="h-4 w-4" /> Découvrir Premium</button>
+        <Link to="/abonnement" search={retour ? { retour } : {}} className="btn-primary w-full"><Crown className="h-4 w-4" /> Découvrir Premium</Link>
       </div>
     </div>
   );
