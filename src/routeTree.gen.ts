@@ -28,6 +28,8 @@ import { Route as ParametresRouteImport } from './routes/parametres'
 import { Route as ProgressionRouteImport } from './routes/progression'
 import { Route as QuizRouteImport } from './routes/quiz'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as ServicesProRouteImport } from './routes/services-pro'
+import { Route as ServicesRouteImport } from './routes/services'
 import { Route as SujetsRouteImport } from './routes/sujets'
 import { Route as RevisionClasseRouteImport } from './routes/revision.$classe'
 import { Route as LeconsClasseMatiereRouteImport } from './routes/lecons.$classe.$matiere'
@@ -127,6 +129,16 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ServicesProRoute = ServicesProRouteImport.update({
+  id: '/services-pro',
+  path: '/services-pro',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServicesRoute = ServicesRouteImport.update({
+  id: '/services',
+  path: '/services',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SujetsRoute = SujetsRouteImport.update({
   id: '/sujets',
   path: '/sujets',
@@ -163,6 +175,8 @@ export interface FileRoutesByFullPath {
   '/progression': typeof ProgressionRoute
   '/quiz': typeof QuizRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/services': typeof ServicesRoute
+  '/services-pro': typeof ServicesProRoute
   '/sujets': typeof SujetsRoute
   '/revision/$classe': typeof RevisionClasseRoute
   '/lecons/$classe/$matiere': typeof LeconsClasseMatiereRoute
@@ -187,6 +201,8 @@ export interface FileRoutesByTo {
   '/progression': typeof ProgressionRoute
   '/quiz': typeof QuizRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/services': typeof ServicesRoute
+  '/services-pro': typeof ServicesProRoute
   '/sujets': typeof SujetsRoute
   '/revision/$classe': typeof RevisionClasseRoute
   '/lecons/$classe/$matiere': typeof LeconsClasseMatiereRoute
@@ -212,6 +228,8 @@ export interface FileRoutesById {
   '/progression': typeof ProgressionRoute
   '/quiz': typeof QuizRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/services': typeof ServicesRoute
+  '/services-pro': typeof ServicesProRoute
   '/sujets': typeof SujetsRoute
   '/revision/$classe': typeof RevisionClasseRoute
   '/lecons/$classe/$matiere': typeof LeconsClasseMatiereRoute
@@ -238,6 +256,8 @@ export interface FileRouteTypes {
     | '/progression'
     | '/quiz'
     | '/reset-password'
+    | '/services'
+    | '/services-pro'
     | '/sujets'
     | '/revision/$classe'
     | '/lecons/$classe/$matiere'
@@ -262,6 +282,8 @@ export interface FileRouteTypes {
     | '/progression'
     | '/quiz'
     | '/reset-password'
+    | '/services'
+    | '/services-pro'
     | '/sujets'
     | '/revision/$classe'
     | '/lecons/$classe/$matiere'
@@ -286,6 +308,8 @@ export interface FileRouteTypes {
     | '/progression'
     | '/quiz'
     | '/reset-password'
+    | '/services'
+    | '/services-pro'
     | '/sujets'
     | '/revision/$classe'
     | '/lecons/$classe/$matiere'
@@ -311,6 +335,8 @@ export interface RootRouteChildren {
   ProgressionRoute: typeof ProgressionRoute
   QuizRoute: typeof QuizRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  ServicesRoute: typeof ServicesRoute
+  ServicesProRoute: typeof ServicesProRoute
   SujetsRoute: typeof SujetsRoute
   RevisionClasseRoute: typeof RevisionClasseRoute
   LeconsClasseMatiereRoute: typeof LeconsClasseMatiereRoute
@@ -451,6 +477,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/services': {
+      id: '/services'
+      path: '/services'
+      fullPath: '/services'
+      preLoaderRoute: typeof ServicesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/services-pro': {
+      id: '/services-pro'
+      path: '/services-pro'
+      fullPath: '/services-pro'
+      preLoaderRoute: typeof ServicesProRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sujets': {
       id: '/sujets'
       path: '/sujets'
@@ -495,6 +535,8 @@ const rootRouteChildren: RootRouteChildren = {
   ProgressionRoute: ProgressionRoute,
   QuizRoute: QuizRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  ServicesRoute: ServicesRoute,
+  ServicesProRoute: ServicesProRoute,
   SujetsRoute: SujetsRoute,
   RevisionClasseRoute: RevisionClasseRoute,
   LeconsClasseMatiereRoute: LeconsClasseMatiereRoute,
