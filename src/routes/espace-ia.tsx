@@ -12,7 +12,6 @@ import { reduirePhoto } from "@/lib/cours";
 import { demanderAideIA } from "@/lib/ia.functions";
 import { MAX_BASE64, MAX_PIECES, MIMES_IA, type PieceIA } from "@/lib/ia-validation";
 import { PorteSujets, Verrou } from "@/components/sujets/Porte";
-import { BlocAbonnement } from "@/components/sujets/BlocAbonnement";
 
 export const Route = createFileRoute("/espace-ia")({
   head: () => ({ meta: [
@@ -27,7 +26,7 @@ function EspaceIAPage() {
   return (
     <PorteSujets titre="Espace IA" icone={<Sparkles className="h-6 w-6 text-primary" />} chemin="/espace-ia" theme="ia" illustration={<AssistantIA className="h-28 w-28" />}
       intro="Envoie un sujet que tu ne comprends pas : IA ReviseBF t'aide à le traiter pas à pas.">
-      {(user) => (<><Discussion userId={user.id} /><BlocAbonnement userId={user.id} /></>)}
+      {(user) => <Discussion userId={user.id} />}
     </PorteSujets>
   );
 }
@@ -93,7 +92,7 @@ function Discussion({ userId }: { userId: string }) {
 
   if (etat.chargement) return <p className="text-sm text-muted-foreground">Chargement…</p>;
   if (etat.erreur) return <p className="card-soft text-sm text-destructive">{etat.erreur} — vérifie que supabase-sujets-v1.sql a bien été exécuté.</p>;
-  if (!etat.acces) return <Verrou titre="L'Espace IA est réservé aux abonnés" texte="Abonne-toi pour envoyer un sujet à IA ReviseBF et être guidé pas à pas." />;
+  if (!etat.acces) return <Verrou retour="/espace-ia" titre="L'Espace IA est réservé aux abonnés" texte="Abonne-toi pour envoyer un sujet à IA ReviseBF et être guidé pas à pas." />;
 
   const matieres = getClasse(classe)?.matieres ?? [];
   const ajouter = (liste: FileList | null) => {

@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Bell, BookOpen, FileText, GraduationCap, LayoutDashboard, LogOut, ShieldAlert, Users } from "lucide-react";
+import { Bell, BookOpen, FileText, GraduationCap, LayoutDashboard, LogOut, ShieldAlert, Store, Users } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { identifiantVersEmail, nomAffiche, useUser } from "@/lib/auth";
 import { verifierAdmin } from "@/lib/admin";
@@ -9,6 +9,7 @@ import { AdminUtilisateurs } from "@/components/admin/AdminUtilisateurs";
 import { AdminContenu } from "@/components/admin/AdminContenu";
 import { AdminCours } from "@/components/admin/AdminCours";
 import { AdminSujets } from "@/components/admin/AdminSujets";
+import { AdminServices } from "@/components/admin/AdminServices";
 import { AdminNotifications } from "@/components/admin/AdminNotifications";
 import type { User } from "@supabase/supabase-js";
 
@@ -83,6 +84,7 @@ const ONGLETS = [
   { id: "contenu", label: "Quiz", icon: BookOpen },
   { id: "cours", label: "Cours", icon: GraduationCap },
   { id: "sujets", label: "Sujets", icon: FileText },
+  { id: "services", label: "Services", icon: Store },
   { id: "notifs", label: "Notifs", icon: Bell },
 ] as const;
 
@@ -100,7 +102,7 @@ function Panneau({ user }: { user: User }) {
           <button onClick={() => { if (window.confirm("Veux-tu vraiment te déconnecter ?")) void supabase.auth.signOut(); }} className="pill !px-3 !py-1.5 text-xs" aria-label="Se déconnecter"><LogOut className="h-4 w-4" /></button>
         </div>
       </header>
-      <nav className="grid grid-cols-6 gap-1.5">
+      <nav className="grid grid-cols-7 gap-1.5">
         {ONGLETS.map(({ id, label, icon: Icon }) => (
           <button key={id} onClick={() => setOnglet(id)} className={`pill flex flex-col items-center justify-center gap-0.5 !px-1 !py-2 text-[11px] ${onglet === id ? "pill-on" : ""}`}>
             <Icon className="h-4 w-4" />{label}
@@ -112,6 +114,7 @@ function Panneau({ user }: { user: User }) {
       {onglet === "contenu" && <AdminContenu />}
       {onglet === "cours" && <AdminCours />}
       {onglet === "sujets" && <AdminSujets />}
+      {onglet === "services" && <AdminServices />}
       {onglet === "notifs" && <AdminNotifications />}
     </div>
   );

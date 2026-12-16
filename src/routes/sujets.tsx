@@ -12,7 +12,6 @@ import {
 } from "@/lib/sujets";
 import { db } from "@/lib/db";
 import { PorteSujets, Verrou } from "@/components/sujets/Porte";
-import { BlocAbonnement } from "@/components/sujets/BlocAbonnement";
 
 export const Route = createFileRoute("/sujets")({
   validateSearch: (s: Record<string, unknown>) => ({
@@ -36,12 +35,7 @@ function SujetsPage() {
   return (
     <PorteSujets titre="Sujets et exercices" icone={<FileText className="h-6 w-6 text-primary" />} chemin="/sujets" theme="sujets"
       intro="Sujets type BEPC et Bac, exercices et corrigés pour t'entraîner.">
-      {(user) => (
-        <>
-          {sujet ? <VueSujet id={sujet} userId={user.id} /> : <Catalogue type={type} classe={classe} matiere={matiere} />}
-          <BlocAbonnement userId={user.id} />
-        </>
-      )}
+      {(user) => (sujet ? <VueSujet id={sujet} userId={user.id} /> : <Catalogue type={type} classe={classe} matiere={matiere} />)}
     </PorteSujets>
   );
 }
@@ -154,7 +148,7 @@ function VueSujet({ id, userId }: { id: string; userId: string }) {
   if (!peutLire) return (
     <div className="space-y-4">
       {entete}
-      <Verrou titre="Ce sujet est réservé aux abonnés" texte="Abonne-toi pour lire tous les sujets, les exercices et leurs corrigés, et utiliser IA ReviseBF." />
+      <Verrou retour="/sujets" titre="Ce sujet est réservé aux abonnés" texte="Abonne-toi pour lire tous les sujets, les exercices et leurs corrigés, et utiliser IA ReviseBF." />
     </div>
   );
 

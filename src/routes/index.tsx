@@ -1,6 +1,6 @@
 import { seoPage, SITE_NAME, SITE_URL } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Play, Swords, BookOpen, Sparkles, Trophy, Share2, GraduationCap, FileText, Crown } from "lucide-react";
+import { Play, Swords, BookOpen, Sparkles, Trophy, Share2, GraduationCap, FileText, Crown, Briefcase } from "lucide-react";
 import { ComparatifOffres } from "@/components/sujets/ComparatifOffres";
 import { AssistantIA } from "@/components/AssistantIA";
 import { useTarifs } from "@/lib/abonnement";
@@ -92,6 +92,16 @@ function Index() {
         <h2 className="relative mt-3 max-w-[62%] font-display text-xl font-extrabold leading-tight tracking-tight">IA ReviseBF, ton assistant d'étude</h2>
         <p className="relative mt-2 max-w-[62%] text-sm leading-relaxed opacity-95">Bloqué sur un exercice ? Envoie-le en photo : IA ReviseBF t'explique, te guide et corrige pas à pas, à toute heure.</p>
         <Link to="/espace-ia" className="relative mt-4 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-teal shadow-md">Découvrir IA ReviseBF</Link>
+      </section>
+
+      {/* Services éducatifs : professeurs à domicile, librairies, cours d'appui */}
+      <section className="card-soft mt-8 space-y-3" aria-labelledby="services">
+        <span className="icon-badge tone-gold"><Briefcase className="h-5 w-5" /></span>
+        <h2 id="services" className="font-display text-xl font-extrabold leading-tight tracking-tight">Services éducatifs</h2>
+        <p className="text-sm leading-relaxed text-muted-foreground">Trouve un professeur à domicile, une librairie près de chez toi ou un lieu de cours d'appui. L'équipe ReviseBF te met en relation (Premium).</p>
+        <Link to="/services" className="btn-primary w-full">Trouver un tuteur, une librairie…</Link>
+        <p className="pt-1 text-center text-xs text-muted-foreground">Tu es professeur, libraire ou tu tiens un lieu de cours d'appui ?</p>
+        <Link to="/services-pro" className="btn-ghost w-full"><Crown className="h-4 w-4" /> Accéder au Premium professionnel</Link>
       </section>
 
       {/* Gratuit / Premium */}
