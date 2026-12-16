@@ -31,7 +31,7 @@ export function BlocAbonnement({ userId, separe = true }: { userId: string; sepa
   }, [capture]);
 
   if (etat.chargement) return <p className="text-sm text-muted-foreground">Chargement…</p>;
-  if (etat.erreur) return <p className="card-soft text-sm text-destructive">{etat.erreur} — vérifie que supabase-sujets-v1.sql a bien été exécuté.</p>;
+  if (etat.erreur) return <p className="card-soft text-sm text-destructive">{etat.erreur}</p>;
 
   const { tarifs, actif, enAttente } = etat;
   const libre = !tarifs.obligatoire;
