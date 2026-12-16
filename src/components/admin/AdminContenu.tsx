@@ -30,7 +30,7 @@ export function AdminContenu() {
     try { setErreur(""); setNb(await compter("matieres")); } catch (e) { setErreur(msg(e)); }
   }, []);
   useEffect(() => { void charger(); }, [charger]);
-  if (erreur) return <Erreur texte={`${erreur} — vérifie que supabase-setup-v2.sql a bien été exécuté.`} />;
+  if (erreur) return <Erreur texte={`${erreur}`} />;
   if (nb === null) return <p className="text-sm text-muted-foreground">Chargement…</p>;
   if (nb === 0) return <CarteImport onFini={charger} />;
   return <Navigateur onVide={charger} />;

@@ -53,7 +53,7 @@ export function AdminAbonnes() {
     if (error) throw error;
   });
 
-  if (erreur) return <p className="card-soft text-sm text-destructive">{erreur} — vérifie que supabase-sujets-v1.sql a bien été exécuté.</p>;
+  if (erreur) return <p className="card-soft text-sm text-destructive">{erreur}</p>;
   return (
     <div className="space-y-3">
       <p className="rounded-xl bg-muted px-3 py-2 text-xs text-muted-foreground">
@@ -150,7 +150,7 @@ function CapturePaiement({ chemin }: { chemin: string }) {
   return (
     <div>
       <button type="button" onClick={() => void voir()} disabled={occupe} className="text-xs font-semibold text-primary underline">{occupe ? "Chargement…" : "📷 Voir la capture d'écran"}</button>
-      {err && <p className="text-xs text-destructive">{err} — vérifie que supabase-premium-v2.sql a bien été exécuté.</p>}
+      {err && <p className="text-xs text-destructive">{err}</p>}
     </div>
   );
 }

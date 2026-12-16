@@ -77,14 +77,14 @@ export function AdminNotifications() {
     <div className="space-y-4">
       <section className="card-soft space-y-2">
         <h2 className="font-display text-base font-bold">État du système</h2>
-        <Ligne ok={configurationComplete()} texte="Réglages Firebase dans l'application"
-          detail={configurationComplete() ? undefined : "Variables VITE_FIREBASE_* manquantes sur Vercel (voir le guide), puis redéployer."} />
+        <Ligne ok={configurationComplete()} texte="Réglages des notifications"
+          detail={configurationComplete() ? undefined : "Configuration incomplète : contacte le responsable technique."} />
         {serveur && <Ligne ok={serveur.configure} texte="Serveur prêt à envoyer"
-          detail={serveur.configure ? `Projet Firebase : ${serveur.projet}` : (serveur.probleme ?? "Variable FIREBASE_SERVICE_ACCOUNT manquante sur Vercel (voir le guide), puis redéployer.")} />}
+          detail={serveur.configure ? "Service connecté" : "Service d'envoi non configuré : contacte le responsable technique."} />}
         {erreurServeur && <Ligne ok={false} texte="Serveur injoignable" detail={erreurServeur} />}
         {cpt && <Ligne ok={cpt.total > 0} texte={`${cpt.total} téléphone${cpt.total > 1 ? "s" : ""} inscrit${cpt.total > 1 ? "s" : ""} aux notifications`}
           detail={`${cpt.inscrits} avec compte · ${cpt.visiteurs} visiteurs sans compte${cpt.total === 0 ? ". Active-les sur ton téléphone (Paramètres) pour tester." : ""}`} />}
-        {erreurBase && <Ligne ok={false} texte="Base de données" detail={`${erreurBase} — exécute supabase-notifications-v1.sql.`} />}
+        {erreurBase && <Ligne ok={false} texte="Base de données" detail={`${erreurBase}`} />}
       </section>
 
       <section className="card-soft space-y-3">

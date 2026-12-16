@@ -1,3 +1,4 @@
+import { messageClair } from "@/lib/erreurs";
 import { useCallback, useEffect, useState } from "react";
 import { ArrowLeft, Eye, EyeOff, Pencil, Plus, Trash2 } from "lucide-react";
 import { db } from "@/lib/db";
@@ -37,7 +38,7 @@ export function AdminServices() {
 
 const jour = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("fr-FR") : "—");
 const plusJours = (d: Date, n: number) => new Date(d.getTime() + n * 86_400_000);
-const BASE_ERR = " — vérifie que supabase-services-v1.sql a bien été exécuté.";
+const BASE_ERR = "";
 
 /* ---------- demandes des élèves ---------- */
 function Demandes() {
@@ -132,7 +133,7 @@ function Fiches() {
 
   const agir = async (fn: () => PromiseLike<{ error: { message: string } | null }>) => {
     const { error } = await fn();
-    if (error) return window.alert(error.message);
+    if (error) return window.alert(messageClair(error));
     await recharger();
   };
 

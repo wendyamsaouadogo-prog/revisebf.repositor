@@ -71,7 +71,7 @@ export function AdminTarifs() {
           {ia === null ? "Vérification de la clé de IA ReviseBF…"
             : ia === "inconnu" ? "Impossible de vérifier la clé de IA ReviseBF pour le moment."
             : ia.configure ? `✅ IA ReviseBF est active sur le serveur (modèle : ${ia.modele}).`
-            : "⚠️ Clé de IA ReviseBF absente : ajoute la variable IA_API_KEY sur Vercel, puis redéploie."}
+            : "⚠️ IA ReviseBF n'est pas encore activée. Contacte le responsable technique."}
         </p>
       </div>
       {err && <p className="text-sm text-destructive">{err}</p>}

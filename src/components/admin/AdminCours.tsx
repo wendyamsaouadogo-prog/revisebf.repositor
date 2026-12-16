@@ -19,7 +19,7 @@ function useListe<T>(chercher: () => Promise<T[]>, cle: string) {
   useEffect(() => { setItems(null); void recharger(); }, [recharger]);
   return { items, erreur, recharger };
 }
-const Erreur = ({ texte }: { texte: string }) => <p className="card-soft text-sm text-destructive">{texte} — vérifie que supabase-cours-v1.sql a bien été exécuté.</p>;
+const Erreur = ({ texte }: { texte: string }) => <p className="card-soft text-sm text-destructive">{texte}</p>;
 
 /** Échange la place d'un élément avec son voisin (haut/bas), en renumérotant proprement. */
 async function deplacer<T extends { id: string; ordre: number }>(table: string, items: T[], index: number, sens: -1 | 1) {

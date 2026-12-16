@@ -60,7 +60,7 @@ export function AdminTableau() {
     return () => { annule = true; };
   }, []);
 
-  if (erreur) return <p className="card-soft text-sm text-destructive">Impossible de charger les chiffres : {erreur}<br />Vérifie que supabase-setup-v2.sql a bien été exécuté.</p>;
+  if (erreur) return <p className="card-soft text-sm text-destructive">Impossible de charger les chiffres : {erreur}</p>;
   if (!stats) return <p className="text-sm text-muted-foreground">Chargement…</p>;
 
   const cartes: [string, number][] = [
@@ -84,7 +84,7 @@ export function AdminTableau() {
       </div>
       <section>
         <h2 className="mb-2 font-display text-base font-bold">Utilisateurs de l'application</h2>
-        {appareilsErreur && <p className="card-soft text-sm text-destructive">Compteur indisponible : exécute supabase-appareils-v1.sql dans Supabase.</p>}
+        {appareilsErreur && <p className="card-soft text-sm text-destructive">Compteur momentanément indisponible.</p>}
         {appareils && (
           <>
             <div className="grid grid-cols-2 gap-3">

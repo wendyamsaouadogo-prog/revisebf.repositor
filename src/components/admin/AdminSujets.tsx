@@ -56,7 +56,7 @@ function GestionSujets() {
   );
   if (vue.n === "edition") return <EditionSujet sujet={vue.sujet} retour={async () => { await recharger(); setVue({ n: "liste" }); }} />;
 
-  if (erreur) return <p className="card-soft text-sm text-destructive">{erreur} — vérifie que supabase-sujets-v1.sql a bien été exécuté.</p>;
+  if (erreur) return <p className="card-soft text-sm text-destructive">{erreur}</p>;
   if (!items) return <p className="text-sm text-muted-foreground">Chargement…</p>;
   const visibles = items.filter((s) => !filtre || s.type === filtre);
   const agir = async (fn: () => Promise<unknown>) => { try { await fn(); await recharger(); } catch (e) { window.alert(msg(e)); } };
