@@ -201,7 +201,7 @@ html, body { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; text-siz
   
 
 /* ==========================================================================
-   Palettes par section : Sujets (bleu), Espace IA (turquoise), Premium (or).
+   Palettes par section : Sujets (bleu), Espace IA (turquoise), Services éducatifs (or), Premium (graphite sobre).
    Elles ne s'appliquent qu'au CONTENU de la page (bandeau, cartes, boutons), jamais à l'en-tête de l'application
    (nom RéviseBF, menu, nom de l'utilisateur gardent leurs couleurs).
    ========================================================================== */
@@ -213,18 +213,24 @@ html, body { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; text-siz
   --primary: oklch(0.52 0.11 205); --primary-foreground: oklch(0.99 0.01 195); --primary-glow: oklch(0.73 0.13 190);
   --ring: oklch(0.52 0.11 205); --shadow-soft: 0 10px 30px -12px oklch(0.42 0.1 205 / 0.38);
 }
-.palette-premium {
+/* Services éducatifs : l'ancien « or » du Premium, désormais propre à cette section. */
+.palette-services {
   --primary: oklch(0.56 0.15 58); --primary-foreground: oklch(0.99 0.01 85); --primary-glow: oklch(0.76 0.16 82);
   --ring: oklch(0.56 0.15 58); --shadow-soft: 0 10px 30px -12px oklch(0.5 0.14 65 / 0.4);
 }
-/* Panneau Premium complet (fond doré), utilisé dans le bloc d'abonnement et la colonne Premium du comparatif */
+/* Premium : palette sobre (encre / blanc / gris), sans couleur vive, pour un rendu net et professionnel. */
+.palette-premium {
+  --primary: oklch(0.25 0.02 265); --primary-foreground: oklch(0.99 0 0); --primary-glow: oklch(0.38 0.025 265);
+  --ring: oklch(0.25 0.02 265); --shadow-soft: 0 12px 32px -16px oklch(0.2 0.02 265 / 0.3);
+}
+/* Panneau Premium complet, utilisé dans le bloc d'abonnement et la colonne Premium du comparatif */
 .theme-premium {
-  --primary: oklch(0.56 0.15 58); --primary-foreground: oklch(0.99 0.01 85); --primary-glow: oklch(0.76 0.16 82);
-  --background: oklch(0.975 0.022 90); --foreground: oklch(0.26 0.05 60);
-  --card: oklch(0.993 0.01 90); --card-foreground: oklch(0.26 0.05 60); --popover: oklch(0.993 0.01 90);
-  --muted: oklch(0.945 0.035 88); --muted-foreground: oklch(0.47 0.05 65);
-  --secondary: oklch(0.93 0.05 88); --border: oklch(0.89 0.045 85); --input: oklch(0.87 0.05 85); --ring: oklch(0.56 0.15 58);
-  --shadow-soft: 0 10px 30px -12px oklch(0.5 0.14 65 / 0.4);
+  --primary: oklch(0.25 0.02 265); --primary-foreground: oklch(0.99 0 0); --primary-glow: oklch(0.38 0.025 265);
+  --background: oklch(0.985 0.002 250); --foreground: oklch(0.2 0.02 265);
+  --card: oklch(1 0 0); --card-foreground: oklch(0.2 0.02 265); --popover: oklch(1 0 0);
+  --muted: oklch(0.96 0.004 250); --muted-foreground: oklch(0.5 0.02 260);
+  --secondary: oklch(0.95 0.004 250); --border: oklch(0.91 0.006 255); --input: oklch(0.89 0.006 255); --ring: oklch(0.25 0.02 265);
+  --shadow-soft: 0 12px 32px -16px oklch(0.2 0.02 265 / 0.3);
   color: var(--foreground);
 }
 :root { --teal: oklch(0.55 0.11 200); }
