@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { msg } from "@/lib/admin";
 import { supabase } from "@/integrations/supabase/client";
 import { BUCKET_PAIEMENTS, envoyerCapture, lireTarifs, type Abonnement, type Plan, type Tarifs } from "@/lib/abonnement";
+import { reduirePhoto } from "@/lib/cours";
 
 /* ---------- types de services ---------- */
 export type TypeService = "tuteur" | "librairie" | "cours_appui";
@@ -17,6 +18,7 @@ export const emojiTypeService = (t: string) => TYPES_SERVICE.find((x) => x.id ==
 export type Prestataire = {
   id: string; user_id: string | null; type: TypeService; nom: string; description: string;
   ville: string; quartier: string; matieres: string; niveaux: string; tarif: string; publie: boolean; created_at: string;
+  image?: string | null;   // chemin de l'image de l'annonce dans le stockage (bucket « services-images »)
 };
 
 export type StatutDemande = "nouvelle" | "transmise" | "validee" | "refusee";
@@ -32,6 +34,31 @@ export function lienWhatsApp(telephone: string, texte: string): string {
   if (n.startsWith("00")) n = n.slice(2);
   if (n.length === 8) n = `226${n}`;
   return `https://wa.me/${n}?text=${encodeURIComponent(texte)}`;
+}
+
+/* ---------- image de l'annonce ---------- */
+export const BUCKET_IMAGES_SERVICES = "services-images";
+export const IMAGE_SERVICE_MAX = 3 * 1024 * 1024; // 3 Mo après réduction
+
+/** Adresse publique de l'image d'une annonce (vide s'il n'y en a pas). */
+export function urlImageService(chemin: string | null | undefined): string {
+  if (!chemin) return "";
+  return supabase.storage.from(BUCKET_IMAGES_SERVICES).getPublicUrl(chemin).data.publicUrl;
+}
+
+/** Envoie l'image d'une annonce (réduite pour se charger vite) et renvoie son chemin. */
+export async function envoyerImageService(dossier: string, fichier: File): Promise<string> {
+  if (!fichier.type.startsWith("image/")) throw new Error("Choisis une image (photo ou logo).");
+  const { blob, ext } = await reduirePhoto(fichier, 1200, 0.82);
+  if (blob.size > IMAGE_SERVICE_MAX) throw new Error("Image trop lourde (3 Mo maximum). Choisis une image plus légère.");
+  const chemin = `${dossier}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext.replace(/[^a-z0-9]/g, "") || "jpg"}`;
+  const { error } = await supabase.storage.from(BUCKET_IMAGES_SERVICES).upload(chemin, blob, { upsert: false, contentType: blob.type || "image/jpeg" });
+  if (error) throw new Error("L'envoi de l'image a échoué. Vérifie ta connexion (et que supabase-services-v2.sql a été exécuté), puis réessaie.");
+  return chemin;
+}
+
+export async function supprimerImageService(chemin: string | null | undefined) {
+  if (chemin) await supabase.storage.from(BUCKET_IMAGES_SERVICES).remove([chemin]).catch(() => {});
 }
 
 /* ---------- Premium professionnel : tarifs et accès ---------- */
