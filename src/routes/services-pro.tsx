@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { ArrowLeft, BadgeCheck, Clock, Crown, Eye, Lock, Megaphone, Pencil, Plus, Store, Trash2 } from "lucide-react";
 import { db } from "@/lib/db";
 import { msg } from "@/lib/admin";
-import { nomTypeService, useAccesPro, type Prestataire } from "@/lib/services";
+import { nomTypeService, urlImageService, useAccesPro, type Prestataire } from "@/lib/services";
 import { PorteSujets } from "@/components/sujets/Porte";
 import { PastilleService } from "@/components/services/IconeService";
 import { FormFiche } from "@/components/services/FormFiche";
@@ -127,6 +127,7 @@ function EspacePro({ userId }: { userId: string }) {
         {fiches?.length === 0 && <p className="card-soft text-sm text-muted-foreground">Vous n'avez pas encore de fiche. Créez-la : l'équipe RéviseBF la relit puis la publie.</p>}
         {fiches?.map((f) => (
           <article key={f.fiche.id} className="card-soft space-y-3 !p-4">
+            {f.fiche.image && <img src={urlImageService(f.fiche.image)} alt={`Image de ${f.fiche.nom}`} loading="lazy" className="aspect-video w-full rounded-xl border border-border bg-muted object-cover" />}
             <div className="flex items-start gap-3">
               <PastilleService type={f.fiche.type} />
               <div className="min-w-0 flex-1">

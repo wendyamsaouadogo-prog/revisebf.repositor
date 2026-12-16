@@ -6,7 +6,7 @@ import { CLASSES } from "@/data/curriculum";
 import { db } from "@/lib/db";
 import { msg } from "@/lib/admin";
 import { useAcces } from "@/lib/abonnement";
-import { nomTypeService, TYPES_SERVICE, type Demande, type Prestataire, type TypeService } from "@/lib/services";
+import { nomTypeService, TYPES_SERVICE, urlImageService, type Demande, type Prestataire, type TypeService } from "@/lib/services";
 import { PorteSujets, Verrou } from "@/components/sujets/Porte";
 import { IconeService, PastilleService } from "@/components/services/IconeService";
 
@@ -117,6 +117,7 @@ function Catalogue({ userId }: { userId: string }) {
         {visibles.length === 0 && <p className="card-soft text-sm text-muted-foreground">{liste.length === 0 ? "Les premiers professionnels arrivent bientôt." : "Aucun résultat pour ce choix."}</p>}
         {visibles.map((s) => (
           <article key={s.id} className="card-soft space-y-3 !p-4">
+            {s.image && <img src={urlImageService(s.image)} alt={`Image de ${s.nom}`} loading="lazy" className="aspect-video w-full rounded-xl border border-border bg-muted object-cover" />}
             <div className="flex items-start gap-3">
               <PastilleService type={s.type} />
               <div className="min-w-0 flex-1">
