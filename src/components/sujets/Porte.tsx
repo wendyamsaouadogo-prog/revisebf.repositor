@@ -6,7 +6,7 @@ import { AppShell } from "@/components/AppShell";
 import { useUser } from "@/lib/auth";
 import { useEnLigne } from "@/lib/reseau";
 
-export type ThemeSection = "sujets" | "ia" | "premium";
+export type ThemeSection = "sujets" | "ia" | "premium" | "services";
 
 /** Page de la section Sujets : demande Internet et un compte, puis affiche le contenu. */
 export function PorteSujets({ titre, icone, intro, chemin, theme, illustration, children }: {
@@ -50,7 +50,7 @@ export function PorteSujets({ titre, icone, intro, chemin, theme, illustration, 
 }
 
 /** Carte premium affichée à un élève non abonné devant un contenu payant. */
-export function Verrou({ titre, texte, retour }: { titre: string; texte: string; retour?: "/sujets" | "/espace-ia" | "/services" }) {
+export function Verrou({ titre, texte, retour }: { titre: string; texte: string; retour?: "/sujets" | "/espace-ia" | "/services" | "/services-pro" }) {
   return (
     <div className="overflow-hidden rounded-3xl border border-primary/30 bg-card text-center" style={{ boxShadow: "var(--shadow-soft)" }}>
       <div className="px-5 pb-5 pt-7 text-primary-foreground" style={{ background: "linear-gradient(135deg, var(--primary), var(--primary-glow))" }}>
