@@ -201,40 +201,40 @@ html, body { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; text-siz
   
 
 /* ==========================================================================
-   Couleurs par section : Sujets (bleu), Espace IA (violet), Premium (or).
-   Une page active sa couleur avec <html data-theme="…">, un bloc isolé avec la classe .theme-premium.
+   Palettes par section : Sujets (bleu), Espace IA (turquoise), Premium (or).
+   Elles ne s'appliquent qu'au CONTENU de la page (bandeau, cartes, boutons), jamais à l'en-tête de l'application
+   (nom RéviseBF, menu, nom de l'utilisateur gardent leurs couleurs).
    ========================================================================== */
-html[data-theme="sujets"] {
+.palette-sujets {
   --primary: oklch(0.5 0.17 255); --primary-foreground: oklch(0.99 0.01 250); --primary-glow: oklch(0.67 0.16 240);
-  --background: oklch(0.96 0.022 250); --foreground: oklch(0.24 0.05 260);
-  --card: oklch(0.992 0.008 250); --card-foreground: oklch(0.24 0.05 260); --popover: oklch(0.992 0.008 250);
-  --muted: oklch(0.93 0.03 250); --muted-foreground: oklch(0.45 0.05 258);
-  --secondary: oklch(0.91 0.04 250); --border: oklch(0.88 0.035 250); --input: oklch(0.86 0.04 250); --ring: oklch(0.5 0.17 255);
-  --shadow-soft: 0 10px 30px -12px oklch(0.4 0.15 255 / 0.35);
+  --ring: oklch(0.5 0.17 255); --shadow-soft: 0 10px 30px -12px oklch(0.4 0.15 255 / 0.35);
 }
-html[data-theme="sujets"] body { background-image: radial-gradient(circle at 10% 0%, oklch(0.91 0.06 250) 0, transparent 40%), radial-gradient(circle at 100% 30%, oklch(0.94 0.05 215) 0, transparent 35%); }
-
-html[data-theme="ia"] {
-  --primary: oklch(0.5 0.21 292); --primary-foreground: oklch(0.99 0.01 300); --primary-glow: oklch(0.67 0.2 310);
-  --background: oklch(0.96 0.022 300); --foreground: oklch(0.25 0.06 295);
-  --card: oklch(0.992 0.008 300); --card-foreground: oklch(0.25 0.06 295); --popover: oklch(0.992 0.008 300);
-  --muted: oklch(0.935 0.03 300); --muted-foreground: oklch(0.46 0.05 295);
-  --secondary: oklch(0.92 0.04 300); --border: oklch(0.89 0.035 300); --input: oklch(0.87 0.04 300); --ring: oklch(0.5 0.21 292);
-  --shadow-soft: 0 10px 30px -12px oklch(0.4 0.17 295 / 0.35);
+.palette-ia {
+  --primary: oklch(0.52 0.11 205); --primary-foreground: oklch(0.99 0.01 195); --primary-glow: oklch(0.73 0.13 190);
+  --ring: oklch(0.52 0.11 205); --shadow-soft: 0 10px 30px -12px oklch(0.42 0.1 205 / 0.38);
 }
-html[data-theme="ia"] body { background-image: radial-gradient(circle at 10% 0%, oklch(0.92 0.07 305) 0, transparent 40%), radial-gradient(circle at 100% 30%, oklch(0.94 0.05 340) 0, transparent 35%); }
-
-html[data-theme="premium"], .theme-premium {
+.palette-premium {
+  --primary: oklch(0.56 0.15 58); --primary-foreground: oklch(0.99 0.01 85); --primary-glow: oklch(0.76 0.16 82);
+  --ring: oklch(0.56 0.15 58); --shadow-soft: 0 10px 30px -12px oklch(0.5 0.14 65 / 0.4);
+}
+/* Panneau Premium complet (fond doré), utilisé dans le bloc d'abonnement et la colonne Premium du comparatif */
+.theme-premium {
   --primary: oklch(0.56 0.15 58); --primary-foreground: oklch(0.99 0.01 85); --primary-glow: oklch(0.76 0.16 82);
   --background: oklch(0.975 0.022 90); --foreground: oklch(0.26 0.05 60);
   --card: oklch(0.993 0.01 90); --card-foreground: oklch(0.26 0.05 60); --popover: oklch(0.993 0.01 90);
   --muted: oklch(0.945 0.035 88); --muted-foreground: oklch(0.47 0.05 65);
   --secondary: oklch(0.93 0.05 88); --border: oklch(0.89 0.045 85); --input: oklch(0.87 0.05 85); --ring: oklch(0.56 0.15 58);
   --shadow-soft: 0 10px 30px -12px oklch(0.5 0.14 65 / 0.4);
+  color: var(--foreground);
 }
-html[data-theme="premium"] body { background-image: radial-gradient(circle at 10% 0%, oklch(0.94 0.08 92) 0, transparent 40%), radial-gradient(circle at 100% 30%, oklch(0.95 0.06 60) 0, transparent 35%); }
-/* Dans un bloc .theme-premium posé sur une page d'une autre couleur : texte et fond propres au bloc */
-.theme-premium { color: var(--foreground); }
+:root { --teal: oklch(0.55 0.11 200); }
+@theme inline { --color-teal: var(--teal); }
+@layer components { .tone-teal { @apply bg-teal/15 text-teal; } }
 
 /* Rendu des chiffres et titres (prix, comparatif) */
 .prix { font-family: "Sora", system-ui, sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+
+/* Assistant IA : il flotte doucement (désactivé si l'appareil demande moins d'animations) */
+@keyframes assistant-flotte { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+.assistant-flotte { animation: assistant-flotte 3.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .assistant-flotte { animation: none; } }
