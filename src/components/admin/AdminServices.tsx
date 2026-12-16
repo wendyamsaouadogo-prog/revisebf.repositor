@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { msg } from "@/lib/admin";
 import { dureeJours, formaterFCFA, lienCapture, nomPlan, type Abonnement, type Plan, type StatutAbo } from "@/lib/abonnement";
 import {
-  emojiTypeService, lienWhatsApp, lireTarifsPro, nomTypeService, STATUT_DEMANDE, TYPES_SERVICE,
+  emojiTypeService, lienWhatsApp, lireTarifsPro, nomTypeService, STATUT_DEMANDE, TYPES_SERVICE, urlImageService,
   type Demande, type Prestataire, type StatutDemande, type TypeService,
 } from "@/lib/services";
 import { FormFiche } from "@/components/services/FormFiche";
@@ -159,7 +159,9 @@ function Fiches() {
       {visibles.map((x) => (
         <div key={x.fiche.id} className="feature-card space-y-2">
           <div className="flex items-start gap-2">
-            <span className="text-2xl" aria-hidden>{emojiTypeService(x.fiche.type)}</span>
+            {x.fiche.image
+              ? <img src={urlImageService(x.fiche.image)} alt="" loading="lazy" className="h-14 w-14 shrink-0 rounded-lg border border-border object-cover" />
+              : <span className="text-2xl" aria-hidden>{emojiTypeService(x.fiche.type)}</span>}
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold">{x.fiche.nom}</p>
               <p className="text-xs text-muted-foreground">{nomTypeService(x.fiche.type)} · {[x.fiche.quartier, x.fiche.ville].filter(Boolean).join(", ")}</p>
