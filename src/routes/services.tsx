@@ -1,13 +1,14 @@
 import { NOINDEX } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
-import { Briefcase, MapPin, Send } from "lucide-react";
+import { ArrowRight, Briefcase, MapPin, Search, Send, Store } from "lucide-react";
 import { CLASSES } from "@/data/curriculum";
 import { db } from "@/lib/db";
 import { msg } from "@/lib/admin";
 import { useAcces } from "@/lib/abonnement";
-import { emojiTypeService, nomTypeService, STATUT_DEMANDE, TYPES_SERVICE, type Demande, type Prestataire, type TypeService } from "@/lib/services";
+import { nomTypeService, TYPES_SERVICE, type Demande, type Prestataire, type TypeService } from "@/lib/services";
 import { PorteSujets, Verrou } from "@/components/sujets/Porte";
+import { IconeService, PastilleService } from "@/components/services/IconeService";
 
 export const Route = createFileRoute("/services")({
   head: () => ({ meta: [
@@ -20,8 +21,8 @@ export const Route = createFileRoute("/services")({
 
 function ServicesPage() {
   return (
-    <PorteSujets titre="Services éducatifs" icone={<Briefcase className="h-6 w-6 text-primary" />} chemin="/services" theme="premium"
-      intro="Professeurs à domicile, librairies, lieux de cours d'appui : trouve ce qu'il te faut, l'équipe ReviseBF te met en relation.">
+    <PorteSujets titre="Services éducatifs" icone={<Briefcase className="h-6 w-6 text-primary" />} chemin="/services" theme="services"
+      intro="Trouve près de chez toi un professeur à domicile, une librairie ou un lieu de cours d'appui.">
       {(user) => <Services userId={user.id} />}
     </PorteSujets>
   );
@@ -40,12 +41,17 @@ function Services({ userId }: { userId: string }) {
   return <Catalogue userId={userId} />;
 }
 
+/** Entrée vers l'espace des professionnels (tuteurs, libraires…), en bas de page. */
 function LienPro() {
   return (
-    <div className="card-soft space-y-2 text-center">
-      <p className="text-sm font-semibold">Tu es professeur, libraire ou tu tiens un lieu de cours d'appui ?</p>
-      <Link to="/services-pro" className="btn-ghost w-full">Accéder au Premium professionnel</Link>
-    </div>
+    <section className="card-soft flex items-center gap-4" aria-labelledby="entree-pro">
+      <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><Store className="h-6 w-6" /></span>
+      <div className="min-w-0 flex-1 space-y-1">
+        <h2 id="entree-pro" className="font-display text-base font-extrabold leading-tight tracking-tight">Vous proposez un service ?</h2>
+        <p className="text-xs leading-relaxed text-muted-foreground">Professeur, librairie, lieu de cours d'appui : présentez votre activité aux élèves.</p>
+        <Link to="/services-pro" className="inline-flex items-center gap-1 pt-1 text-sm font-semibold text-primary">Accéder à l'espace professionnel <ArrowRight className="h-4 w-4" /></Link>
+      </div>
+    </section>
   );
 }
 
@@ -79,61 +85,84 @@ function Catalogue({ userId }: { userId: string }) {
   const v = ville.trim().toLowerCase();
   const visibles = liste.filter((s) => (!type || s.type === type) && (!v || `${s.ville} ${s.quartier}`.toLowerCase().includes(v)));
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       {ok && <p className="card-soft text-sm font-semibold text-primary">{ok}</p>}
-      <div className="flex flex-wrap gap-2">
-        <button onClick={() => setType("")} className={`pill !px-3 !py-1.5 text-xs ${!type ? "pill-on" : ""}`}>Tous</button>
-        {TYPES_SERVICE.map((t) => <button key={t.id} onClick={() => setType(t.id)} className={`pill !px-3 !py-1.5 text-xs ${type === t.id ? "pill-on" : ""}`}>{t.emoji} {t.pluriel}</button>)}
-      </div>
-      <input className="input" aria-label="Ville ou quartier" placeholder="Ville ou quartier (ex. Ouagadougou, Tampouy)" value={ville} onChange={(e) => setVille(e.target.value)} />
 
-      {visibles.length === 0 && <p className="card-soft text-sm text-muted-foreground">{liste.length === 0 ? "Les premiers professionnels arrivent bientôt." : "Aucun résultat pour ce choix."}</p>}
-      <div className="space-y-3">
+      {/* Recherche */}
+      <section className="card-soft space-y-3" aria-label="Rechercher un service">
+        <div className="grid grid-cols-3 gap-2">
+          {TYPES_SERVICE.map((t) => {
+            const actif = type === t.id;
+            return (
+              <button key={t.id} type="button" aria-pressed={actif} onClick={() => setType(actif ? "" : t.id)}
+                className={`flex flex-col items-center gap-1.5 rounded-xl border px-2 py-3 text-center text-xs font-semibold leading-tight transition ${actif ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:bg-muted"}`}>
+                <IconeService type={t.id} className="h-5 w-5" />
+                {t.pluriel}
+              </button>
+            );
+          })}
+        </div>
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <input className="input !pl-10" aria-label="Ville ou quartier" placeholder="Ville ou quartier (ex. Ouagadougou, Tampouy)" value={ville} onChange={(e) => setVille(e.target.value)} />
+        </div>
+      </section>
+
+      {/* Résultats */}
+      <section className="space-y-3" aria-label="Résultats">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="font-display text-lg font-extrabold tracking-tight">{type ? nomPluriel(type) : "Tous les services"}</h2>
+          <span className="text-xs font-medium text-muted-foreground">{visibles.length} résultat{visibles.length > 1 ? "s" : ""}</span>
+        </div>
+        {visibles.length === 0 && <p className="card-soft text-sm text-muted-foreground">{liste.length === 0 ? "Les premiers professionnels arrivent bientôt." : "Aucun résultat pour ce choix."}</p>}
         {visibles.map((s) => (
-          <div key={s.id} className="feature-card space-y-2">
+          <article key={s.id} className="card-soft space-y-3 !p-4">
             <div className="flex items-start gap-3">
-              <span className="text-2xl" aria-hidden>{emojiTypeService(s.type)}</span>
+              <PastilleService type={s.type} />
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold">{s.nom}</p>
-                <p className="text-xs text-muted-foreground">{nomTypeService(s.type)}</p>
-                <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground"><MapPin className="h-3.5 w-3.5 shrink-0" /> {[s.quartier, s.ville].filter(Boolean).join(", ")}</p>
+                <h3 className="font-display text-base font-bold leading-snug">{s.nom}</h3>
+                <p className="text-xs font-medium text-primary">{nomTypeService(s.type)}</p>
+                <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground"><MapPin className="h-3.5 w-3.5 shrink-0" /> {[s.quartier, s.ville].filter(Boolean).join(", ")}</p>
               </div>
             </div>
-            <p className="whitespace-pre-wrap text-sm">{s.description}</p>
+            <p className="whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">{s.description}</p>
             {(s.matieres || s.niveaux || s.tarif) && (
-              <ul className="space-y-0.5 text-xs text-muted-foreground">
-                {s.matieres && <li><b className="text-foreground">{s.type === "librairie" ? "Propose" : "Matières"} :</b> {s.matieres}</li>}
-                {s.niveaux && <li><b className="text-foreground">Niveaux :</b> {s.niveaux}</li>}
-                {s.tarif && <li><b className="text-foreground">Tarif :</b> {s.tarif}</li>}
-              </ul>
+              <dl className="grid gap-2 rounded-xl bg-muted/60 p-3 text-xs">
+                {s.matieres && <div className="flex gap-2"><dt className="w-16 shrink-0 font-semibold">{s.type === "librairie" ? "Propose" : "Matières"}</dt><dd className="text-muted-foreground">{s.matieres}</dd></div>}
+                {s.niveaux && <div className="flex gap-2"><dt className="w-16 shrink-0 font-semibold">Niveaux</dt><dd className="text-muted-foreground">{s.niveaux}</dd></div>}
+                {s.tarif && <div className="flex gap-2"><dt className="w-16 shrink-0 font-semibold">Tarif</dt><dd className="text-muted-foreground">{s.tarif}</dd></div>}
+              </dl>
             )}
             {ouvert === s.id
               ? <FormDemande userId={userId} fiche={s} onFini={async () => { setOuvert(null); setOk("Demande envoyée ✅ L'équipe ReviseBF la transmet au professionnel et te recontacte."); await charger(); }} onAnnuler={() => setOuvert(null)} />
               : <button onClick={() => { setOuvert(s.id); setOk(""); }} className="btn-primary w-full"><Send className="h-4 w-4" /> Faire une demande</button>}
-          </div>
+          </article>
         ))}
-      </div>
+      </section>
 
       {mesDemandes.length > 0 && (
-        <div className="space-y-2">
-          <h2 className="font-display text-lg font-bold">Mes demandes</h2>
+        <section className="space-y-3" aria-label="Mes demandes">
+          <h2 className="font-display text-lg font-extrabold tracking-tight">Mes demandes</h2>
           {mesDemandes.map((d) => (
             <div key={d.id} className="card-soft flex items-center gap-3 !py-3">
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold">{d.prestataire_nom || "Professionnel"}</p>
                 <p className="text-xs text-muted-foreground">Envoyée le {new Date(d.created_at).toLocaleDateString("fr-FR")}</p>
               </div>
-              <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${d.statut === "validee" ? "bg-primary/15 text-primary" : "bg-muted text-muted-foreground"}`}>
-                {d.statut === "nouvelle" ? "Envoyée" : d.statut === "transmise" ? "Transmise au professionnel" : d.statut === "validee" ? "Validée" : "Non retenue"}
+              <span className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold ${d.statut === "validee" ? "bg-primary/15 text-primary" : "bg-muted text-muted-foreground"}`}>
+                {d.statut === "nouvelle" ? "Envoyée" : d.statut === "transmise" ? "Transmise" : d.statut === "validee" ? "Validée" : "Non retenue"}
               </span>
             </div>
           ))}
-        </div>
+        </section>
       )}
+
       <LienPro />
     </div>
   );
 }
+
+const nomPluriel = (t: TypeService) => TYPES_SERVICE.find((x) => x.id === t)?.pluriel ?? "Services";
 
 function FormDemande({ userId, fiche, onFini, onAnnuler }: { userId: string; fiche: Prestataire; onFini: () => void | Promise<void>; onAnnuler: () => void }) {
   const [nom, setNom] = useState(""); const [tel, setTel] = useState(""); const [classe, setClasse] = useState(""); const [message, setMessage] = useState("");

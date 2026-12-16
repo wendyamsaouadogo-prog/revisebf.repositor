@@ -1,18 +1,18 @@
 import { NOINDEX } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
-import { ArrowLeft, Briefcase, Pencil, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, BadgeCheck, Clock, Crown, Eye, Lock, Megaphone, Pencil, Plus, Store, Trash2 } from "lucide-react";
 import { db } from "@/lib/db";
 import { msg } from "@/lib/admin";
-import { emojiTypeService, nomTypeService, useAccesPro, type Prestataire } from "@/lib/services";
+import { nomTypeService, useAccesPro, type Prestataire } from "@/lib/services";
 import { PorteSujets } from "@/components/sujets/Porte";
-import { BlocAbonnementPro } from "@/components/services/BlocAbonnementPro";
+import { PastilleService } from "@/components/services/IconeService";
 import { FormFiche } from "@/components/services/FormFiche";
 
 export const Route = createFileRoute("/services-pro")({
   head: () => ({ meta: [
-    { title: "Premium professionnel — RéviseBF" },
-    { name: "description", content: "Professeurs, librairies et lieux de cours d'appui : présentez-vous aux élèves de RéviseBF." },
+    { title: "Espace professionnel — RéviseBF" },
+    { name: "description", content: "Professeurs, librairies et lieux de cours d'appui : présentez votre activité aux élèves de RéviseBF." },
     NOINDEX,
   ] }),
   component: ServicesProPage,
@@ -20,8 +20,8 @@ export const Route = createFileRoute("/services-pro")({
 
 function ServicesProPage() {
   return (
-    <PorteSujets titre="Premium professionnel" icone={<Briefcase className="h-6 w-6 text-primary" />} chemin="/services-pro" theme="premium"
-      intro="Professeurs à domicile, librairies, lieux de cours d'appui : présentez votre activité aux élèves.">
+    <PorteSujets titre="Espace professionnel" icone={<Store className="h-6 w-6 text-primary" />} chemin="/services-pro" theme="services"
+      intro="Professeurs, librairies, lieux de cours d'appui : présentez votre activité aux élèves de RéviseBF.">
       {(user) => <EspacePro userId={user.id} />}
     </PorteSujets>
   );
@@ -68,35 +68,81 @@ function EspacePro({ userId }: { userId: string }) {
     </div>
   );
 
+  const date = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "—");
+
+  /* Accès bloqué : le professionnel doit d'abord activer son Premium professionnel (page Premium). */
+  if (!etat.acces) return (
+    <div className="space-y-5">
+      <section className="card-soft space-y-5 !p-5">
+        <div className="flex items-center gap-3">
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-muted text-foreground"><Lock className="h-6 w-6" /></span>
+          <div>
+            <h2 className="font-display text-lg font-extrabold leading-tight tracking-tight">Espace réservé aux professionnels</h2>
+            <p className="text-xs text-muted-foreground">Activez votre accès pour présenter vos services.</p>
+          </div>
+        </div>
+        <ul className="space-y-3 text-sm">
+          {[
+            [Megaphone, "Présentez votre activité", "Créez la fiche de votre service : matières, niveaux, tarifs, quartier."],
+            [Eye, "Soyez visible des élèves", "Votre fiche apparaît dans la recherche de services, une fois relue par l'équipe."],
+            [BadgeCheck, "Recevez des demandes", "L'équipe RéviseBF vous transmet les demandes des élèves intéressés."],
+          ].map(([Icone, titre, texte]) => {
+            const I = Icone as typeof Megaphone;
+            return (
+              <li key={titre as string} className="flex gap-3">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"><I className="h-5 w-5" /></span>
+                <span><b className="block font-semibold">{titre as string}</b><span className="text-xs leading-relaxed text-muted-foreground">{texte as string}</span></span>
+              </li>
+            );
+          })}
+        </ul>
+        {etat.enAttente ? (
+          <div className="rounded-xl border border-border bg-muted/60 p-3 text-sm">
+            <p className="flex items-center gap-2 font-semibold"><Clock className="h-4 w-4" /> Paiement en cours de vérification</p>
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Envoyé le {date(etat.enAttente.created_at)}. Votre espace s'ouvre dès que l'équipe RéviseBF a validé le paiement.</p>
+          </div>
+        ) : (
+          <div className="space-y-2">
+            <p className="text-xs leading-relaxed text-muted-foreground">Pour ouvrir cet espace, activez votre <b className="text-foreground">Premium professionnel</b> depuis la page Premium.</p>
+            <Link to="/abonnement" search={{ retour: "/services-pro" }} hash="pro" className="btn-primary w-full"><Crown className="h-4 w-4" /> Activer mon accès professionnel</Link>
+          </div>
+        )}
+      </section>
+      <Link to="/services" className="btn-ghost w-full">Voir l'espace des élèves</Link>
+    </div>
+  );
+
   return (
     <div className="space-y-5">
-      {etat.acces && (
-        <div className="space-y-3">
-          <h2 className="font-display text-lg font-extrabold tracking-tight">Mes fiches de présentation</h2>
-          {erreur && <p className="card-soft text-sm text-destructive">{erreur}</p>}
-          {!fiches && !erreur && <p className="text-sm text-muted-foreground">Chargement…</p>}
-          {fiches?.length === 0 && <p className="card-soft text-sm text-muted-foreground">Tu n'as pas encore de fiche. Crée-la : l'équipe ReviseBF la relit puis la publie.</p>}
-          {fiches?.map((f) => (
-            <div key={f.fiche.id} className="feature-card space-y-2">
-              <div className="flex items-start gap-2">
-                <span className="text-2xl" aria-hidden>{emojiTypeService(f.fiche.type)}</span>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold">{f.fiche.nom}</p>
-                  <p className="text-xs text-muted-foreground">{nomTypeService(f.fiche.type)} · {[f.fiche.quartier, f.fiche.ville].filter(Boolean).join(", ")}</p>
-                </div>
-                <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${f.fiche.publie ? "bg-primary/15 text-primary" : "bg-muted text-muted-foreground"}`}>{f.fiche.publie ? "Publiée" : "À valider"}</span>
-              </div>
-              <div className="flex gap-2">
-                <button onClick={() => setVue({ n: "form", existant: f })} className="btn-ghost flex-1 !py-2 text-xs"><Pencil className="h-4 w-4" /> Modifier</button>
-                <button onClick={() => void supprimer(f)} className="btn-ghost flex-1 !py-2 text-xs text-destructive"><Trash2 className="h-4 w-4" /> Supprimer</button>
-              </div>
-            </div>
-          ))}
-          <button onClick={() => setVue({ n: "form" })} className="btn-primary w-full"><Plus className="h-4 w-4" /> Nouvelle fiche</button>
-        </div>
-      )}
+      <div className="flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-3 text-sm">
+        <BadgeCheck className="h-5 w-5 shrink-0 text-primary" />
+        <p className="min-w-0 flex-1"><b>Accès professionnel actif</b>{etat.actif?.fin ? <span className="text-muted-foreground"> · jusqu'au {date(etat.actif.fin)}</span> : null}</p>
+        <Link to="/abonnement" search={{ retour: "/services-pro" }} hash="pro" className="shrink-0 text-xs font-semibold text-primary underline">Gérer</Link>
+      </div>
 
-      <BlocAbonnementPro userId={userId} etat={etat} />
+      <section className="space-y-3">
+        <h2 className="font-display text-lg font-extrabold tracking-tight">Mes fiches de présentation</h2>
+        {erreur && <p className="card-soft text-sm text-destructive">{erreur}</p>}
+        {!fiches && !erreur && <p className="text-sm text-muted-foreground">Chargement…</p>}
+        {fiches?.length === 0 && <p className="card-soft text-sm text-muted-foreground">Vous n'avez pas encore de fiche. Créez-la : l'équipe RéviseBF la relit puis la publie.</p>}
+        {fiches?.map((f) => (
+          <article key={f.fiche.id} className="card-soft space-y-3 !p-4">
+            <div className="flex items-start gap-3">
+              <PastilleService type={f.fiche.type} />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-semibold">{f.fiche.nom}</p>
+                <p className="text-xs text-muted-foreground">{nomTypeService(f.fiche.type)} · {[f.fiche.quartier, f.fiche.ville].filter(Boolean).join(", ")}</p>
+              </div>
+              <span className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold ${f.fiche.publie ? "bg-primary/15 text-primary" : "bg-muted text-muted-foreground"}`}>{f.fiche.publie ? "Publiée" : "À valider"}</span>
+            </div>
+            <div className="flex gap-2">
+              <button onClick={() => setVue({ n: "form", existant: f })} className="btn-ghost flex-1 !py-2 text-xs"><Pencil className="h-4 w-4" /> Modifier</button>
+              <button onClick={() => void supprimer(f)} className="btn-ghost flex-1 !py-2 text-xs text-destructive"><Trash2 className="h-4 w-4" /> Supprimer</button>
+            </div>
+          </article>
+        ))}
+        <button onClick={() => setVue({ n: "form" })} className="btn-primary w-full"><Plus className="h-4 w-4" /> Nouvelle fiche</button>
+      </section>
 
       <Link to="/services" className="btn-ghost w-full">Voir l'espace des élèves</Link>
     </div>
