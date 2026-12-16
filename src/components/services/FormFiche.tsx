@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { ImagePlus, Trash2 } from "lucide-react";
 import { db } from "@/lib/db";
 import { msg } from "@/lib/admin";
-import { TYPES_SERVICE, type Prestataire, type TypeService } from "@/lib/services";
+import { envoyerImageService, IMAGE_SERVICE_MAX, supprimerImageService, TYPES_SERVICE, urlImageService, type Prestataire, type TypeService } from "@/lib/services";
 
 /** Formulaire d'une fiche de présentation (professeur à domicile, librairie, lieu de cours d'appui).
  *  Utilisé par le professionnel (Premium professionnel) et par l'équipe ReviseBF (qui peut aussi publier). */
@@ -22,6 +23,25 @@ export function FormFiche({ userId, existant, admin = false, onFini, onAnnuler }
   const [tarif, setTarif] = useState(f?.tarif ?? "");
   const [publie, setPublie] = useState(f?.publie ?? false);
   const [err, setErr] = useState(""); const [occupe, setOccupe] = useState(false);
+  // Image de l'annonce : celle déjà enregistrée, une nouvelle choisie, ou aucune (retirée)
+  const [nouvelleImage, setNouvelleImage] = useState<File | null>(null);
+  const [apercu, setApercu] = useState("");
+  const [retirer, setRetirer] = useState(false);
+  const fichierRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (!nouvelleImage) { setApercu(""); return; }
+    const url = URL.createObjectURL(nouvelleImage); setApercu(url);
+    return () => URL.revokeObjectURL(url);
+  }, [nouvelleImage]);
+  const imageActuelle = !retirer && f?.image ? urlImageService(f.image) : "";
+  const imageAffichee = apercu || imageActuelle;
+  const choisirImage = (fichier: File | undefined) => {
+    setErr("");
+    if (!fichier) return;
+    if (!fichier.type.startsWith("image/")) return setErr("Choisis une image (photo ou logo).");
+    if (fichier.size > IMAGE_SERVICE_MAX * 5) return setErr("Image trop lourde. Choisis une image plus légère.");
+    setNouvelleImage(fichier); setRetirer(false);
+  };
 
   const enregistrer = async () => {
     setErr("");
@@ -30,12 +50,16 @@ export function FormFiche({ userId, existant, admin = false, onFini, onAnnuler }
     if (telephone.replace(/\D/g, "").length < 8) return setErr("Écris un numéro de téléphone valide : l'équipe ReviseBF s'en sert pour te transmettre les demandes.");
     if (description.trim().length < 10) return setErr("Présente ton activité en quelques mots.");
     setOccupe(true);
+    let cheminNeuf: string | null = null;
     try {
-      const champs = {
+      const champs: Record<string, unknown> = {
         type, nom: nom.trim().slice(0, 80), ville: ville.trim().slice(0, 60), quartier: quartier.trim().slice(0, 60),
         description: description.trim().slice(0, 800), matieres: matieres.trim().slice(0, 200), niveaux: niveaux.trim().slice(0, 120),
         tarif: tarif.trim().slice(0, 120), publie: admin ? publie : false,   // un professionnel ne publie jamais lui-même
       };
+      // Image : envoyée seulement si elle a changé (ainsi la fiche s'enregistre même sans image)
+      if (nouvelleImage) { cheminNeuf = await envoyerImageService(admin ? (userId ?? "equipe") : (userId ?? "equipe"), nouvelleImage); champs["image"] = cheminNeuf; }
+      else if (retirer && f?.image) champs["image"] = null;
       let id = f?.id;
       if (id) {
         const { error } = await db.from("services_prestataires").update(champs).eq("id", id);
@@ -47,8 +71,9 @@ export function FormFiche({ userId, existant, admin = false, onFini, onAnnuler }
       }
       const { error: e2 } = await db.from("services_contacts").upsert({ prestataire_id: id, telephone: telephone.trim().slice(0, 30) }, { onConflict: "prestataire_id" });
       if (e2) throw e2;
+      if ((nouvelleImage || retirer) && f?.image) await supprimerImageService(f.image);   // l'ancienne image n'est plus utile
       await onFini();
-    } catch (e) { setErr(msg(e)); } finally { setOccupe(false); }
+    } catch (e) { if (cheminNeuf) await supprimerImageService(cheminNeuf); setErr(msg(e)); } finally { setOccupe(false); }
   };
 
   return (
@@ -56,6 +81,21 @@ export function FormFiche({ userId, existant, admin = false, onFini, onAnnuler }
       <p className="font-display text-base font-extrabold tracking-tight">{f ? "Modifier la fiche" : "Nouvelle fiche"}</p>
       <div className="flex flex-wrap gap-2">
         {TYPES_SERVICE.map((t) => <button key={t.id} type="button" onClick={() => setType(t.id)} className={`pill !px-3 !py-1.5 text-xs ${type === t.id ? "pill-on" : ""}`}>{t.emoji} {t.nom}</button>)}
+      </div>
+      {/* Image de l'annonce */}
+      <div className="space-y-2">
+        <p className="text-xs font-semibold">Image de l'annonce (facultatif)</p>
+        {imageAffichee && (
+          <div className="relative overflow-hidden rounded-xl border border-border bg-muted">
+            <img src={imageAffichee} alt="Aperçu de l'image de l'annonce" className="aspect-video w-full object-cover" />
+          </div>
+        )}
+        <input ref={fichierRef} type="file" accept="image/*" className="hidden" onChange={(e) => { choisirImage(e.target.files?.[0]); e.target.value = ""; }} />
+        <div className="flex gap-2">
+          <button type="button" onClick={() => fichierRef.current?.click()} className="btn-ghost flex-1 !py-2 text-xs"><ImagePlus className="h-4 w-4" /> {imageAffichee ? "Changer l'image" : "Insérer une image"}</button>
+          {imageAffichee && <button type="button" onClick={() => { setNouvelleImage(null); setRetirer(true); }} className="btn-ghost !px-3 !py-2 text-xs text-destructive" aria-label="Retirer l'image"><Trash2 className="h-4 w-4" /></button>}
+        </div>
+        <p className="text-[11px] text-muted-foreground">Une photo de ton lieu, de ta librairie ou ton logo. Elle s'affiche avec ton annonce auprès des élèves.</p>
       </div>
       <label className="block space-y-1 text-xs font-semibold">Nom ou enseigne<input className="input font-normal" value={nom} onChange={(e) => setNom(e.target.value)} maxLength={80} /></label>
       <div className="grid grid-cols-2 gap-2">
