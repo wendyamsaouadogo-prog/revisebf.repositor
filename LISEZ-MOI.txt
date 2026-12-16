@@ -1,0 +1,12 @@
+MODIFICATIONS REVISEBF - a remplacer / ajouter sur GitHub (memes chemins que dans ce zip)
+
+1) Premium en vert        : src/styles.css
+2) Image des annonces     : src/lib/services.ts, src/components/services/FormFiche.tsx,
+                            src/routes/services.tsx, src/routes/services-pro.tsx,
+                            src/components/admin/AdminServices.tsx
+3) Comptage des comptes   : src/lib/appareil.ts, src/components/admin/AdminTableau.tsx
+
+NOUVEAUX FICHIERS SQL (a lancer dans Supabase > SQL Editor > Run, une seule fois chacun) :
+  - supabase-services-v2.sql   (colonne image + stockage des images)
+  - supabase-appareils-v2.sql  (nouveau compteur : 1 compte = 1 ligne)
+Ajoute-les a la racine du depot GitHub puis execute-les dans Supabase AVANT de tester.
