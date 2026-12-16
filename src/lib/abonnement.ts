@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { db } from "@/lib/db";
 import { msg } from "@/lib/admin";
+import { supabase } from "@/integrations/supabase/client";
+import { reduirePhoto } from "@/lib/cours";
 
 export type Plan = "mensuel" | "annuel";
 export type StatutAbo = "en_attente" | "actif" | "refuse" | "annule";
 export type Abonnement = {
-  id: string; user_id: string; plan: Plan; statut: StatutAbo; reference: string | null; montant: number | null;
+  id: string; user_id: string; plan: Plan; statut: StatutAbo; reference: string | null; capture: string | null; montant: number | null;
   debut: string | null; fin: string | null; source: string; created_at: string;
 };
 export type Tarifs = {
@@ -16,7 +18,7 @@ export type Tarifs = {
 export const TARIFS_PAR_DEFAUT: Tarifs = {
   obligatoire: true, prixMensuel: 1000, prixAnnuel: 10000, iaLimite: 30,
   orangeNumero: "57 47 67 24", moovNumero: "", titulaire: "",
-  instructions: "Envoie le montant exact au numéro indiqué, puis entre ci-dessous la référence (ou l'identifiant) de la transaction reçue par SMS. Ton abonnement est activé après vérification.",
+  instructions: "Envoie le montant exact au numéro indiqué. Ensuite, recopie la référence de la transaction (dans le SMS de confirmation) ou envoie une capture d'écran de ton paiement. Ton abonnement est activé après vérification par l'équipe ReviseBF.",
 };
 export const CLES_TARIFS = ["abo_obligatoire", "abo_prix_mensuel", "abo_prix_annuel", "abo_instructions", "ia_limite_jour", "abo_orange_numero", "abo_moov_numero", "abo_titulaire"] as const;
 
@@ -79,17 +81,51 @@ export function useAcces(userId: string | undefined): EtatAcces {
   return { ...etat, recharger };
 }
 
+export const BUCKET_PAIEMENTS = "paiements";
+export const CAPTURE_MAX = 5 * 1024 * 1024; // 5 Mo après réduction
+
+/** Prix et réglages en lecture seule pour la page d'accueil (visible sans compte). Renvoie null tant que ce n'est pas chargé. */
+export function useTarifs(): Tarifs | null {
+  const [t, setT] = useState<Tarifs | null>(null);
+  useEffect(() => { let vivant = true; lireTarifs().then((x) => { if (vivant) setT(x); }).catch(() => {}); return () => { vivant = false; }; }, []);
+  return t;
+}
+
+/** Envoie la capture d'écran du paiement (réduite pour se charger vite) et renvoie son chemin. */
+export async function envoyerCapture(userId: string, fichier: File): Promise<string> {
+  if (!fichier.type.startsWith("image/")) throw new Error("La capture doit être une image (photo ou capture d'écran).");
+  const { blob, ext } = await reduirePhoto(fichier, 1400, 0.8);
+  if (blob.size > CAPTURE_MAX) throw new Error("Image trop lourde (5 Mo maximum). Envoie une capture d'écran plus légère.");
+  const chemin = `${userId}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext.replace(/[^a-z0-9]/g, "") || "jpg"}`;
+  const { error } = await supabase.storage.from(BUCKET_PAIEMENTS).upload(chemin, blob, { upsert: false, contentType: blob.type || "image/jpeg" });
+  if (error) throw new Error("L'envoi de la capture a échoué. Vérifie ta connexion et réessaie, ou recopie la référence à la place.");
+  return chemin;
+}
+
+/** Lien temporaire pour voir une capture (équipe ReviseBF, ou élève pour la sienne). */
+export async function lienCapture(chemin: string): Promise<string> {
+  const { data, error } = await supabase.storage.from(BUCKET_PAIEMENTS).createSignedUrl(chemin, 600);
+  if (error || !data?.signedUrl) throw new Error(error?.message ?? "Capture indisponible");
+  return data.signedUrl;
+}
+
 /**
  * Point d'entrée du paiement.
- * Aujourd'hui : l'élève envoie l'argent par Mobile Money et entre sa référence ; l'équipe ReviseBF vérifie et active (espace équipe → Sujets → Abonnés).
+ * Aujourd'hui : l'élève envoie l'argent par Mobile Money puis donne la référence de la transaction et/ou une capture d'écran ;
+ * l'équipe ReviseBF vérifie et active (espace équipe → Sujets → Abonnés).
  * Plus tard : brancher ici le paiement automatique (Orange Money, Moov Money, CinetPay…) en appelant ton serveur,
  * qui écrira lui-même dans la table « abonnements » avec statut « actif » et la date de fin.
  */
-export async function demanderAbonnement(userId: string, plan: Plan, montant: number, reference: string): Promise<void> {
+export async function demanderAbonnement(userId: string, plan: Plan, montant: number, reference: string, capture?: File | null): Promise<void> {
   const ref = reference.trim();
-  if (ref.length < 4) throw new Error("Entre la référence de ta transaction (au moins 4 caractères).");
-  const { error } = await db.from("abonnements").insert({ user_id: userId, plan, statut: "en_attente", reference: ref.slice(0, 80), montant });
+  if (!capture && ref.length < 4) throw new Error("Entre la référence de ta transaction (au moins 4 caractères) ou ajoute une capture d'écran de ton paiement.");
+  if (ref && ref.length < 4) throw new Error("La référence est trop courte. Vérifie-la dans ton SMS, ou envoie seulement la capture d'écran.");
+  const chemin = capture ? await envoyerCapture(userId, capture) : null;
+  const ligne: Record<string, unknown> = { user_id: userId, plan, statut: "en_attente", reference: ref ? ref.slice(0, 80) : null, montant };
+  if (chemin) ligne["capture"] = chemin;
+  const { error } = await db.from("abonnements").insert(ligne);
   if (error) {
+    if (chemin) await supabase.storage.from(BUCKET_PAIEMENTS).remove([chemin]).catch(() => {});
     if (/abonnements_une_attente|duplicate key/i.test(error.message)) throw new Error("Tu as déjà une demande en cours de vérification.");
     throw error;
   }
