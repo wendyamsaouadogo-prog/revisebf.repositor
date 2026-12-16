@@ -244,3 +244,23 @@ html, body { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; text-siz
 @keyframes assistant-flotte { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
 .assistant-flotte { animation: assistant-flotte 3.4s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .assistant-flotte { animation: none; } }
+
+/* Icônes animées de l'accueil : montrent qu'on peut toucher la carte */
+.ico-play { animation: ico-pouls 1.6s ease-in-out infinite; }
+.ico-duel { animation: ico-secoue 1.8s ease-in-out infinite; }
+.ico-livre { animation: ico-livre 2.4s ease-in-out infinite; }
+.ico-diplome { animation: ico-saut 2s ease-in-out infinite; }
+.ico-sujet { animation: ico-saut 2.6s ease-in-out infinite; }
+.ico-fleche { animation: ico-fleche 1.3s ease-in-out infinite; }
+@keyframes ico-pouls { 50% { transform: scale(1.25); } }
+@keyframes ico-secoue { 0%, 60%, 100% { transform: rotate(0); } 10%, 30% { transform: rotate(-16deg) scale(1.15); } 20%, 40% { transform: rotate(16deg) scale(1.15); } }
+@keyframes ico-livre { 0%, 100% { transform: rotateY(0); } 50% { transform: rotateY(55deg) scale(1.15); } }
+@keyframes ico-saut { 50% { transform: translateY(-4px) rotate(-8deg); } }
+@keyframes ico-fleche { 50% { transform: translateX(4px); } }
+
+/* Robot IA : il bouge la tête et cligne des yeux */
+.robot-tete { transform-origin: 110px 148px; animation: robot-tete 4.5s ease-in-out infinite; }
+.robot-yeux { transform-origin: 110px 100px; animation: robot-cligne 3.2s infinite; }
+@keyframes robot-tete { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-6deg); } 70% { transform: rotate(6deg); } }
+@keyframes robot-cligne { 0%, 90%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.08); } }
+@media (prefers-reduced-motion: reduce) { [class*="ico-"], .robot-tete, .robot-yeux { animation: none; } }
