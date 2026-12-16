@@ -34,7 +34,7 @@ export const Route = createFileRoute("/sujets")({
 function SujetsPage() {
   const { type, classe, matiere, sujet } = Route.useSearch();
   return (
-    <PorteSujets titre="Sujets et exercices" icone={<FileText className="h-6 w-6 text-primary" />} chemin="/sujets"
+    <PorteSujets titre="Sujets et exercices" icone={<FileText className="h-6 w-6 text-primary" />} chemin="/sujets" theme="sujets"
       intro="Sujets type BEPC et Bac, exercices et corrigés pour t'entraîner.">
       {(user) => (
         <>

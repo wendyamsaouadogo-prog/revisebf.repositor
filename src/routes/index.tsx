@@ -1,6 +1,8 @@
 import { seoPage, SITE_NAME, SITE_URL } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Play, Swords, BookOpen, Sparkles, Trophy, Share2, GraduationCap, FileText, Bot, Crown, Check } from "lucide-react";
+import { Play, Swords, BookOpen, Sparkles, Trophy, Share2, GraduationCap, FileText, Bot, Crown } from "lucide-react";
+import { ComparatifOffres } from "@/components/sujets/ComparatifOffres";
+import { useTarifs } from "@/lib/abonnement";
 import { AppShell, Copyright } from "@/components/AppShell";
 import { Partager } from "@/components/Partager";
 import { CLASSES, totalQuestions } from "@/data/curriculum";
@@ -34,20 +36,16 @@ const CARTES = [
   { to: "/classique", titre: "Mode classique", texte: "Choisis ta classe, ta matière et ton nombre de questions.", icon: Play, tone: "tone-sky" },
   { to: "/duel", titre: "Duel en ligne", texte: "Crée un code, invite tes amis, le meilleur gagne.", icon: Swords, tone: "tone-red" },
   { to: "/classes", titre: "Réviser par classe", texte: "Toutes les leçons de la 6e à la Terminale.", icon: BookOpen, tone: "tone-gold" },
-  { to: "/cours", titre: "Cours en ligne", texte: "Vidéos, PDF et leçons à lire (compte et Internet requis).", icon: GraduationCap, tone: "tone-violet" },
-  { to: "/sujets", titre: "Sujets et exercices", texte: "Sujets type BEPC et Bac, exercices et corrigés (abonnement).", icon: FileText, tone: "tone-gold" },
-  { to: "/espace-ia", titre: "Espace IA", texte: "Envoie un sujet : IA ReviseBF t'aide à le traiter pas à pas.", icon: Bot, tone: "tone-sky" },
+  { to: "/cours", titre: "Cours en ligne", texte: "Vidéos, PDF et leçons à lire (compte et Internet requis).", icon: GraduationCap, tone: "tone-green" },
+  { to: "/sujets", titre: "Sujets et exercices", texte: "Sujets type BEPC et Bac, exercices et corrigés (abonnement).", icon: FileText, tone: "tone-sky" },
+  { to: "/espace-ia", titre: "Espace IA", texte: "Envoie un sujet : IA ReviseBF t'aide à le traiter pas à pas.", icon: Bot, tone: "tone-violet" },
 ] as const;
 
 // Progression, Paramètres et Aide sont dans le menu (bouton ☰), plus sur l'accueil.
 
-const AVANTAGES_PREMIUM = [
-  "Tous les sujets type BEPC et Bac, avec exercices et corrigés détaillés",
-  "IA ReviseBF : envoie un sujet (texte, photo ou PDF), elle t'explique et te guide pas à pas",
-  "Une aide disponible à toute heure, pour réviser à ton rythme",
-];
 
 function Index() {
+  const tarifs = useTarifs();
   return (
     <AppShell>
       <section className="hero grid items-center gap-4 sm:grid-cols-[1.2fr_1fr]">
@@ -82,21 +80,19 @@ function Index() {
         ))}
       </div>
 
-      <section className="mt-7 overflow-hidden rounded-3xl border border-primary/30 bg-card" style={{ boxShadow: "var(--shadow-soft)" }}>
-        <div className="px-5 pb-4 pt-5 text-primary-foreground" style={{ background: "linear-gradient(135deg, var(--primary), var(--primary-glow))" }}>
-          <p className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-[11px] font-bold uppercase tracking-wider"><Crown className="h-3.5 w-3.5" /> Espace premium</p>
-          <h2 className="mt-3 font-display text-xl font-bold leading-tight">RéviseBF Premium</h2>
-          <p className="mt-1 text-sm opacity-90">Va plus loin dans tes révisions : des sujets d'examen corrigés et ton assistant IA ReviseBF.</p>
+      <section className="mt-8" aria-labelledby="offres">
+        <p className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-primary"><Crown className="h-3.5 w-3.5" /> Gratuit ou Premium</p>
+        <h2 id="offres" className="mt-2 font-display text-xl font-extrabold leading-tight tracking-tight">Choisis comment tu veux réviser</h2>
+        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">Le gratuit te suffit pour t'entraîner. Premium te donne en plus les sujets d'examen corrigés et IA ReviseBF, ton assistant qui t'explique pas à pas.</p>
+        <div className="mt-5">
+          <ComparatifOffres
+            tarifs={tarifs}
+            libre={tarifs ? !tarifs.obligatoire : false}
+            ctaGratuit={<Link to="/classique" className="btn-ghost w-full !px-3 !py-2.5 text-xs">Rester en gratuit</Link>}
+            ctaPremium={<Link to="/abonnement" className="btn-primary w-full !px-3 !py-2.5 text-xs"><Crown className="h-4 w-4" /> Passer à Premium</Link>}
+          />
         </div>
-        <div className="space-y-3 p-5">
-          <ul className="space-y-2 text-sm">
-            {AVANTAGES_PREMIUM.map((t) => (
-              <li key={t} className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" /><span>{t}</span></li>
-            ))}
-          </ul>
-          <p className="text-xs text-muted-foreground">Les quiz, les duels et les cours en ligne restent accessibles à tous.</p>
-          <Link to="/abonnement" className="btn-primary w-full"><Crown className="h-4 w-4" /> Découvrir Premium</Link>
-        </div>
+        <p className="mt-3 text-center text-xs text-muted-foreground">Pas de pression : tu peux rester en gratuit aussi longtemps que tu veux.</p>
       </section>
 
       <section className="mt-7">

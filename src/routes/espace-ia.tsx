@@ -24,7 +24,7 @@ export const Route = createFileRoute("/espace-ia")({
 
 function EspaceIAPage() {
   return (
-    <PorteSujets titre="Espace IA" icone={<Sparkles className="h-6 w-6 text-primary" />} chemin="/espace-ia"
+    <PorteSujets titre="Espace IA" icone={<Sparkles className="h-6 w-6 text-primary" />} chemin="/espace-ia" theme="ia"
       intro="Envoie un sujet que tu ne comprends pas : IA ReviseBF t'aide à le traiter pas à pas.">
       {(user) => (<><Discussion userId={user.id} /><BlocAbonnement userId={user.id} /></>)}
     </PorteSujets>
