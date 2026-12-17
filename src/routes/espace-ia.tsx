@@ -1,11 +1,14 @@
 import { NOINDEX } from "@/lib/seo";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { AssistantIA } from "@/components/AssistantIA";
 import { Camera, MessageCircleQuestion, Paperclip, RotateCcw, Send, Sparkles, X } from "lucide-react";
 import { CLASSES, getClasse } from "@/data/curriculum";
 import { analyserTexte } from "@/lib/cours-texte";
 import { msg } from "@/lib/admin";
+import { MATIERES, nomMatiere } from "@/lib/matieres";
+import { lienSujet, lireTable, type FichierSujet, type Sujet } from "@/lib/sujets";
+import { dessinerPage, ouvrirPdf } from "@/components/sujets/Lecteur";
 import { db } from "@/lib/db";
 import { useAcces } from "@/lib/abonnement";
 import { reduirePhoto } from "@/lib/cours";
@@ -19,6 +22,7 @@ export const Route = createFileRoute("/espace-ia")({
     { name: "description", content: "Envoie un sujet que tu ne comprends pas : IA ReviseBF t'aide à le traiter pas à pas." },
     NOINDEX,
   ] }),
+  validateSearch: (s: Record<string, unknown>): { sujet?: string } => (typeof s["sujet"] === "string" ? { sujet: s["sujet"] } : {}),
   component: EspaceIAPage,
 });
 
@@ -83,6 +87,45 @@ function Discussion({ userId }: { userId: string }) {
   const fin = useRef<HTMLDivElement>(null);
   const choix = useRef<HTMLInputElement>(null);
   const [cle, setCle] = useState(0);
+  const { sujet: sujetId } = Route.useSearch();
+  const nav = useNavigate({ from: "/espace-ia" });
+  const [sujets, setSujets] = useState<Sujet[]>([]);
+  const [preparation, setPreparation] = useState(false);
+  const [pret, setPret] = useState(false);
+  const lance = useRef("");
+  useEffect(() => { lireTable<Sujet>("sujets", (q) => q.eq("publie", true)).then(setSujets).catch(() => {}); }, []);
+  useEffect(() => {
+    if (!sujetId || etat.chargement || !etat.acces || lance.current === sujetId) return;
+    lance.current = sujetId;
+    (async () => {
+      setPreparation(true); setErr("");
+      const { data } = await db.from("sujets").select("*").eq("id", sujetId).single();
+      const s = data as Sujet | null;
+      if (!s) throw new Error("Ce sujet n'est pas disponible.");
+      const liste = (await lireTable<FichierSujet>("sujets_fichiers", (q) => q.eq("sujet_id", sujetId))).filter((f) => f.role === "sujet");
+      const fichiers: File[] = []; let texte = "";
+      for (const f of liste) {
+        if (fichiers.length >= MAX_PIECES) break;
+        if (f.type === "texte") { texte += `\n${f.contenu ?? ""}`; continue; }
+        if (!f.chemin) continue;
+        const url = await lienSujet(f.chemin);
+        const blob = await (await fetch(url)).blob();
+        if (f.type === "pdf" && blob.size > 2_500_000) {
+          const doc = await ouvrirPdf(url);
+          for (let n = 1; n <= doc.numPages && fichiers.length < MAX_PIECES; n++) {
+            const toile = await dessinerPage(doc, n, 1100);
+            const page = await new Promise<Blob | null>((ok) => toile.toBlob(ok, "image/jpeg", 0.75));
+            if (page) fichiers.push(new File([page], `page-${n}.jpg`, { type: "image/jpeg" }));
+          }
+        } else fichiers.push(new File([blob], f.type === "pdf" ? "sujet.pdf" : `page-${fichiers.length + 1}.jpg`, { type: f.type === "pdf" ? "application/pdf" : blob.type || "image/jpeg" }));
+      }
+      if (!fichiers.length && !texte) throw new Error("Ce sujet n'a pas encore de contenu à analyser.");
+      setEchanges([]); setPieces(fichiers); setClasse(s.classe); setMatiere(nomMatiere(s.matiere, s.classe));
+      setSaisie(`Explique-moi ce sujet : « ${s.titre} » et aide-moi à le traiter.${texte}`.slice(0, 6000));
+      setPret(true);
+    })().catch((e) => setErr(msg(e))).finally(() => setPreparation(false));
+  }, [sujetId, etat.chargement, etat.acces]);
+  useEffect(() => { if (pret) { setPret(false); void envoyer(); } });
 
   useEffect(() => {
     if (etat.chargement || !etat.acces) return;
@@ -94,7 +137,6 @@ function Discussion({ userId }: { userId: string }) {
   if (etat.erreur) return <p className="card-soft text-sm text-destructive">{etat.erreur}</p>;
   if (!etat.acces) return <Verrou retour="/espace-ia" titre="L'Espace IA est réservé aux abonnés" texte="Abonne-toi pour envoyer un sujet à IA ReviseBF et être guidé pas à pas." />;
 
-  const matieres = getClasse(classe)?.matieres ?? [];
   const ajouter = (liste: FileList | null) => {
     setErr("");
     const nouveaux = [...pieces, ...Array.from(liste ?? [])];
@@ -114,7 +156,7 @@ function Discussion({ userId }: { userId: string }) {
       for (const p of pieces) jointes.push(await encoder(p));
       if (jointes.reduce((n, p) => n + p.data.length, 0) > MAX_BASE64) throw new Error("Fichiers trop lourds : envoie moins de pages à la fois.");
       const historique = [...echanges.map((e) => ({ role: e.role, texte: e.texte, pieces: [] as PieceIA[] })), { role: "user" as const, texte, pieces: jointes }];
-      const r = await demanderAideIA({ data: { messages: historique, classe: getClasse(classe)?.nom ?? "", matiere: matieres.find((m) => m.id === matiere)?.nom ?? "" } });
+      const r = await demanderAideIA({ data: { messages: historique, classe: getClasse(classe)?.nom ?? "", matiere } });
       setEchanges((l) => [...l, { role: "user", texte, noms }, { role: "model", texte: r.texte }]);
       setRestant(r.restant); setSaisie(""); setPieces([]);
     } catch (e) { setErr(msg(e)); } finally { setEnCours(null); setEnvoi(false); }
@@ -127,11 +169,17 @@ function Discussion({ userId }: { userId: string }) {
           <option value="">Ma classe (facultatif)</option>
           {CLASSES.map((c) => <option key={c.id} value={c.id}>{c.nom}</option>)}
         </select>
-        <select className="input" aria-label="Matière" value={matiere} disabled={!classe} onChange={(e) => setMatiere(e.target.value)}>
-          <option value="">Matière (facultatif)</option>
-          {matieres.map((m) => <option key={m.id} value={m.id}>{m.nom}</option>)}
-        </select>
+        <input className="input" aria-label="Matière" list="matieres-ia" placeholder="Matière (facultatif)" value={matiere} onChange={(e) => setMatiere(e.target.value)} />
+        <datalist id="matieres-ia">{MATIERES.map((m) => <option key={m} value={m} />)}</datalist>
       </div>
+
+      {sujets.length > 0 && (
+        <select className="input" aria-label="Choisir un sujet" value={sujetId ?? ""} disabled={preparation || envoi} onChange={(e) => { lance.current = ""; void nav({ search: e.target.value ? { sujet: e.target.value } : {} }); }}>
+          <option value="">📚 Choisir un sujet de la plateforme…</option>
+          {sujets.map((s) => <option key={s.id} value={s.id}>{s.titre}</option>)}
+        </select>
+      )}
+      {preparation && <p className="text-sm text-muted-foreground">Préparation du sujet…</p>}
 
       {echanges.length === 0 && !enCours && (
         <div className="space-y-3">

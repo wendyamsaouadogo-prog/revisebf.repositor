@@ -2,7 +2,7 @@ import { messageClair } from "@/lib/erreurs";
 import { NOINDEX } from "@/lib/seo";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { ChevronRight, ExternalLink, Eye, FileText, Lock, Sparkles } from "lucide-react";
+import { ChevronRight, Eye, FileText, Lock, Sparkles } from "lucide-react";
 import { CLASSES, getClasse } from "@/data/curriculum";
 import { analyserTexte } from "@/lib/cours-texte";
 import { msg } from "@/lib/admin";
@@ -12,6 +12,9 @@ import {
   type FichierSujet, type Sujet,
 } from "@/lib/sujets";
 import { db } from "@/lib/db";
+import { nomMatiere } from "@/lib/matieres";
+import { Apercu } from "@/components/sujets/Apercu";
+import { PagesPdf, PleinEcran } from "@/components/sujets/Lecteur";
 import { PorteSujets, Verrou } from "@/components/sujets/Porte";
 
 export const Route = createFileRoute("/sujets")({
@@ -55,7 +58,7 @@ function Catalogue({ type, classe, matiere }: { type: string; classe: string; ma
   }, []);
   const changer = (maj: Partial<{ type: string; classe: string; matiere: string }>) =>
     void nav({ search: (s) => ({ ...s, ...maj, sujet: "" }), replace: true });
-  const matieres = getClasse(classe)?.matieres ?? [];
+  const matieres = [...new Set(liste?.filter((s) => !classe || s.classe === classe).map((s) => s.matiere) ?? [])];
 
   if (erreur) return <p className="card-soft text-sm text-destructive">Impossible de charger les sujets : {erreur}<br />Vérifie ta connexion et réessaie.</p>;
   if (!liste) return <p className="text-sm text-muted-foreground">Chargement…</p>;
@@ -75,29 +78,24 @@ function Catalogue({ type, classe, matiere }: { type: string; classe: string; ma
           <option value="">Toutes les classes</option>
           {CLASSES.map((c) => <option key={c.id} value={c.id}>{c.nom}</option>)}
         </select>
-        <select className="input" aria-label="Matière" value={matiere} disabled={!classe} onChange={(e) => changer({ matiere: e.target.value })}>
+        <select className="input" aria-label="Matière" value={matiere} onChange={(e) => changer({ matiere: e.target.value })}>
           <option value="">Toutes les matières</option>
-          {matieres.map((m) => <option key={m.id} value={m.id}>{m.nom}</option>)}
+          {matieres.map((m) => <option key={m} value={m}>{nomMatiere(m, classe)}</option>)}
         </select>
       </div>
       {trie.length === 0 && <p className="card-soft text-sm text-muted-foreground">{liste.length === 0 ? "Les sujets arrivent bientôt." : "Aucun sujet pour ce choix."}</p>}
-      <div className="space-y-2">
-        {trie.map((s) => {
-          const c = getClasse(s.classe);
-          const m = c?.matieres.find((x) => x.id === s.matiere);
-          return (
-            <Link key={s.id} to="/sujets" search={{ type, classe, matiere, sujet: s.id }} className="feature-card flex items-center gap-3">
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold">{s.titre}</span>
-                <span className="mt-0.5 block text-xs text-muted-foreground">{nomType(s.type)} · {c?.nom ?? s.classe} · {m?.nom ?? s.matiere}{s.annee ? ` · ${s.annee}` : ""}</span>
-              </span>
-              {s.gratuit
-                ? <span className="shrink-0 rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-bold text-primary">Gratuit</span>
-                : <Lock className="h-4 w-4 shrink-0 text-muted-foreground" />}
-              <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
-            </Link>
-          );
-        })}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        {trie.map((s) => (
+          <Link key={s.id} to="/sujets" search={{ type, classe, matiere, sujet: s.id }} className="feature-card flex flex-col gap-2 !p-2">
+            <span className="flex items-center justify-between gap-1">
+              <span className="truncate rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold uppercase text-primary-foreground">{nomType(s.type)}</span>
+              {s.gratuit && <span className="text-[10px] font-bold text-primary">Gratuit</span>}
+            </span>
+            <Apercu id={s.id} verrou={!s.gratuit} />
+            <span className="line-clamp-2 text-sm font-bold leading-snug">{s.titre}</span>
+            <span className="text-[11px] text-muted-foreground">{getClasse(s.classe)?.nom ?? s.classe} · {nomMatiere(s.matiere, s.classe)}{s.annee ? ` · ${s.annee}` : ""}</span>
+          </Link>
+        ))}
       </div>
     </div>
   );
@@ -137,13 +135,14 @@ function VueSujet({ id, userId }: { id: string; userId: string }) {
   if (sujet === undefined || etat.chargement) return <p className="text-sm text-muted-foreground">Chargement…</p>;
   if (!sujet) return <p className="card-soft text-sm">Ce sujet n'est pas disponible.</p>;
 
-  const c = getClasse(sujet.classe);
-  const m = c?.matieres.find((x) => x.id === sujet.matiere);
   const entete = (
-    <div className="space-y-1">
-      <h2 className="font-display text-2xl font-bold leading-tight">{sujet.titre}</h2>
-      <p className="text-xs text-muted-foreground">{nomType(sujet.type)} · {c?.nom ?? sujet.classe} · {m?.nom ?? sujet.matiere}{sujet.annee ? ` · ${sujet.annee}` : ""}</p>
-      {sujet.description.trim() && <p className="whitespace-pre-wrap pt-1 text-sm">{sujet.description}</p>}
+    <div className="space-y-3">
+      <div className="rounded-3xl p-5 text-primary-foreground shadow-lg" style={{ background: "linear-gradient(135deg, var(--primary), var(--primary-glow))" }}>
+        <span className="rounded-full bg-white/20 px-3 py-1 text-[11px] font-bold uppercase tracking-wider">{nomType(sujet.type)}</span>
+        <h2 className="mt-3 font-display text-2xl font-extrabold leading-tight">{sujet.titre}</h2>
+        <p className="mt-1 text-sm opacity-90">{getClasse(sujet.classe)?.nom ?? sujet.classe} · {nomMatiere(sujet.matiere, sujet.classe)}{sujet.annee ? ` · ${sujet.annee}` : ""}</p>
+      </div>
+      {sujet.description.trim() && <div className="card-soft"><p className="mb-1 text-xs font-bold uppercase text-primary">Description</p><p className="whitespace-pre-wrap text-sm leading-relaxed">{sujet.description}</p></div>}
     </div>
   );
   if (!peutLire) return (
@@ -169,7 +168,7 @@ function VueSujet({ id, userId }: { id: string; userId: string }) {
           )}
         </>
       )}
-      <Link to="/espace-ia" className="btn-primary w-full"><Sparkles className="h-4 w-4" /> Me faire aider par IA ReviseBF</Link>
+      <Link to="/espace-ia" search={{ sujet: sujet.id }} className="btn-primary w-full"><Sparkles className="h-4 w-4" /> Me faire aider par IA ReviseBF</Link>
     </div>
   );
 }
@@ -177,6 +176,7 @@ function VueSujet({ id, userId }: { id: string; userId: string }) {
 function Fichier({ f }: { f: FichierSujet }) {
   const [lien, setLien] = useState<string | null>(f.chemin ? lienSujetEnCache(f.chemin) : null);
   const [erreur, setErreur] = useState("");
+  const [ouvert, setOuvert] = useState(false);
   useEffect(() => {
     if (!f.chemin) return;
     if (lienSujetEnCache(f.chemin)) { setLien(lienSujetEnCache(f.chemin)); return; }
@@ -200,22 +200,19 @@ function Fichier({ f }: { f: FichierSujet }) {
       </div>
     </div>
   );
-  if (f.type === "pdf") return (
-    <div className="card-soft !px-4 !py-5">
-      {titre}
-      {lien
-        ? <a href={lien} target="_blank" rel="noopener noreferrer" className="btn-primary w-full"><FileText className="h-4 w-4" /> Ouvrir le PDF <ExternalLink className="h-4 w-4" /></a>
-        : <p className="text-sm text-muted-foreground">Chargement du PDF…</p>}
-      <p className="mt-2 text-xs text-muted-foreground">Le PDF s'ouvre dans ton lecteur. Tu peux zoomer avec deux doigts.</p>
-    </div>
-  );
+  const nom = f.titre || "Sujet";
   return (
     <div className="card-soft !px-4 !py-5">
       {titre}
-      {lien
-        ? <a href={lien} target="_blank" rel="noopener noreferrer" aria-label="Agrandir la page"><img src={lien} alt={f.titre || "Page du sujet"} loading="eager" decoding="async" className="w-full rounded-xl border border-border" /></a>
-        : <p className="text-sm text-muted-foreground">Chargement de l'image…</p>}
-      <p className="mt-2 text-xs text-muted-foreground">Touche l'image pour l'ouvrir en grand.</p>
+      {!lien ? <p className="text-sm text-muted-foreground">Chargement…</p> : (
+        <>
+          <button type="button" onClick={() => setOuvert(true)} className="block max-h-[28rem] w-full overflow-hidden rounded-xl border border-border bg-muted">
+            {f.type === "pdf" ? <PagesPdf url={lien} max={1} /> : <img src={lien} alt={nom} className="w-full" />}
+          </button>
+          <button type="button" onClick={() => setOuvert(true)} className="btn-primary mt-3 w-full"><FileText className="h-4 w-4" /> Lire en grand</button>
+          {ouvert && <PleinEcran url={lien} pdf={f.type === "pdf"} titre={nom} onFermer={() => setOuvert(false)} />}
+        </>
+      )}
     </div>
   );
 }
