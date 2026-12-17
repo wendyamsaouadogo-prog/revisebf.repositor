@@ -4,6 +4,8 @@ import { Link } from "@tanstack/react-router";
 import { db } from "@/lib/db";
 import { CLASSES, getClasse } from "@/data/curriculum";
 import { msg } from "@/lib/admin";
+import { idMatiere, MATIERES, nomMatiere } from "@/lib/matieres";
+import { Apercu } from "@/components/sujets/Apercu";
 import {
   envoyerFichierSujet, lireTable, nomType, prochainOrdre, reduirePhoto, supprimerFichiersSujet, TAILLE_MAX, TYPES_SUJET,
   type FichierSujet, type RoleFichier, type Sujet, type TypeFichier, type TypeSujet,
@@ -73,10 +75,11 @@ function GestionSujets() {
       {visibles.length === 0 && <p className="text-sm text-muted-foreground">Aucun sujet pour le moment.</p>}
       {visibles.map((s) => (
         <div key={s.id} className="feature-card space-y-2">
-          <button onClick={() => setVue({ n: "edition", sujet: s })} className="flex w-full items-center gap-2 text-left">
+          <button onClick={() => setVue({ n: "edition", sujet: s })} className="flex w-full items-center gap-3 text-left">
+            <span className="w-16 shrink-0"><Apercu id={s.id} /></span>
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm font-semibold">{s.titre}</span>
-              <span className="block truncate text-xs text-muted-foreground">{nomType(s.type)} · {getClasse(s.classe)?.nom ?? s.classe} · {getClasse(s.classe)?.matieres.find((m) => m.id === s.matiere)?.nom ?? s.matiere}{s.annee ? ` · ${s.annee}` : ""}</span>
+              <span className="block truncate text-xs text-muted-foreground">{nomType(s.type)} · {getClasse(s.classe)?.nom ?? s.classe} · {nomMatiere(s.matiere, s.classe)}{s.annee ? ` · ${s.annee}` : ""}</span>
             </span>
             {s.gratuit && <span className="shrink-0 rounded-full bg-gold/30 px-2 py-0.5 text-[10px] font-bold">Gratuit</span>}
             <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${s.publie ? "bg-primary/15 text-primary" : "bg-muted text-muted-foreground"}`}>{s.publie ? "Publié" : "Brouillon"}</span>
@@ -105,22 +108,23 @@ function FormSujet({ initial, onFini }: { initial?: Sujet; onFini: (s: Sujet) =>
   const [titre, setTitre] = useState(initial?.titre ?? "");
   const [type, setType] = useState<TypeSujet>(initial?.type ?? "exercices");
   const [classe, setClasse] = useState(initial?.classe ?? premiereClasse);
-  const [matiere, setMatiere] = useState(initial?.matiere ?? getClasse(premiereClasse)?.matieres[0]?.id ?? "");
+  const [matiere, setMatiere] = useState(initial ? nomMatiere(initial.matiere, initial.classe) : "");
   const [annee, setAnnee] = useState(initial?.annee ? String(initial.annee) : "");
   const [description, setDescription] = useState(initial?.description ?? "");
   const [gratuit, setGratuit] = useState(initial?.gratuit ?? false);
   const [err, setErr] = useState(""); const [ok, setOk] = useState(""); const [occupe, setOccupe] = useState(false);
-  const matieres = getClasse(classe)?.matieres ?? [];
+  const [enonces, setEnonces] = useState<File[]>([]);
+  const [corriges, setCorriges] = useState<File[]>([]);
 
   const enregistrer = async () => {
     setErr(""); setOk("");
     if (!titre.trim()) return setErr("Donne un titre au sujet.");
-    if (!matiere) return setErr("Choisis une matière.");
+    if (!matiere) return setErr("Écris la matière.");
     const a = annee.trim() ? Number(annee) : null;
     if (a !== null && (!Number.isInteger(a) || a < 1960 || a > 2100)) return setErr("Année invalide.");
     setOccupe(true);
     try {
-      const ligne = { titre: titre.trim(), type, classe, matiere, annee: a, description: description.trim(), gratuit };
+      const ligne = { titre: titre.trim(), type, classe, matiere: idMatiere(matiere, classe), annee: a, description: description.trim(), gratuit };
       if (initial) {
         const { data, error } = await db.from("sujets").update(ligne).eq("id", initial.id).select().single();
         if (error) throw error;
@@ -130,6 +134,11 @@ function FormSujet({ initial, onFini }: { initial?: Sujet; onFini: (s: Sujet) =>
         const ordre = prochainOrdre((tous ?? []) as { ordre: number }[]);
         const { data, error } = await db.from("sujets").insert({ ...ligne, ordre }).select().single();
         if (error) throw error;
+        try {
+          await joindreFichiers((data as Sujet).id, enonces, corriges);
+        } catch (e) {
+          window.alert(`Le sujet est créé, mais un fichier n'a pas été ajouté. ${msg(e)} Ajoute-le dans « Fichiers du sujet ».`);
+        }
         await onFini(data as Sujet);
       }
     } catch (e) { setErr(msg(e)); } finally { setOccupe(false); }
@@ -143,21 +152,43 @@ function FormSujet({ initial, onFini }: { initial?: Sujet; onFini: (s: Sujet) =>
         {TYPES_SUJET.map((t) => <option key={t.id} value={t.id}>{t.emoji} {t.label}</option>)}
       </select>
       <div className="grid grid-cols-2 gap-2">
-        <select className="input" aria-label="Classe" value={classe} onChange={(e) => { setClasse(e.target.value); setMatiere(getClasse(e.target.value)?.matieres[0]?.id ?? ""); }}>
+        <select className="input" aria-label="Classe" value={classe} onChange={(e) => setClasse(e.target.value)}>
           {CLASSES.map((c) => <option key={c.id} value={c.id}>{c.nom}</option>)}
         </select>
-        <select className="input" aria-label="Matière" value={matiere} onChange={(e) => setMatiere(e.target.value)}>
-          {matieres.map((m) => <option key={m.id} value={m.id}>{m.nom}</option>)}
-        </select>
+        <input className="input" aria-label="Matière" list="liste-matieres" placeholder="Matière (tape-la)" value={matiere} onChange={(e) => setMatiere(e.target.value)} />
+        <datalist id="liste-matieres">{MATIERES.map((m) => <option key={m} value={m} />)}</datalist>
       </div>
       <input className="input" inputMode="numeric" placeholder="Année (facultatif, ex. 2023)" value={annee} onChange={(e) => setAnnee(e.target.value.replace(/\D/g, "").slice(0, 4))} />
       <textarea className="input min-h-20" placeholder="Description (facultatif) : durée, consignes, session…" value={description} onChange={(e) => setDescription(e.target.value)} />
       <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={gratuit} onChange={(e) => setGratuit(e.target.checked)} /> Sujet gratuit (essai, lisible sans abonnement)</label>
+      {!initial && ([["Énoncé : PDF ou photos", setEnonces], ["Corrigé : PDF ou photos (facultatif)", setCorriges]] as const).map(([label, choisir]) => (
+        <label key={label} className="block space-y-1 text-sm font-semibold">
+          <span>{label}</span>
+          <input type="file" accept="application/pdf,image/*" multiple className="input" onChange={(e) => choisir(Array.from(e.target.files ?? []))} />
+        </label>
+      ))}
       {err && <p className="text-sm text-destructive">{err}</p>}
       {ok && <p className="text-sm text-primary">{ok}</p>}
-      <button onClick={() => void enregistrer()} disabled={occupe} className="btn-primary w-full">{occupe ? "Enregistrement…" : initial ? "Enregistrer" : "Créer et ajouter les fichiers"}</button>
+      <button onClick={() => void enregistrer()} disabled={occupe} className="btn-primary w-full">{occupe ? "Enregistrement…" : initial ? "Enregistrer" : "Créer le sujet"}</button>
     </div>
   );
+}
+
+/** Envoie les PDF et photos choisis dès la création du sujet. */
+async function joindreFichiers(sujetId: string, enonces: File[], corriges: File[]) {
+  let ordre = 0;
+  for (const [role, liste] of [["sujet", enonces], ["corrige", corriges]] as const) {
+    let page = 0;
+    for (const f of liste) {
+      const pdf = f.type === "application/pdf" || /\.pdf$/i.test(f.name);
+      let corps: Blob = f; let nom = f.name;
+      if (!pdf) { const r = await reduirePhoto(f); corps = r.blob; nom = `page.${r.ext}`; }
+      const chemin = await envoyerFichierSujet(sujetId, corps, nom);
+      const titre = pdf ? f.name.replace(/\.[^.]+$/, "") : `Page ${++page}`;
+      const { error } = await db.from("sujets_fichiers").insert({ sujet_id: sujetId, role, type: pdf ? "pdf" : "image", titre, chemin, ordre: ordre++ });
+      if (error) { await supprimerFichiersSujet([chemin]); throw error; }
+    }
+  }
 }
 
 /* ---------- édition d'un sujet : informations + fichiers ---------- */
