@@ -18,18 +18,20 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ClassesRouteImport } from './routes/classes'
 import { Route as ClassiqueRouteImport } from './routes/classique'
 import { Route as CompteRouteImport } from './routes/compte'
+import { Route as ConditionsRouteImport } from './routes/conditions'
 import { Route as ConfidentialiteRouteImport } from './routes/confidentialite'
 import { Route as ConfirmationRouteImport } from './routes/confirmation'
 import { Route as CoursRouteImport } from './routes/cours'
 import { Route as DuelRouteImport } from './routes/duel'
 import { Route as EspaceIaRouteImport } from './routes/espace-ia'
+import { Route as MentionsLegalesRouteImport } from './routes/mentions-legales'
 import { Route as MotDePasseOublieRouteImport } from './routes/mot-de-passe-oublie'
 import { Route as ParametresRouteImport } from './routes/parametres'
 import { Route as ProgressionRouteImport } from './routes/progression'
 import { Route as QuizRouteImport } from './routes/quiz'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
-import { Route as ServicesProRouteImport } from './routes/services-pro'
 import { Route as ServicesRouteImport } from './routes/services'
+import { Route as ServicesProRouteImport } from './routes/services-pro'
 import { Route as SujetsRouteImport } from './routes/sujets'
 import { Route as RevisionClasseRouteImport } from './routes/revision.$classe'
 import { Route as LeconsClasseMatiereRouteImport } from './routes/lecons.$classe.$matiere'
@@ -79,6 +81,11 @@ const CompteRoute = CompteRouteImport.update({
   path: '/compte',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ConditionsRoute = ConditionsRouteImport.update({
+  id: '/conditions',
+  path: '/conditions',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ConfidentialiteRoute = ConfidentialiteRouteImport.update({
   id: '/confidentialite',
   path: '/confidentialite',
@@ -102,6 +109,11 @@ const DuelRoute = DuelRouteImport.update({
 const EspaceIaRoute = EspaceIaRouteImport.update({
   id: '/espace-ia',
   path: '/espace-ia',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MentionsLegalesRoute = MentionsLegalesRouteImport.update({
+  id: '/mentions-legales',
+  path: '/mentions-legales',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MotDePasseOublieRoute = MotDePasseOublieRouteImport.update({
@@ -129,14 +141,14 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ServicesProRoute = ServicesProRouteImport.update({
-  id: '/services-pro',
-  path: '/services-pro',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ServicesRoute = ServicesRouteImport.update({
   id: '/services',
   path: '/services',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServicesProRoute = ServicesProRouteImport.update({
+  id: '/services-pro',
+  path: '/services-pro',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SujetsRoute = SujetsRouteImport.update({
@@ -165,11 +177,13 @@ export interface FileRoutesByFullPath {
   '/classes': typeof ClassesRoute
   '/classique': typeof ClassiqueRoute
   '/compte': typeof CompteRoute
+  '/conditions': typeof ConditionsRoute
   '/confidentialite': typeof ConfidentialiteRoute
   '/confirmation': typeof ConfirmationRoute
   '/cours': typeof CoursRoute
   '/duel': typeof DuelRoute
   '/espace-ia': typeof EspaceIaRoute
+  '/mentions-legales': typeof MentionsLegalesRoute
   '/mot-de-passe-oublie': typeof MotDePasseOublieRoute
   '/parametres': typeof ParametresRoute
   '/progression': typeof ProgressionRoute
@@ -191,11 +205,13 @@ export interface FileRoutesByTo {
   '/classes': typeof ClassesRoute
   '/classique': typeof ClassiqueRoute
   '/compte': typeof CompteRoute
+  '/conditions': typeof ConditionsRoute
   '/confidentialite': typeof ConfidentialiteRoute
   '/confirmation': typeof ConfirmationRoute
   '/cours': typeof CoursRoute
   '/duel': typeof DuelRoute
   '/espace-ia': typeof EspaceIaRoute
+  '/mentions-legales': typeof MentionsLegalesRoute
   '/mot-de-passe-oublie': typeof MotDePasseOublieRoute
   '/parametres': typeof ParametresRoute
   '/progression': typeof ProgressionRoute
@@ -218,11 +234,13 @@ export interface FileRoutesById {
   '/classes': typeof ClassesRoute
   '/classique': typeof ClassiqueRoute
   '/compte': typeof CompteRoute
+  '/conditions': typeof ConditionsRoute
   '/confidentialite': typeof ConfidentialiteRoute
   '/confirmation': typeof ConfirmationRoute
   '/cours': typeof CoursRoute
   '/duel': typeof DuelRoute
   '/espace-ia': typeof EspaceIaRoute
+  '/mentions-legales': typeof MentionsLegalesRoute
   '/mot-de-passe-oublie': typeof MotDePasseOublieRoute
   '/parametres': typeof ParametresRoute
   '/progression': typeof ProgressionRoute
@@ -246,11 +264,13 @@ export interface FileRouteTypes {
     | '/classes'
     | '/classique'
     | '/compte'
+    | '/conditions'
     | '/confidentialite'
     | '/confirmation'
     | '/cours'
     | '/duel'
     | '/espace-ia'
+    | '/mentions-legales'
     | '/mot-de-passe-oublie'
     | '/parametres'
     | '/progression'
@@ -272,11 +292,13 @@ export interface FileRouteTypes {
     | '/classes'
     | '/classique'
     | '/compte'
+    | '/conditions'
     | '/confidentialite'
     | '/confirmation'
     | '/cours'
     | '/duel'
     | '/espace-ia'
+    | '/mentions-legales'
     | '/mot-de-passe-oublie'
     | '/parametres'
     | '/progression'
@@ -298,11 +320,13 @@ export interface FileRouteTypes {
     | '/classes'
     | '/classique'
     | '/compte'
+    | '/conditions'
     | '/confidentialite'
     | '/confirmation'
     | '/cours'
     | '/duel'
     | '/espace-ia'
+    | '/mentions-legales'
     | '/mot-de-passe-oublie'
     | '/parametres'
     | '/progression'
@@ -325,11 +349,13 @@ export interface RootRouteChildren {
   ClassesRoute: typeof ClassesRoute
   ClassiqueRoute: typeof ClassiqueRoute
   CompteRoute: typeof CompteRoute
+  ConditionsRoute: typeof ConditionsRoute
   ConfidentialiteRoute: typeof ConfidentialiteRoute
   ConfirmationRoute: typeof ConfirmationRoute
   CoursRoute: typeof CoursRoute
   DuelRoute: typeof DuelRoute
   EspaceIaRoute: typeof EspaceIaRoute
+  MentionsLegalesRoute: typeof MentionsLegalesRoute
   MotDePasseOublieRoute: typeof MotDePasseOublieRoute
   ParametresRoute: typeof ParametresRoute
   ProgressionRoute: typeof ProgressionRoute
@@ -407,6 +433,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CompteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/conditions': {
+      id: '/conditions'
+      path: '/conditions'
+      fullPath: '/conditions'
+      preLoaderRoute: typeof ConditionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/confidentialite': {
       id: '/confidentialite'
       path: '/confidentialite'
@@ -440,6 +473,13 @@ declare module '@tanstack/react-router' {
       path: '/espace-ia'
       fullPath: '/espace-ia'
       preLoaderRoute: typeof EspaceIaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mentions-legales': {
+      id: '/mentions-legales'
+      path: '/mentions-legales'
+      fullPath: '/mentions-legales'
+      preLoaderRoute: typeof MentionsLegalesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mot-de-passe-oublie': {
@@ -525,11 +565,13 @@ const rootRouteChildren: RootRouteChildren = {
   ClassesRoute: ClassesRoute,
   ClassiqueRoute: ClassiqueRoute,
   CompteRoute: CompteRoute,
+  ConditionsRoute: ConditionsRoute,
   ConfidentialiteRoute: ConfidentialiteRoute,
   ConfirmationRoute: ConfirmationRoute,
   CoursRoute: CoursRoute,
   DuelRoute: DuelRoute,
   EspaceIaRoute: EspaceIaRoute,
+  MentionsLegalesRoute: MentionsLegalesRoute,
   MotDePasseOublieRoute: MotDePasseOublieRoute,
   ParametresRoute: ParametresRoute,
   ProgressionRoute: ProgressionRoute,

@@ -144,22 +144,22 @@
 }
 
 :root {
-  --primary: oklch(0.56 0.15 152); --primary-foreground: oklch(0.99 0.01 150);
-  --primary-glow: oklch(0.72 0.16 150);
+  --primary: oklch(0.49 0.13 152); --primary-foreground: oklch(0.99 0.01 150);
+  --primary-glow: oklch(0.56 0.14 150);
   --background: oklch(0.955 0.03 150); --foreground: oklch(0.24 0.05 155);
   --card: oklch(0.985 0.015 140); --card-foreground: oklch(0.24 0.05 155);
   --popover: oklch(0.985 0.015 140);
   --muted: oklch(0.92 0.035 150); --muted-foreground: oklch(0.46 0.05 155);
   --secondary: oklch(0.9 0.05 150); --accent: oklch(0.88 0.12 90); --accent-foreground: oklch(0.35 0.08 70);
-  --border: oklch(0.87 0.04 150); --input: oklch(0.85 0.04 150); --ring: oklch(0.56 0.15 152);
-  --destructive: oklch(0.58 0.21 27); --gold: oklch(0.82 0.15 85); --sky: oklch(0.62 0.13 240); --violet: oklch(0.58 0.15 300);
+  --border: oklch(0.87 0.04 150); --input: oklch(0.85 0.04 150); --ring: oklch(0.49 0.13 152);
+  --destructive: oklch(0.53 0.2 27); --gold: oklch(0.82 0.15 85); --sky: oklch(0.5 0.12 240); --violet: oklch(0.5 0.15 300);
   --shadow-soft: 0 10px 30px -12px oklch(0.4 0.12 150 / 0.35);
 }
 @theme inline { --color-primary-glow: var(--primary-glow); --color-gold: var(--gold); --color-sky: var(--sky); --color-violet: var(--violet); }
 body { background-image: radial-gradient(circle at 10% 0%, oklch(0.9 0.07 150) 0, transparent 40%), radial-gradient(circle at 100% 30%, oklch(0.93 0.07 95) 0, transparent 35%); background-attachment: fixed; }
 @utility font-display { font-family: "Sora", system-ui, sans-serif; }
 @layer components {
-  .hero { @apply relative overflow-hidden rounded-3xl p-6 text-primary-foreground; background: linear-gradient(135deg, oklch(0.5 0.15 152), oklch(0.62 0.16 145) 60%, oklch(0.7 0.15 110)); box-shadow: var(--shadow-soft); }
+  .hero { @apply relative overflow-hidden rounded-3xl p-6 text-primary-foreground; background: linear-gradient(135deg, oklch(0.45 0.12 152), oklch(0.52 0.13 145) 60%, oklch(0.55 0.12 115)); box-shadow: var(--shadow-soft); }
   .btn-primary { @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-primary-foreground transition hover:brightness-105 active:scale-[0.98] disabled:opacity-50; background: linear-gradient(135deg, var(--primary), var(--primary-glow)); box-shadow: var(--shadow-soft); }
   .btn-ghost { @apply inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-card px-5 py-3 text-sm font-semibold hover:bg-muted; }
   .btn-hero { @apply rounded-xl bg-card px-5 py-2.5 text-sm font-semibold text-primary shadow-md; }
@@ -206,26 +206,26 @@ html, body { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; text-siz
    (nom RéviseBF, menu, nom de l'utilisateur gardent leurs couleurs).
    ========================================================================== */
 .palette-sujets {
-  --primary: oklch(0.5 0.17 255); --primary-foreground: oklch(0.99 0.01 250); --primary-glow: oklch(0.67 0.16 240);
+  --primary: oklch(0.5 0.17 255); --primary-foreground: oklch(0.99 0.01 250); --primary-glow: oklch(0.57 0.15 240);
   --ring: oklch(0.5 0.17 255); --shadow-soft: 0 10px 30px -12px oklch(0.4 0.15 255 / 0.35);
 }
 .palette-ia {
-  --primary: oklch(0.52 0.11 205); --primary-foreground: oklch(0.99 0.01 195); --primary-glow: oklch(0.73 0.13 190);
+  --primary: oklch(0.49 0.09 205); --primary-foreground: oklch(0.99 0.01 195); --primary-glow: oklch(0.55 0.095 195);
   --ring: oklch(0.52 0.11 205); --shadow-soft: 0 10px 30px -12px oklch(0.42 0.1 205 / 0.38);
 }
 /* Services éducatifs : l'ancien « or » du Premium, désormais propre à cette section. */
 .palette-services {
-  --primary: oklch(0.56 0.15 58); --primary-foreground: oklch(0.99 0.01 85); --primary-glow: oklch(0.76 0.16 82);
+  --primary: oklch(0.51 0.125 58); --primary-foreground: oklch(0.99 0.01 85); --primary-glow: oklch(0.58 0.125 70);
   --ring: oklch(0.56 0.15 58); --shadow-soft: 0 10px 30px -12px oklch(0.5 0.14 65 / 0.4);
 }
 /* Premium : palette VERTE, dans les couleurs de l'application (vert émeraude), à la place de l'ancien graphite. */
 .palette-premium {
-  --primary: oklch(0.5 0.15 152); --primary-foreground: oklch(0.99 0.01 150); --primary-glow: oklch(0.68 0.16 148);
+  --primary: oklch(0.47 0.125 152); --primary-foreground: oklch(0.99 0.01 150); --primary-glow: oklch(0.55 0.14 148);
   --ring: oklch(0.5 0.15 152); --shadow-soft: 0 12px 32px -16px oklch(0.4 0.12 150 / 0.4);
 }
 /* Panneau Premium complet, utilisé dans le bloc d'abonnement et la colonne Premium du comparatif */
 .theme-premium {
-  --primary: oklch(0.5 0.15 152); --primary-foreground: oklch(0.99 0.01 150); --primary-glow: oklch(0.68 0.16 148);
+  --primary: oklch(0.47 0.125 152); --primary-foreground: oklch(0.99 0.01 150); --primary-glow: oklch(0.55 0.14 148);
   --background: oklch(0.965 0.03 150); --foreground: oklch(0.24 0.05 155);
   --card: oklch(0.99 0.012 145); --card-foreground: oklch(0.24 0.05 155); --popover: oklch(0.99 0.012 145);
   --muted: oklch(0.93 0.035 150); --muted-foreground: oklch(0.46 0.05 155);
@@ -233,7 +233,7 @@ html, body { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; text-siz
   --shadow-soft: 0 12px 32px -16px oklch(0.4 0.12 150 / 0.4);
   color: var(--foreground);
 }
-:root { --teal: oklch(0.55 0.11 200); }
+:root { --teal: oklch(0.49 0.09 200); }
 @theme inline { --color-teal: var(--teal); }
 @layer components { .tone-teal { @apply bg-teal/15 text-teal; } }
 
@@ -264,3 +264,8 @@ html, body { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; text-siz
 @keyframes robot-tete { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-6deg); } 70% { transform: rotate(6deg); } }
 @keyframes robot-cligne { 0%, 90%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.08); } }
 @media (prefers-reduced-motion: reduce) { [class*="ico-"], .robot-tete, .robot-yeux { animation: none; } }
+
+/* Sujets : bloque l'appui long / clic droit « Télécharger l'image », le glisser-déposer, la copie et l'impression. */
+.protege { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.protege img, .protege canvas { pointer-events: none; -webkit-user-drag: none; }
+@media print { .protege { display: none !important; } }
