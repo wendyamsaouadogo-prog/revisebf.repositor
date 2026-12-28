@@ -7,7 +7,7 @@ export type Question =
   | { type: "qcm"; q: string; options: string[]; answer: number; lecon: string; explication?: string | undefined }
   | { type: "vf"; q: string; answer: boolean; lecon: string; explication?: string | undefined };
 
-export type Lecon = { id: string; titre: string };
+export type Lecon = { id: string; titre: string; nb?: number };
 export type Matiere = { id: string; nom: string; emoji: string; lecons: Lecon[]; questions: Question[] };
 export type Classe = { id: string; nom: string; cycle: "Post-primaire" | "Secondaire"; matieres: Matiere[] };
 
@@ -33,7 +33,8 @@ const PC = (l: L[]) => matiere("physique-chimie", "Physique-Chimie", "⚗️", l
 const MATHS = (l: L[]) => matiere("mathematiques", "Mathématiques", "📐", l);
 
 import { BANQUE } from "./banque";
-import { NOUVELLE } from "./questions";
+import { chargerNouvelle, type Nouvelle } from "./questions";
+import { SOMMAIRE } from "./sommaire";
 import type { BLecon } from "./banque";
 
 const BASE: Classe[] = [
@@ -173,11 +174,11 @@ function officielle(m: Matiere, ls: BLecon[]): Matiere {
 
 // Fusionne la banque de questions (HG + SVT, 6e → Terminale) dans les matières existantes.
 // Une leçon dont le titre existe déjà reçoit les questions en plus ; sinon elle est ajoutée.
-function fusionner(classes: Classe[]): Classe[] {
+function fusionner(classes: Classe[], nouvelle: Nouvelle): Classe[] {
   return classes.map((c) => ({
     ...c,
     matieres: c.matieres.map((m) => {
-      const off = NOUVELLE[c.id]?.[m.id];
+      const off = nouvelle[c.id]?.[m.id];
       if (off?.length) return officielle(m, off);
       const extra = BANQUE[c.id]?.[m.id];
       if (!extra?.length) return m;
@@ -200,15 +201,47 @@ const INFOS: Record<string, [string, string]> = {
   philosophie: ["Philosophie", "🤔"],
   anglais: ["Anglais", "🇬🇧"],
 };
-function completer(classes: Classe[]): Classe[] {
+function completer(classes: Classe[], nouvelle: Nouvelle): Classe[] {
   return classes.map((c) => {
-    const manq = Object.keys(NOUVELLE[c.id] ?? {}).filter((id) => !c.matieres.some((m) => m.id === id) && INFOS[id]);
+    const manq = Object.keys(nouvelle[c.id] ?? {}).filter((id) => !c.matieres.some((m) => m.id === id) && INFOS[id]);
     return { ...c, matieres: [...c.matieres, ...manq.map((id) => ({ id, nom: INFOS[id]![0], emoji: INFOS[id]![1], lecons: [], questions: [] }))] };
   });
 }
 
-/** Contenu intégré à l'application (repli quand la base est vide ou injoignable). */
-export const CLASSES_INTEGREES: Classe[] = fusionner(completer(BASE));
+/** Contenu complet avec toutes les questions (téléchargé seulement quand on en a besoin). */
+export async function construireComplet(classeId?: string): Promise<Classe[]> {
+  const nouvelle = await chargerNouvelle(classeId);
+  const base = classeId ? BASE.filter((c) => c.id === classeId) : BASE;
+  return fusionner(completer(base, nouvelle), nouvelle);
+}
+
+/** Contenu intégré à l'application : au démarrage, seulement les titres et le nombre de questions. */
+export const CLASSES_INTEGREES: Classe[] = BASE.map((c) => ({
+  ...c,
+  matieres: (SOMMAIRE[c.id] ?? []).map((m) => ({
+    id: m.id, nom: m.nom, emoji: m.emoji, questions: [] as Question[],
+    lecons: m.lecons.map(([id, titre, nb]) => ({ id, titre, nb })),
+  })),
+}));
+
+const chargements = new Map<string, Promise<void>>();
+/** Ajoute les questions d'une classe au contenu intégré. */
+export function chargerClasseIntegree(classeId: string): Promise<void> {
+  let p = chargements.get(classeId);
+  if (!p) {
+    p = construireComplet(classeId).then((complet) => {
+      const cible = CLASSES_INTEGREES.find((c) => c.id === classeId);
+      if (cible && complet[0]) cible.matieres = complet[0].matieres;
+    });
+    p.catch(() => chargements.delete(classeId)); // sans réseau : on réessaiera
+    chargements.set(classeId, p);
+  }
+  return p;
+}
+export const chargerTout = async () => { await Promise.all(CLASSES_INTEGREES.map((c) => chargerClasseIntegree(c.id))); };
+export const nbQuestions = (m: Matiere) => m.questions.length || m.lecons.reduce((n, l) => n + (l.nb ?? 0), 0);
+export const nbQuestionsLecon = (m: Matiere, l: Lecon) => (m.questions.length ? m.questions.filter((q) => q.lecon === l.id).length : (l.nb ?? 0));
+
 /** Contenu courant : remplacé par celui de la base de données dès qu'il est chargé. */
 export let CLASSES: Classe[] = CLASSES_INTEGREES;
 const ecouteurs = new Set<() => void>();
@@ -217,7 +250,7 @@ export function onClasses(l: () => void) { ecouteurs.add(l); return () => { ecou
 
 export const getClasse = (id: string) => CLASSES.find((c) => c.id === id);
 export const getMatiere = (c: string, m: string) => getClasse(c)?.matieres.find((x) => x.id === m);
-export const totalQuestions = () => CLASSES.reduce((n, c) => n + c.matieres.reduce((k, m) => k + m.questions.length, 0), 0);
+export const totalQuestions = () => CLASSES.reduce((n, c) => n + c.matieres.reduce((k, m) => k + nbQuestions(m), 0), 0);
 
 export function shuffle<T>(a: T[]): T[] {
   const r = [...a];
