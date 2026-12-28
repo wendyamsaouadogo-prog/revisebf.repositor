@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { ImagePlus, Trash2 } from "lucide-react";
 import { db } from "@/lib/db";
 import { msg } from "@/lib/admin";
+import { ecrireCache, lireCache, supprimerCache } from "@/lib/cache";
 import { envoyerImageService, IMAGE_SERVICE_MAX, supprimerImageService, TYPES_SERVICE, urlImageService, type Prestataire, type TypeService } from "@/lib/services";
 
 /** Formulaire d'une fiche de présentation (professeur à domicile, librairie, lieu de cours d'appui).
@@ -14,13 +15,16 @@ export function FormFiche({ userId, existant, admin = false, onFini, onAnnuler }
   onAnnuler: () => void;
 }) {
   const f = existant?.fiche;
+  // Sauvegarde automatique du brouillon d'une nouvelle fiche.
+  const cleBrouillon = `fiche:${userId ?? "equipe"}`;
+  const [b] = useState<Record<string, string>>(() => (f ? {} : (lireCache<Record<string, string>>(cleBrouillon) ?? {})));
   const [type, setType] = useState<TypeService>(f?.type ?? "tuteur");
-  const [nom, setNom] = useState(f?.nom ?? "");
-  const [ville, setVille] = useState(f?.ville ?? ""); const [quartier, setQuartier] = useState(f?.quartier ?? "");
-  const [telephone, setTelephone] = useState(existant?.telephone ?? "");
-  const [description, setDescription] = useState(f?.description ?? "");
-  const [matieres, setMatieres] = useState(f?.matieres ?? ""); const [niveaux, setNiveaux] = useState(f?.niveaux ?? "");
-  const [tarif, setTarif] = useState(f?.tarif ?? "");
+  const [nom, setNom] = useState(f?.nom ?? b["nom"] ?? "");
+  const [ville, setVille] = useState(f?.ville ?? b["ville"] ?? ""); const [quartier, setQuartier] = useState(f?.quartier ?? b["quartier"] ?? "");
+  const [telephone, setTelephone] = useState(existant?.telephone ?? b["telephone"] ?? "");
+  const [description, setDescription] = useState(f?.description ?? b["description"] ?? "");
+  const [matieres, setMatieres] = useState(f?.matieres ?? b["matieres"] ?? ""); const [niveaux, setNiveaux] = useState(f?.niveaux ?? b["niveaux"] ?? "");
+  const [tarif, setTarif] = useState(f?.tarif ?? b["tarif"] ?? "");
   const [publie, setPublie] = useState(f?.publie ?? false);
   const [err, setErr] = useState(""); const [occupe, setOccupe] = useState(false);
   // Image de l'annonce : celle déjà enregistrée, une nouvelle choisie, ou aucune (retirée)
@@ -28,6 +32,9 @@ export function FormFiche({ userId, existant, admin = false, onFini, onAnnuler }
   const [apercu, setApercu] = useState("");
   const [retirer, setRetirer] = useState(false);
   const fichierRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (!f && (nom || ville || description || telephone)) ecrireCache(cleBrouillon, { nom, ville, quartier, telephone, description, matieres, niveaux, tarif });
+  }, [f, cleBrouillon, nom, ville, quartier, telephone, description, matieres, niveaux, tarif]);
   useEffect(() => {
     if (!nouvelleImage) { setApercu(""); return; }
     const url = URL.createObjectURL(nouvelleImage); setApercu(url);
@@ -72,6 +79,7 @@ export function FormFiche({ userId, existant, admin = false, onFini, onAnnuler }
       const { error: e2 } = await db.from("services_contacts").upsert({ prestataire_id: id, telephone: telephone.trim().slice(0, 30) }, { onConflict: "prestataire_id" });
       if (e2) throw e2;
       if ((nouvelleImage || retirer) && f?.image) await supprimerImageService(f.image);   // l'ancienne image n'est plus utile
+      supprimerCache(cleBrouillon);
       await onFini();
     } catch (e) { if (cheminNeuf) await supprimerImageService(cheminNeuf); setErr(msg(e)); } finally { setOccupe(false); }
   };
