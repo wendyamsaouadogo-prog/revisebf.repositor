@@ -1,6 +1,6 @@
 /* RéviseBF — service worker unique : mode hors ligne + notifications push.
    Pour forcer une mise à jour du cache chez tous les élèves, change VERSION. */
-const VERSION = "v3";
+const VERSION = "v6";
 const CACHE_PAGES = `revisebf-pages-${VERSION}`;
 const CACHE_STATIC = `revisebf-static-${VERSION}`;
 const MAX_STATIC = 400;
@@ -36,18 +36,18 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("message", (event) => {
   const type = event.data && event.data.type;
   if (type === "SKIP_WAITING") self.skipWaiting();
-  if (type === "PRECHARGER") event.waitUntil(precharger());
+  if (type === "PRECHARGER") event.waitUntil(precharger(event.data.sons !== false));
 });
 
 /** Télécharge en arrière-plan tous les fichiers de l'appli (et les sons) pour l'usage hors ligne. */
-async function precharger() {
+async function precharger(avecSons) {
   const cache = await caches.open(CACHE_STATIC);
   let liste = [];
   try {
     const r = await fetch("/precache-manifest.json", { cache: "no-cache" });
     if (r.ok) liste = await r.json();
   } catch (e) { /* pas de liste : le cache se remplira au fil des visites */ }
-  for (const u of [...COQUILLE, ...SONS, ...liste]) {
+  for (const u of [...COQUILLE, ...liste, ...(avecSons ? SONS : [])]) {
     try {
       if (await cache.match(u)) continue;
       const r = await fetch(u);
@@ -86,7 +86,8 @@ async function page(request) {
   const cle = new Request(url.origin + url.pathname);
   const cache = await caches.open(CACHE_PAGES);
   try {
-    const rep = await avecDelai(request, 6000);
+    const copie = pasEnCache(url.pathname) ? undefined : await cache.match(cle);
+    const rep = await avecDelai(request, copie ? 2500 : 8000);
     if (rep.ok && !rep.redirected && !pasEnCache(url.pathname)) cache.put(cle, rep.clone());
     return rep;
   } catch (e) {
@@ -160,7 +161,7 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return; // Supabase, Firebase, polices : on ne touche pas
-  if (url.pathname === "/sw.js" || url.pathname === "/precache-manifest.json" || (pasEnCache(url.pathname) && request.mode !== "navigate")) return;
+  if (url.pathname.startsWith("/_vercel/") || url.pathname === "/sw.js" || url.pathname === "/precache-manifest.json" || (pasEnCache(url.pathname) && request.mode !== "navigate")) return;
 
   if (request.mode === "navigate") { event.respondWith(page(request)); return; }
   if (url.pathname.startsWith("/assets/")) { event.respondWith(cachePremier(request)); return; }
