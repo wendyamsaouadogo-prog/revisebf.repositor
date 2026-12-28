@@ -3,9 +3,17 @@ import { X, ZoomIn, ZoomOut } from "lucide-react";
 
 const PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/";
 /* eslint-disable @typescript-eslint/no-explicit-any */
+let moteur: Promise<any> | null = null;
+/** Le lecteur PDF n'est téléchargé qu'une fois (et peut être préparé à l'avance). */
+export function preparerPdf(): Promise<any> {
+  if (!moteur) {
+    moteur = import(/* @vite-ignore */ `${PDFJS}pdf.min.mjs`).then((lib: any) => { lib.GlobalWorkerOptions.workerSrc = `${PDFJS}pdf.worker.min.mjs`; return lib; });
+    moteur.catch(() => { moteur = null; });
+  }
+  return moteur;
+}
 export async function ouvrirPdf(url: string): Promise<any> {
-  const lib: any = await import(/* @vite-ignore */ `${PDFJS}pdf.min.mjs`);
-  lib.GlobalWorkerOptions.workerSrc = `${PDFJS}pdf.worker.min.mjs`;
+  const lib = await preparerPdf();
   return lib.getDocument({ url }).promise;
 }
 export async function dessinerPage(doc: any, n: number, largeur: number): Promise<HTMLCanvasElement> {
@@ -44,7 +52,7 @@ export function PagesPdf({ url, max = 30, largeur = 1100 }: { url: string; max?:
 }
 
 /** Lecture en plein écran, sans quitter l'application. */
-export function PleinEcran({ url, pdf, titre, onFermer }: { url: string; pdf?: boolean; titre: string; onFermer: () => void }) {
+export function PleinEcran({ url, pdf, titre, protege, onFermer }: { url: string; pdf?: boolean; titre: string; protege?: boolean; onFermer: () => void }) {
   const [zoom, setZoom] = useState(1);
   return (
     <div role="dialog" aria-modal="true" aria-label={titre} className="fixed inset-0 z-[100] flex flex-col bg-background">
@@ -54,7 +62,7 @@ export function PleinEcran({ url, pdf, titre, onFermer }: { url: string; pdf?: b
         <button aria-label="Agrandir" className="pill !px-3" onClick={() => setZoom((z) => Math.min(3, z + 0.5))}><ZoomIn className="h-4 w-4" /></button>
         <button aria-label="Fermer" className="pill pill-on !px-3" onClick={onFermer}><X className="h-4 w-4" /></button>
       </div>
-      <div className="flex-1 overflow-auto p-2">
+      <div className={`flex-1 overflow-auto p-2 ${protege ? "protege" : ""}`} onContextMenu={protege ? (e) => e.preventDefault() : undefined}>
         <div style={{ width: `${zoom * 100}%` }} className="mx-auto">
           {pdf ? <PagesPdf url={url} largeur={1600} /> : <img src={url} alt={titre} className="w-full" />}
         </div>
