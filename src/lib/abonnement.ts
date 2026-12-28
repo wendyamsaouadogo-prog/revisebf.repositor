@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { db } from "@/lib/db";
+import { ecrireCache, lireCache } from "@/lib/cache";
 import { msg } from "@/lib/admin";
 import { supabase } from "@/integrations/supabase/client";
 import { reduirePhoto } from "@/lib/cours";
@@ -62,6 +63,9 @@ export function useAcces(userId: string | undefined): EtatAcces {
   const [etat, setEtat] = useState<Omit<EtatAcces, "recharger">>({ chargement: true, erreur: "", acces: false, actif: null, enAttente: null, tarifs: TARIFS_PAR_DEFAUT });
   const recharger = useCallback(async () => {
     if (!userId) { setEtat((e) => ({ ...e, chargement: false })); return; }
+    // Dernier état connu affiché tout de suite (les fichiers restent protégés par la base).
+    const garde = lireCache<Omit<EtatAcces, "recharger">>(`acces:${userId}`);
+    if (garde) setEtat((e) => (e.chargement ? { ...garde, erreur: "" } : e));
     try {
       const [tarifs, acces, abos] = await Promise.all([
         lireTarifs(),
@@ -74,7 +78,9 @@ export function useAcces(userId: string | undefined): EtatAcces {
       const maintenant = Date.now();
       const actif = liste.find((a) => a.statut === "actif" && a.fin && new Date(a.fin).getTime() > maintenant) ?? null;
       const enAttente = liste.find((a) => a.statut === "en_attente") ?? null;
-      setEtat({ chargement: false, erreur: "", acces: acces.data === true, actif, enAttente, tarifs });
+      const neuf = { chargement: false, erreur: "", acces: acces.data === true, actif, enAttente, tarifs };
+      ecrireCache(`acces:${userId}`, neuf);
+      setEtat(neuf);
     } catch (e) { setEtat((x) => ({ ...x, chargement: false, erreur: msg(e) })); }
   }, [userId]);
   useEffect(() => { void recharger(); }, [recharger]);
@@ -87,7 +93,12 @@ export const CAPTURE_MAX = 5 * 1024 * 1024; // 5 Mo après réduction
 /** Prix et réglages en lecture seule pour la page d'accueil (visible sans compte). Renvoie null tant que ce n'est pas chargé. */
 export function useTarifs(): Tarifs | null {
   const [t, setT] = useState<Tarifs | null>(null);
-  useEffect(() => { let vivant = true; lireTarifs().then((x) => { if (vivant) setT(x); }).catch(() => {}); return () => { vivant = false; }; }, []);
+  useEffect(() => {
+    let vivant = true;
+    const garde = lireCache<Tarifs>("tarifs"); if (garde) setT(garde);
+    lireTarifs().then((x) => { ecrireCache("tarifs", x); if (vivant) setT(x); }).catch(() => {});
+    return () => { vivant = false; };
+  }, []);
   return t;
 }
 

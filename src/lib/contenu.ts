@@ -1,5 +1,5 @@
 import { get, set, del } from "idb-keyval";
-import { CLASSES_INTEGREES, setClasses, type Classe, type Matiere, type Question } from "@/data/curriculum";
+import { CLASSES, CLASSES_INTEGREES, chargerClasseIntegree, setClasses, type Classe, type Matiere, type Question } from "@/data/curriculum";
 import { db, toutLire } from "@/lib/db";
 
 const CLE = "revisebf-contenu";
@@ -34,14 +34,28 @@ export function construire(ms: MatiereRow[], ls: LeconRow[], qs: QuestionRow[]):
 }
 
 let enCours: Promise<void> | null = null;
+let local: Promise<Cache | undefined> | null = null;
+
+/** Copie du contenu gardée sur le téléphone (lue une seule fois, sans réseau). */
+export function lireContenuLocal() {
+  local ??= get<Cache>(CLE)
+    .then((c) => { if (c?.classes?.length) setClasses(c.classes); return c; })
+    .catch(() => undefined);
+  return local;
+}
+
+/** Garantit que les questions d'une classe sont disponibles avant un quiz. */
+export async function assurerQuestions(classeId: string) {
+  await lireContenuLocal();
+  if (CLASSES === CLASSES_INTEGREES) await chargerClasseIntegree(classeId);
+}
 
 /** Charge le contenu : copie locale d'abord (hors ligne), puis la base si elle a changé. */
 export function chargerContenu(force = false) {
   if (typeof window === "undefined") return Promise.resolve();
   if (enCours && !force) return enCours;
   enCours = (async () => {
-    const cache = await get<Cache>(CLE).catch(() => undefined);
-    if (cache?.classes?.length) setClasses(cache.classes);
+    const cache = force ? await get<Cache>(CLE).catch(() => undefined) : await lireContenuLocal();
     if (!navigator.onLine) return;
     try {
       const { data: v } = await db.from("app_textes").select("valeur").eq("cle", "content_version").maybeSingle();

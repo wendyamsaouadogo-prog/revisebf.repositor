@@ -2,7 +2,7 @@ import { CLASSES_INTEGREES } from "@/data/curriculum";
 import { SITE_URL } from "@/lib/seo";
 
 /** Pages publiques à indexer. Les pages privées (compte, connexion, quiz, abonnement…) n'y figurent jamais. */
-export const PAGES_FIXES = ["/", "/classes", "/classique", "/a-propos", "/aide", "/confidentialite"] as const;
+export const PAGES_FIXES = ["/", "/classes", "/classique", "/a-propos", "/aide", "/confidentialite", "/conditions", "/mentions-legales"] as const;
 
 export function cheminsSitemap(): string[] {
   const chemins: string[] = [...PAGES_FIXES];

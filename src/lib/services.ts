@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { db } from "@/lib/db";
+import { ecrireCache, lireCache } from "@/lib/cache";
 import { msg } from "@/lib/admin";
 import { supabase } from "@/integrations/supabase/client";
 import { BUCKET_PAIEMENTS, envoyerCapture, lireTarifs, type Abonnement, type Plan, type Tarifs } from "@/lib/abonnement";
@@ -95,6 +96,8 @@ export function useAccesPro(userId: string | undefined): EtatAccesPro {
   });
   const recharger = useCallback(async () => {
     if (!userId) { setEtat((e) => ({ ...e, chargement: false })); return; }
+    const garde = lireCache<Omit<EtatAccesPro, "recharger">>(`acces-pro:${userId}`);
+    if (garde) setEtat((e) => (e.chargement ? { ...garde, erreur: "" } : e));
     try {
       const [tarifs, pro, acces, abos] = await Promise.all([
         lireTarifs(),
@@ -108,7 +111,9 @@ export function useAccesPro(userId: string | undefined): EtatAccesPro {
       const maintenant = Date.now();
       const actif = liste.find((a) => a.statut === "actif" && a.fin && new Date(a.fin).getTime() > maintenant) ?? null;
       const enAttente = liste.find((a) => a.statut === "en_attente") ?? null;
-      setEtat({ chargement: false, erreur: "", acces: acces.data === true, actif, enAttente, tarifs, pro });
+      const neuf = { chargement: false, erreur: "", acces: acces.data === true, actif, enAttente, tarifs, pro };
+      ecrireCache(`acces-pro:${userId}`, neuf);
+      setEtat(neuf);
     } catch (e) { setEtat((x) => ({ ...x, chargement: false, erreur: msg(e) })); }
   }, [userId]);
   useEffect(() => { void recharger(); }, [recharger]);
