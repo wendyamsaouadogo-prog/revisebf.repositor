@@ -6,16 +6,21 @@ import { ChevronRight, Eye, FileText, Lock, Sparkles } from "lucide-react";
 import { CLASSES, getClasse } from "@/data/curriculum";
 import { analyserTexte } from "@/lib/cours-texte";
 import { msg } from "@/lib/admin";
-import { useAcces } from "@/lib/abonnement";
+import { useAcces, type EtatAcces } from "@/lib/abonnement";
 import {
-  lienSujet, lienSujetEnCache, lireTable, nomType, prechargerLiensSujet, TYPES_SUJET,
+  lireTable, nomType, TYPES_SUJET,
   type FichierSujet, type Sujet,
 } from "@/lib/sujets";
 import { db } from "@/lib/db";
 import { nomMatiere } from "@/lib/matieres";
 import { Apercu } from "@/components/sujets/Apercu";
-import { PagesPdf, PleinEcran } from "@/components/sujets/Lecteur";
+import { lireCache } from "@/lib/cache";
+import { useDonnees } from "@/lib/donnees";
+import { fichierLocal } from "@/lib/fichiers";
+import { miniatureGardee } from "@/lib/apercus";
+import { PagesPdf, PleinEcran, preparerPdf } from "@/components/sujets/Lecteur";
 import { PorteSujets, Verrou } from "@/components/sujets/Porte";
+import { BoutonTelecharger, nomTelechargement } from "@/components/sujets/Telecharger";
 
 export const Route = createFileRoute("/sujets")({
   validateSearch: (s: Record<string, unknown>) => ({
@@ -47,15 +52,8 @@ function SujetsPage() {
 /* ---------- catalogue ---------- */
 function Catalogue({ type, classe, matiere }: { type: string; classe: string; matiere: string }) {
   const nav = useNavigate({ from: "/sujets" });
-  const [liste, setListe] = useState<Sujet[] | null>(null);
-  const [erreur, setErreur] = useState("");
-  useEffect(() => {
-    let annule = false;
-    lireTable<Sujet>("sujets", (q) => q.eq("publie", true))
-      .then((l) => { if (!annule) setListe(l); })
-      .catch((e) => { if (!annule) setErreur(msg(e)); });
-    return () => { annule = true; };
-  }, []);
+  const { data: liste, erreur } = useDonnees<Sujet[]>("sujets", () => lireTable<Sujet>("sujets", (q) => q.eq("publie", true)));
+  useEffect(() => { void preparerPdf().catch(() => {}); }, []);
   const changer = (maj: Partial<{ type: string; classe: string; matiere: string }>) =>
     void nav({ search: (s) => ({ ...s, ...maj, sujet: "" }), replace: true });
   const matieres = [...new Set(liste?.filter((s) => !classe || s.classe === classe).map((s) => s.matiere) ?? [])];
@@ -84,7 +82,7 @@ function Catalogue({ type, classe, matiere }: { type: string; classe: string; ma
         </select>
       </div>
       {trie.length === 0 && <p className="card-soft text-sm text-muted-foreground">{liste.length === 0 ? "Les sujets arrivent bientôt." : "Aucun sujet pour ce choix."}</p>}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <div className="protege grid grid-cols-2 gap-3 sm:grid-cols-3" onContextMenu={(e) => e.preventDefault()}>
         {trie.map((s) => (
           <Link key={s.id} to="/sujets" search={{ type, classe, matiere, sujet: s.id }} className="feature-card flex flex-col gap-2 !p-2">
             <span className="flex items-center justify-between gap-1">
@@ -104,35 +102,22 @@ function Catalogue({ type, classe, matiere }: { type: string; classe: string; ma
 /* ---------- un sujet ---------- */
 function VueSujet({ id, userId }: { id: string; userId: string }) {
   const etat = useAcces(userId);
-  const [sujet, setSujet] = useState<Sujet | null | undefined>(undefined);
-  const [fichiers, setFichiers] = useState<FichierSujet[] | null>(null);
-  const [erreur, setErreur] = useState("");
   const [corrige, setCorrige] = useState(false);
-
-  useEffect(() => {
-    let annule = false;
-    setSujet(undefined); setFichiers(null); setErreur(""); setCorrige(false);
-    db.from("sujets").select("*").eq("id", id).maybeSingle().then(({ data, error }: { data: Sujet | null; error: { message: string } | null }) => {
-      if (annule) return;
-      if (error) setErreur(messageClair(error)); else setSujet(data);
-    });
-    return () => { annule = true; };
-  }, [id]);
-
+  useEffect(() => { setCorrige(false); void preparerPdf().catch(() => {}); }, [id]);
+  const connu = lireCache<Sujet[]>("sujets")?.find((x) => x.id === id) ?? null;
+  const fiche = useDonnees<{ sujet: Sujet | null }>(`sujet:${id}`, async () => {
+    const { data, error } = await db.from("sujets").select("*").eq("id", id).maybeSingle();
+    if (error) throw new Error(messageClair(error));
+    return { sujet: data as Sujet | null };
+  });
+  const contenu = useDonnees<FichierSujet[]>(`fichiers:${userId}:${id}`, () => lireTable<FichierSujet>("sujets_fichiers", (q) => q.eq("sujet_id", id)));
+  const sujet = fiche.data ? fiche.data.sujet : (connu ?? undefined);
   const peutLire = !!sujet && (sujet.gratuit || etat.acces);
-  useEffect(() => {
-    if (!sujet || etat.chargement || !peutLire) return;
-    let annule = false;
-    (async () => {
-      const l = await lireTable<FichierSujet>("sujets_fichiers", (q) => q.eq("sujet_id", sujet.id));
-      await prechargerLiensSujet(l.flatMap((f) => (f.chemin ? [f.chemin] : []))).catch(() => {});
-      if (!annule) setFichiers(l);
-    })().catch((e) => { if (!annule) setErreur(msg(e)); });
-    return () => { annule = true; };
-  }, [sujet, etat.chargement, peutLire]);
+  const fichiers = contenu.data;
+  const erreur = (!sujet && fiche.erreur) || contenu.erreur;
 
   if (erreur) return <p className="card-soft text-sm text-destructive">Impossible de charger ce sujet : {erreur}</p>;
-  if (sujet === undefined || etat.chargement) return <p className="text-sm text-muted-foreground">Chargement…</p>;
+  if (sujet === undefined || (etat.chargement && !sujet?.gratuit)) return <p className="text-sm text-muted-foreground">Chargement…</p>;
   if (!sujet) return <p className="card-soft text-sm">Ce sujet n'est pas disponible.</p>;
 
   const entete = (
@@ -160,11 +145,11 @@ function VueSujet({ id, userId }: { id: string; userId: string }) {
       {!fichiers ? <p className="text-sm text-muted-foreground">Chargement des fichiers…</p> : (
         <>
           {enonces.length === 0 && <p className="text-sm text-muted-foreground">Le contenu de ce sujet arrive bientôt.</p>}
-          {enonces.map((f) => <Fichier key={f.id} f={f} />)}
+          {enonces.map((f) => <Fichier key={f.id} f={f} sujet={sujet.titre} acces={etat} />)}
           {corriges.length > 0 && (
             !corrige
               ? <button onClick={() => setCorrige(true)} className="btn-ghost w-full"><Eye className="h-4 w-4" /> Voir le corrigé</button>
-              : <div className="space-y-4"><h3 className="font-display text-lg font-bold text-primary">Corrigé</h3>{corriges.map((f) => <Fichier key={f.id} f={f} />)}</div>
+              : <div className="space-y-4"><h3 className="font-display text-lg font-bold text-primary">Corrigé</h3>{corriges.map((f) => <Fichier key={f.id} f={f} sujet={sujet.titre} acces={etat} />)}</div>
           )}
         </>
       )}
@@ -173,24 +158,32 @@ function VueSujet({ id, userId }: { id: string; userId: string }) {
   );
 }
 
-function Fichier({ f }: { f: FichierSujet }) {
-  const [lien, setLien] = useState<string | null>(f.chemin ? lienSujetEnCache(f.chemin) : null);
+function Fichier({ f, sujet, acces }: { f: FichierSujet; sujet: string; acces: EtatAcces }) {
+  const [lien, setLien] = useState<string | null>(null);
+  const [attente, setAttente] = useState("");
   const [erreur, setErreur] = useState("");
   const [ouvert, setOuvert] = useState(false);
   useEffect(() => {
     if (!f.chemin) return;
-    if (lienSujetEnCache(f.chemin)) { setLien(lienSujetEnCache(f.chemin)); return; }
     let annule = false;
-    lienSujet(f.chemin).then((u) => { if (!annule) setLien(u); }).catch(() => { if (!annule) setErreur("Impossible de charger ce fichier. Vérifie ta connexion."); });
+    void miniatureGardee(f.chemin).then((m) => { if (!annule && m) setAttente(m); });
+    fichierLocal(f.chemin).then((u) => { if (!annule) setLien(u); }).catch(() => { if (!annule) setErreur("Impossible de charger ce fichier. Vérifie ta connexion."); });
     return () => { annule = true; };
   }, [f.chemin]);
   const titre = f.titre ? <h3 className="mb-3 font-display text-lg font-bold">{f.titre}</h3> : null;
+  // Sans abonnement : ni appui long, ni clic droit, ni copie (le sujet reste lisible à l'écran).
+  const protege = !acces.acces;
+  const bloquerMenu = protege ? (e: React.MouseEvent) => e.preventDefault() : undefined;
+  const nomFichier = nomTelechargement(
+    [sujet, f.role === "corrige" ? "corrigé" : "", f.titre].filter(Boolean).join(" - "),
+    f.type === "texte" ? "txt" : (f.chemin?.split(".").pop() ?? (f.type === "pdf" ? "pdf" : "jpg")),
+  );
   if (erreur) return <div className="card-soft !px-4 !py-5">{titre}<p className="text-sm text-destructive">{erreur}</p></div>;
 
   if (f.type === "texte") return (
     <div className="card-soft !px-4 !py-5">
       {titre}
-      <div className="space-y-4 text-[17px] leading-8 sm:text-lg">
+      <div className={`space-y-4 text-[17px] leading-8 sm:text-lg ${protege ? "protege" : ""}`} onContextMenu={bloquerMenu}>
         {analyserTexte(f.contenu ?? "").map((b, i) =>
           b.t === "h1" ? <h4 key={i} className="pt-1 font-display text-2xl font-bold text-primary">{b.texte}</h4>
           : b.t === "h2" ? <h5 key={i} className="pt-1 font-display text-xl font-bold">{b.texte}</h5>
@@ -198,21 +191,28 @@ function Fichier({ f }: { f: FichierSujet }) {
           : b.t === "photo" || b.t === "video" ? null
           : <p key={i} className="whitespace-pre-wrap">{"texte" in b ? b.texte : ""}</p>)}
       </div>
+      <BoutonTelecharger acces={acces} texte={f.contenu ?? ""} nom={nomFichier} />
     </div>
   );
   const nom = f.titre || "Sujet";
   return (
-    <div className="card-soft !px-4 !py-5">
+    <div className={`card-soft !px-4 !py-5 ${protege ? "protege" : ""}`} onContextMenu={bloquerMenu}>
       {titre}
-      {!lien ? <p className="text-sm text-muted-foreground">Chargement…</p> : (
+      {!lien ? (
+        <div className="space-y-2">
+          {attente && <img src={attente} alt={`Aperçu de ${nom}`} className="w-full rounded-xl border border-border" />}
+          <p className="text-center text-sm text-muted-foreground">Chargement du document…</p>
+        </div>
+      ) : (
         <>
           <button type="button" onClick={() => setOuvert(true)} className="block max-h-[28rem] w-full overflow-hidden rounded-xl border border-border bg-muted">
             {f.type === "pdf" ? <PagesPdf url={lien} max={1} /> : <img src={lien} alt={nom} className="w-full" />}
           </button>
           <button type="button" onClick={() => setOuvert(true)} className="btn-primary mt-3 w-full"><FileText className="h-4 w-4" /> Lire en grand</button>
-          {ouvert && <PleinEcran url={lien} pdf={f.type === "pdf"} titre={nom} onFermer={() => setOuvert(false)} />}
+          {ouvert && <PleinEcran url={lien} pdf={f.type === "pdf"} titre={nom} protege={protege} onFermer={() => setOuvert(false)} />}
         </>
       )}
+      <BoutonTelecharger acces={acces} url={lien} nom={nomFichier} />
     </div>
   );
 }

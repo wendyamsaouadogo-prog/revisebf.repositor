@@ -6,7 +6,8 @@ import { AppShell } from "@/components/AppShell";
 import { Picker } from "@/components/Picker";
 import { ChoixNombre, Quiz, formatTemps } from "@/components/Quiz";
 import { foule } from "@/lib/audio";
-import { getClasse, getMatiere, shuffle, type Question } from "@/data/curriculum";
+import { assurerQuestions } from "@/lib/contenu";
+import { getClasse, getMatiere, nbQuestions, shuffle, type Question } from "@/data/curriculum";
 import { supabase } from "@/integrations/supabase/client";
 import { nomAffiche, useUser } from "@/lib/auth";
 import { saveResultat } from "@/lib/progress";
@@ -66,6 +67,7 @@ function Accueil({ userId, nom, onDuel }: { userId: string; nom: string; onDuel:
 
   const creer = async (n: number) => {
     if (!choix) return; setLoad(true); setErr("");
+    try { await assurerQuestions(choix.classe); } catch { setLoad(false); return setErr("Impossible de charger les questions, vérifie ta connexion."); }
     const qs = shuffle(getMatiere(choix.classe, choix.matiere)!.questions).slice(0, n);
     let data: { id: string } | null = null; let error: unknown = null;
     for (let k = 0; k < 3 && !data; k++) {
@@ -133,7 +135,7 @@ function Accueil({ userId, nom, onDuel }: { userId: string; nom: string; onDuel:
           {!choix ? <Picker cta="Continuer" onPick={(classe, matiere) => setChoix({ classe, matiere })} /> : (
             <>
               <p className="text-sm">{getClasse(choix.classe)!.nom} · {getMatiere(choix.classe, choix.matiere)!.nom} <button className="text-primary" onClick={() => setChoix(null)}>changer</button></p>
-              <ChoixNombre max={getMatiere(choix.classe, choix.matiere)!.questions.length} onStart={creer} />
+              <ChoixNombre max={nbQuestions(getMatiere(choix.classe, choix.matiere)!)} onStart={creer} />
             </>
           )}
         </div>

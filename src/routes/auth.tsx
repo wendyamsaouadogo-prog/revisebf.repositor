@@ -3,6 +3,7 @@ import { NOINDEX } from "@/lib/seo";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { z } from "zod";
+import { useAntiSpam } from "@/components/AntiSpam";
 import { AppShell } from "@/components/AppShell";
 import { supabase } from "@/integrations/supabase/client";
 import { identifiantVersEmail } from "@/lib/auth";
@@ -30,6 +31,7 @@ function AuthPage() {
   const [mode, setMode] = useState<"in" | "up">("in");
   const [nom, setNom] = useState(""); const [id, setId] = useState(""); const [mdp, setMdp] = useState("");
   const [err, setErr] = useState(""); const [load, setLoad] = useState(false);
+  const antiSpam = useAntiSpam();
 
   const go = async (e: React.FormEvent) => {
     e.preventDefault(); setErr("");
@@ -38,6 +40,7 @@ function AuthPage() {
     const email = identifiantVersEmail(id);
     if (!email) return setErr("Identifiant invalide");
     if (mode === "up" && !nom.trim()) return setErr("Entre ton nom");
+    if (mode === "up" && antiSpam.suspect()) return setErr("Patiente une seconde, puis réessaie.");
     setLoad(true);
     const r = mode === "in"
       ? await supabase.auth.signInWithPassword({ email, password: mdp })
@@ -57,6 +60,7 @@ function AuthPage() {
           <button onClick={() => setMode("up")} className={mode === "up" ? "pill pill-on" : "pill"}>S'inscrire</button>
         </div>
         <form onSubmit={go} className="space-y-3">
+          {antiSpam.champ}
           {mode === "up" && <input className="input" placeholder="Ton nom (ex : Awa)" value={nom} onChange={(e) => setNom(e.target.value)} maxLength={40} />}
           <input className="input" type="email" inputMode="email" placeholder="Ton adresse e-mail" value={id} onChange={(e) => setId(e.target.value)} autoComplete="email" />
           <input className="input" type="password" placeholder="Mot de passe" value={mdp} onChange={(e) => setMdp(e.target.value)} autoComplete={mode === "in" ? "current-password" : "new-password"} />
