@@ -5,6 +5,7 @@ import { Bell } from "lucide-react";
 import { useUser } from "@/lib/auth";
 import { useEnLigne } from "@/lib/reseau";
 import { signalerAppareil } from "@/lib/appareil";
+import { useConsentement } from "@/lib/consentement";
 import { activerNotifications, lireEtat, synchroniserJeton } from "@/lib/push";
 
 const CLE_INSCRIPTION = "revisebf-rappel-ferme";   // valables pour la session en cours seulement
@@ -22,6 +23,7 @@ const SANS_RAPPEL = ["/auth", "/confirmation", "/reset-password", "/mot-de-passe
 export function RappelInscription() {
   const { user, pret } = useUser();
   const enLigne = useEnLigne();
+  const choix = useConsentement();
   const { pathname } = useLocation();
   const [pret2, setPret2] = useState(false);           // lecture du stockage faite (évite un clignotement)
   const [guideVu, setGuideVu] = useState(false);
@@ -47,7 +49,7 @@ export function RappelInscription() {
   }, [pret, user?.id]);
 
   const exclu = SANS_RAPPEL.some((p) => pathname.startsWith(p));
-  const peutMontrer = pret && pret2 && guideVu && enLigne && !exclu;
+  const peutMontrer = !!choix && pret && pret2 && guideVu && enLigne && !exclu;
   const montreNotif = peutMontrer && (etatNotif === "a-activer" || !!msg) && !ferme.notif;
   const montreInscription = peutMontrer && !user && !ferme.inscription && !montreNotif && !ferme.invite;
 

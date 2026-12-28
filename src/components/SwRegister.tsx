@@ -23,7 +23,8 @@ export function SwRegister() {
       if (!navigator.onLine) return;
       try {
         const reg = await navigator.serviceWorker.ready;
-        reg.active?.postMessage({ type: "PRECHARGER" });
+        const c = (navigator as unknown as { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+        reg.active?.postMessage({ type: "PRECHARGER", sons: !(c?.saveData || c?.effectiveType?.includes("2g")) });
       } catch { /* sans importance : le cache se remplira à la prochaine ouverture */ }
     };
     const demarrer = async () => {
@@ -33,7 +34,7 @@ export function SwRegister() {
         console.warn("Service worker non enregistré", e);
         return;
       }
-      setTimeout(() => void precharger(), 3000);
+      setTimeout(() => void precharger(), 8000); // après l'affichage
     };
     const surRetourReseau = () => void precharger();
 
