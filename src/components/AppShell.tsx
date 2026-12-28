@@ -27,6 +27,8 @@ const NAV = [
   { to: "/progression", label: "Progression", icon: BarChart3, tone: "tone-violet" },
   { to: "/parametres", label: "Paramètres", icon: Settings, tone: "tone-sky" },
   { to: "/confidentialite", label: "Confidentialité", icon: Shield, tone: "tone-green" },
+  { to: "/conditions", label: "Conditions d'utilisation", icon: FileText, tone: "tone-sky" },
+  { to: "/mentions-legales", label: "Mentions légales", icon: Info, tone: "tone-violet" },
   { to: "/a-propos", label: "À propos", icon: Info, tone: "tone-gold" },
   { to: "/aide", label: "Aide / Contact", icon: LifeBuoy, tone: "tone-red" },
 ] as const;

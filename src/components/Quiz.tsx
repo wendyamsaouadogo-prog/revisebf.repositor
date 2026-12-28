@@ -19,20 +19,22 @@ function bip(ok: boolean) {
   foule(ok);
 }
 
-export function Quiz({ questions, joueur, onAnswer, onFinish }: {
-  questions: Question[]; joueur?: string;
+export type Reprise = { i: number; score: number; details: Detail[]; ecoule: number };
+
+export function Quiz({ questions, joueur, reprise, onSauve, onAnswer, onFinish }: {
+  questions: Question[]; joueur?: string; reprise?: Reprise | undefined; onSauve?: (r: Reprise) => void;
   onAnswer?: (score: number, repondu: number) => void;
   onFinish: (score: number, details: Detail[], tempsMs: number) => void;
 }) {
-  const [i, setI] = useState(0);
-  const [score, setScore] = useState(0);
-  const [details, setDetails] = useState<Detail[]>([]);
+  const [i, setI] = useState(reprise?.i ?? 0);
+  const [score, setScore] = useState(reprise?.score ?? 0);
+  const [details, setDetails] = useState<Detail[]>(reprise?.details ?? []);
   const [choix, setChoix] = useState<number | boolean | null>(null);
   const [t, setT] = useState(TEMPS);
   const chrono = useMemo(() => getSettings().chrono, []);
   const q = questions[i]!;
   const repondu = choix !== null;
-  const debut = useRef(Date.now());
+  const debut = useRef(Date.now() - (reprise?.ecoule ?? 0));
   const [ecoule, setEcoule] = useState(0);
   const [fige, setFige] = useState<number | null>(null);
   useEffect(() => { setEnJeu(true); return () => setEnJeu(false); }, []);
@@ -45,7 +47,9 @@ export function Quiz({ questions, joueur, onAnswer, onFinish }: {
   const enregistrer = (ok: boolean) => {
     const s = score + (ok ? 1 : 0);
     if (ok) setScore(s);
-    setDetails((d) => [...d, { lecon: q.lecon, ok }]);
+    const suite = [...details, { lecon: q.lecon, ok }];
+    setDetails(suite);
+    onSauve?.({ i: i + 1, score: s, details: suite, ecoule: Date.now() - debut.current });
     onAnswer?.(s, i + 1);
   };
 
