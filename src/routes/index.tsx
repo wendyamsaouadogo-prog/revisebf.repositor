@@ -7,7 +7,7 @@ import { useTarifs } from "@/lib/abonnement";
 import { AppShell, Copyright } from "@/components/AppShell";
 import { Partager } from "@/components/Partager";
 import { CLASSES, totalQuestions } from "@/data/curriculum";
-import eleves from "@/assets/eleves.jpg";
+import eleves from "@/assets/eleves.webp";
 
 export const Route = createFileRoute("/")({
   head: () => {
@@ -63,7 +63,7 @@ function Index() {
             <Link to="/duel" className="btn-hero-ghost">Lancer un duel</Link>
           </div>
         </div>
-        <img src={eleves} alt="Deux élèves burkinabè qui révisent ensemble" width={1024} height={1024} className="w-full rounded-2xl border-4 border-primary-foreground/30 object-cover shadow-lg" />
+        <img src={eleves} alt="Deux élèves burkinabè qui révisent ensemble" width={800} height={800} fetchPriority="high" decoding="async" className="w-full rounded-2xl border-4 border-primary-foreground/30 object-cover shadow-lg" />
       </section>
 
       <div className="mt-5 grid grid-cols-3 gap-2 text-center">
@@ -86,7 +86,7 @@ function Index() {
       </div>
 
       {/* IA ReviseBF : l'assistant mis en avant */}
-      <section className="relative mt-8 overflow-hidden rounded-3xl p-5 text-white" style={{ background: "linear-gradient(135deg, oklch(0.4 0.09 215), oklch(0.52 0.11 200) 60%, oklch(0.66 0.12 185))", boxShadow: "0 14px 34px -14px oklch(0.4 0.1 205 / 0.55)" }}>
+      <section className="relative mt-8 overflow-hidden rounded-3xl p-5 text-white" style={{ background: "linear-gradient(135deg, oklch(0.4 0.09 215), oklch(0.49 0.09 200) 60%, oklch(0.54 0.095 185))", boxShadow: "0 14px 34px -14px oklch(0.4 0.1 205 / 0.55)" }}>
         <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10" />
         <AssistantIA className="pointer-events-none absolute -bottom-3 -right-1 h-40 w-40" />
         <p className="relative inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-[11px] font-bold uppercase tracking-wider"><Sparkles className="h-3.5 w-3.5" /> Nouveau · Premium</p>
@@ -160,6 +160,8 @@ function Index() {
         <Link to="/a-propos" className="underline">À propos</Link>
         <Link to="/aide" className="underline">Aide et contact</Link>
         <Link to="/confidentialite" className="underline">Confidentialité</Link>
+        <Link to="/conditions" className="underline">Conditions d'utilisation</Link>
+        <Link to="/mentions-legales" className="underline">Mentions légales</Link>
       </nav>
       <Copyright className="mt-3" />
     </AppShell>

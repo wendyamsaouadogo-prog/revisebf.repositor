@@ -1,10 +1,11 @@
 import { ImageAnnonce } from "@/components/services/ImageAnnonce";
 import { NOINDEX } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { ArrowRight, Briefcase, MapPin, Search, Send, Store } from "lucide-react";
 import { CLASSES } from "@/data/curriculum";
 import { db } from "@/lib/db";
+import { useDonnees } from "@/lib/donnees";
 import { msg } from "@/lib/admin";
 import { useAcces } from "@/lib/abonnement";
 import { nomTypeService, TYPES_SERVICE, type Demande, type Prestataire, type TypeService } from "@/lib/services";
@@ -57,28 +58,22 @@ function LienPro() {
 }
 
 function Catalogue({ userId }: { userId: string }) {
-  const [liste, setListe] = useState<Prestataire[] | null>(null);
-  const [mesDemandes, setMesDemandes] = useState<Demande[]>([]);
-  const [erreur, setErreur] = useState("");
   const [type, setType] = useState<"" | TypeService>("");
   const [ville, setVille] = useState("");
   const [ouvert, setOuvert] = useState<string | null>(null);
   const [ok, setOk] = useState("");
 
-  const charger = useCallback(async () => {
-    try {
-      setErreur("");
-      const [p, d] = await Promise.all([
-        db.from("services_prestataires").select("*").eq("publie", true).order("created_at", { ascending: false }),
-        db.from("services_demandes").select("*").eq("user_id", userId).order("created_at", { ascending: false }).limit(30),
-      ]);
-      if (p.error) throw p.error;
-      if (d.error) throw d.error;
-      setListe((p.data ?? []) as Prestataire[]);
-      setMesDemandes((d.data ?? []) as Demande[]);
-    } catch (e) { setErreur(msg(e)); }
-  }, [userId]);
-  useEffect(() => { void charger(); }, [charger]);
+  const { data, erreur, recharger: charger } = useDonnees(`services:${userId}`, async () => {
+    const [p, d] = await Promise.all([
+      db.from("services_prestataires").select("*").eq("publie", true).order("created_at", { ascending: false }),
+      db.from("services_demandes").select("*").eq("user_id", userId).order("created_at", { ascending: false }).limit(30),
+    ]);
+    if (p.error) throw p.error;
+    if (d.error) throw d.error;
+    return { liste: (p.data ?? []) as Prestataire[], demandes: (d.data ?? []) as Demande[] };
+  });
+  const liste = data?.liste ?? null;
+  const mesDemandes = data?.demandes ?? [];
 
   if (erreur) return <p className="card-soft text-sm text-destructive">Impossible de charger les services : {erreur}<br />Vérifie ta connexion et réessaie.</p>;
   if (!liste) return <p className="text-sm text-muted-foreground">Chargement…</p>;

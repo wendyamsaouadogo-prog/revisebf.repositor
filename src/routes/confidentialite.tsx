@@ -1,5 +1,6 @@
 import { seoPage } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
+import { choisir } from "@/lib/consentement";
 import { Page } from "@/components/AppShell";
 
 const WA = "https://wa.me/22657476724?text=" + encodeURIComponent("Bonjour, j'ai une question sur mes données sur RéviseBF.");
@@ -67,7 +68,11 @@ export const Route = createFileRoute("/confidentialite")({
       <H>11. Tes droits</H>
       <p>Tu peux à tout moment nous demander de te dire quelles données nous avons sur toi, de corriger une information, ou de supprimer ton compte et tes données. Écris-nous sur WhatsApp au <a className="font-semibold text-primary" href={WA} target="_blank" rel="noreferrer">+226 57 47 67 24</a> en indiquant l'adresse e-mail de ton compte : l'équipe RéviseBF te répond rapidement.</p>
 
-      <H>12. Changements de cette politique</H>
+      <H>12. Mesure d'audience et mémoire du téléphone</H>
+      <p>Pour s'afficher vite et marcher hors ligne, RéviseBF garde sur ton téléphone des informations nécessaires (connexion, progression, réglages, contenus déjà vus). Si tu l'acceptes, nous utilisons aussi Vercel Web Analytics pour compter les visites et les pages vues, sans cookie publicitaire et sans ton nom.</p>
+      <button type="button" onClick={() => choisir("")} className="btn-ghost w-full">Modifier mon choix</button>
+
+      <H>13. Changements de cette politique</H>
       <p>Si nous changeons la façon dont nous utilisons tes données, nous mettrons cette page à jour et la date ci-dessus changera.</p>
     </Page>
   ),

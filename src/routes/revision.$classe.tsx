@@ -1,7 +1,7 @@
 import { seoPage } from "@/lib/seo";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { AppShell } from "@/components/AppShell";
-import { getClasse } from "@/data/curriculum";
+import { getClasse, nbQuestions } from "@/data/curriculum";
 
 export const Route = createFileRoute("/revision/$classe")({
   loader: ({ params }) => { const c = getClasse(params.classe); if (!c) throw notFound(); return { nom: c.nom, matieres: c.matieres.map((m) => m.nom).join(", ") }; },
@@ -26,7 +26,7 @@ function ClassePage() {
             <span className="text-3xl">{m.emoji}</span>
             <span>
               <span className="block font-display font-semibold">{m.nom}</span>
-              <span className="block text-xs text-muted-foreground">{m.lecons.length} leçons · {m.questions.length} questions</span>
+              <span className="block text-xs text-muted-foreground">{m.lecons.length} leçons · {nbQuestions(m)} questions</span>
             </span>
           </Link>
         ))}

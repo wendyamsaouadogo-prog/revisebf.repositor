@@ -1,12 +1,12 @@
 import { seoPage } from "@/lib/seo";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { AppShell } from "@/components/AppShell";
-import { getClasse, getMatiere } from "@/data/curriculum";
+import { getClasse, getMatiere, nbQuestions, nbQuestionsLecon } from "@/data/curriculum";
 
 export const Route = createFileRoute("/lecons/$classe/$matiere")({
   loader: ({ params }) => {
     const m = getMatiere(params.classe, params.matiere); if (!m) throw notFound();
-    return { titre: `${m.nom} ${getClasse(params.classe)!.nom}`, nbLecons: m.lecons.length, nbQuestions: m.questions.length };
+    return { titre: `${m.nom} ${getClasse(params.classe)!.nom}`, nbLecons: m.lecons.length, nbQuestions: nbQuestions(m) };
   },
   head: ({ loaderData, params }) => seoPage({
     path: `/lecons/${params.classe}/${params.matiere}`,
@@ -26,7 +26,7 @@ function Lecons() {
       <Link to="/quiz" search={{ classe, matiere }} className="btn-primary mb-4 w-full">Quiz sur toute la matière</Link>
       <div className="grid gap-2.5">
         {m.lecons.map((l, i) => {
-          const n = m.questions.filter((q) => q.lecon === l.id).length;
+          const n = nbQuestionsLecon(m, l);
           return (
             <Link key={l.id} to="/quiz" search={{ classe, matiere, lecon: l.id }} className="feature-card flex items-center gap-3">
               <span className="opt-letter">{i + 1}</span>
