@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { ArrowLeft, ChevronRight, Download, Pencil, Plus, Trash2 } from "lucide-react";
 import { db } from "@/lib/db";
-import { CLASSES_INTEGREES } from "@/data/curriculum";
+import { CLASSES_INTEGREES, chargerTout, nbQuestions } from "@/data/curriculum";
 import type { LeconRow, MatiereRow, QuestionRow } from "@/lib/contenu";
 import { compter, importerContenu, msg, slugUnique, slugifier, viderContenu } from "@/lib/admin";
 
@@ -38,12 +38,12 @@ export function AdminContenu() {
 
 /* ---------- import du contenu intégré ---------- */
 function CarteImport({ onFini }: { onFini: () => Promise<void> }) {
-  const total = CLASSES_INTEGREES.reduce((n, c) => n + c.matieres.reduce((k, m) => k + m.questions.length, 0), 0);
+  const total = CLASSES_INTEGREES.reduce((n, c) => n + c.matieres.reduce((k, m) => k + nbQuestions(m), 0), 0);
   const [etat, setEtat] = useState<{ fait: number; total: number } | null>(null);
   const [err, setErr] = useState("");
   const lancer = async () => {
     setErr(""); setEtat({ fait: 0, total: 1 });
-    try { await importerContenu(CLASSES_INTEGREES, (fait, t) => setEtat({ fait, total: t })); await onFini(); }
+    try { await chargerTout(); await importerContenu(CLASSES_INTEGREES, (fait, t) => setEtat({ fait, total: t })); await onFini(); }
     catch (e) { setErr(msg(e)); setEtat(null); }
   };
   const recommencer = async () => {
