@@ -28,17 +28,12 @@ export function AdminTarifs() {
     const m = Number(mensuel); const a = Number(annuel); const l = Number(limite);
     if (!Number.isInteger(m) || m < 0 || !Number.isInteger(a) || a < 0) return setErr("Les prix doivent être des nombres entiers (en FCFA).");
     if (!Number.isInteger(l) || l < 1 || l > 500) return setErr("La limite de questions par jour doit être entre 1 et 500.");
-    if (!instructions.trim()) return setErr("Écris les instructions de paiement.");
     setOccupe(true);
     const lignes = [
       { cle: "abo_obligatoire", valeur: obligatoire ? "1" : "0" },
       { cle: "abo_prix_mensuel", valeur: String(m) },
       { cle: "abo_prix_annuel", valeur: String(a) },
-      { cle: "abo_instructions", valeur: instructions.trim() },
       { cle: "ia_limite_jour", valeur: String(l) },
-      { cle: "abo_orange_numero", valeur: orange.trim() },
-      { cle: "abo_moov_numero", valeur: moov.trim() },
-      { cle: "abo_titulaire", valeur: titulaire.trim() },
     ].map((x) => ({ ...x, updated_at: new Date().toISOString() }));
     const { error } = await db.from("app_textes").upsert(lignes, { onConflict: "cle" });
     setOccupe(false);
@@ -56,13 +51,6 @@ export function AdminTarifs() {
           <label className="space-y-1 text-xs font-semibold">Prix mensuel (FCFA)<input className="input" inputMode="numeric" value={mensuel} onChange={(e) => setMensuel(e.target.value.replace(/\D/g, ""))} /></label>
           <label className="space-y-1 text-xs font-semibold">Prix annuel (FCFA)<input className="input" inputMode="numeric" value={annuel} onChange={(e) => setAnnuel(e.target.value.replace(/\D/g, ""))} /></label>
         </div>
-        <p className="pt-1 text-sm font-semibold">Numéros de paiement (affichés à l'élève)</p>
-        <label className="block space-y-1 text-xs font-semibold">Numéro Orange Money<input className="input font-normal" inputMode="tel" placeholder="Ex. 07 00 00 00" value={orange} onChange={(e) => setOrange(e.target.value)} /></label>
-        <label className="block space-y-1 text-xs font-semibold">Numéro Moov Money<input className="input font-normal" inputMode="tel" placeholder="Laisse vide si tu n'en as pas encore" value={moov} onChange={(e) => setMoov(e.target.value)} /></label>
-        <label className="block space-y-1 text-xs font-semibold">Nom du titulaire (facultatif)<input className="input font-normal" placeholder="Ex. SAOUADOGO W E Epiphane" value={titulaire} onChange={(e) => setTitulaire(e.target.value)} /></label>
-        <label className="block space-y-1 text-xs font-semibold">Instructions de paiement (texte complémentaire affiché à l'élève)
-          <textarea className="input min-h-28 font-normal" placeholder="Ex. Envoie le montant exact, puis entre la référence de la transaction reçue par SMS." value={instructions} onChange={(e) => setInstructions(e.target.value)} />
-        </label>
       </div>
       <div className="card-soft space-y-2">
         <p className="text-sm font-semibold">IA ReviseBF</p>

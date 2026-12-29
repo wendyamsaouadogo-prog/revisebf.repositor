@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { AdminTransactions } from "@/components/admin/AdminTransactions";
 import { db } from "@/lib/db";
 import { msg } from "@/lib/admin";
 import { dureeJours, formaterFCFA, lienCapture, nomPlan, lireTarifs, type Abonnement, type Plan, type StatutAbo, type Tarifs } from "@/lib/abonnement";
@@ -57,7 +58,7 @@ export function AdminAbonnes() {
   return (
     <div className="space-y-3">
       <p className="rounded-xl bg-muted px-3 py-2 text-xs text-muted-foreground">
-        Quand un élève envoie sa demande, vérifie le paiement Mobile Money (montant, et référence ou capture d'écran), puis touche <b>Activer</b>.
+        Les paiements Wariguai activent l'abonnement automatiquement. Ici : suivi, annulation et abonnements offerts.
       </p>
       <div className="grid grid-cols-3 gap-2">
         {([["en_attente", "En attente"], ["actif", "Actifs"], ["tous", "Tous"]] as const).map(([id, label]) => (
@@ -85,6 +86,7 @@ export function AdminAbonnes() {
           </div>
         </div>
       ))}
+      <AdminTransactions />
       <Offrir onFait={recharger} />
     </div>
   );
