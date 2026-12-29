@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { PaiementWariguai } from "@/components/PaiementWariguai";
 import { useEffect, useRef, useState } from "react";
 import { BadgeCheck, Camera, Check, Clock, Copy, Crown, Sparkles, X } from "lucide-react";
 import { msg } from "@/lib/admin";
@@ -75,85 +76,7 @@ export function BlocAbonnementPro({ userId, etat }: { userId: string; etat: Etat
 
       {ok && <p className="card-soft text-sm font-semibold text-primary">{ok}</p>}
 
-      {enAttente ? (
-        <div className="card-soft space-y-1.5">
-          <p className="flex items-center gap-2 font-display font-bold"><Clock className="h-5 w-5 text-primary" /> Paiement en cours de vérification</p>
-          <p className="text-sm leading-relaxed text-muted-foreground">
-            Premium professionnel {nomPlan(enAttente.plan).toLowerCase()} · {formaterFCFA(enAttente.montant ?? prix(enAttente.plan))}
-            {enAttente.reference ? ` · référence « ${enAttente.reference} »` : ""}{enAttente.capture ? " · capture d'écran envoyée" : ""} · envoyée le {date(enAttente.created_at)}.
-          </p>
-          <p className="text-xs text-muted-foreground">Un problème ? <Link to="/aide" className="font-semibold text-primary underline">Contacte l'équipe ReviseBF</Link>.</p>
-        </div>
-      ) : (
-        <>
-          <div className="space-y-3">
-            <h2 className="font-display text-lg font-extrabold tracking-tight">{actif ? "Renouveler mon Premium professionnel" : "Étape 1 · Choisis ta formule"}</h2>
-            <div role="radiogroup" aria-label="Formule Premium professionnel" className="grid grid-cols-2 gap-3">
-              {(["mensuel", "annuel"] as const).map((p) => {
-                const vedette = p === "annuel" && economie > 0;
-                const choisi = choix === p;
-                return (
-                  <button key={p} type="button" role="radio" aria-checked={choisi} onClick={() => { setChoix(p); setErr(""); setOk(""); setTimeout(() => document.getElementById("paiement-pro")?.scrollIntoView({ behavior: "smooth", block: "start" }), 80); }}
-                    className={`relative flex flex-col rounded-2xl border-2 bg-card p-4 pt-5 text-left transition hover:-translate-y-0.5 active:scale-[0.98] ${choisi ? "border-primary bg-primary/5 ring-2 ring-primary/40" : vedette ? "border-primary/50" : "border-border"}`}
-                    style={{ boxShadow: "var(--shadow-soft)" }}>
-                    {vedette && <span className="absolute -top-2.5 left-3 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-primary-foreground" style={DEGRADE}>Le plus avantageux</span>}
-                    <span className="flex items-center justify-between gap-2">
-                      <span className="font-display text-sm font-bold">{nomPlan(p)}</span>
-                      <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 ${choisi ? "border-primary bg-primary text-primary-foreground" : "border-muted-foreground/40 bg-card"}`}>{choisi && <Check className="h-3.5 w-3.5" strokeWidth={3.5} />}</span>
-                    </span>
-                    <span className="prix mt-1 block text-2xl font-extrabold text-primary">{formaterFCFA(prix(p))}</span>
-                    <span className="mt-0.5 block text-xs text-muted-foreground">{dureeJours(p)} jours</span>
-                    {vedette && <span className="mt-2 inline-block self-start rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-bold text-primary">Économise {formaterFCFA(economie)}</span>}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {choix && (
-            <div id="paiement-pro" className="card-soft scroll-mt-20 space-y-4">
-              <p className="font-display text-base font-extrabold tracking-tight">Étape 2 · Paiement · {nomPlan(choix)} · {formaterFCFA(prix(choix))}</p>
-              <div className="grid grid-cols-2 gap-2">
-                {(["orange", "moov"] as const).map((m) => (
-                  <button key={m} type="button" onClick={() => { setMoyen(m); setCopie(false); }} className={`pill text-center ${moyen === m ? "pill-on" : ""}`}>{m === "orange" ? "Orange Money" : "Moov Money"}</button>
-                ))}
-              </div>
-              {numero ? (
-                <div className="rounded-2xl border border-primary/30 bg-primary/10 p-4 text-center">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Envoie {formaterFCFA(prix(choix))} par {nomMoyen} au</p>
-                  <p className="prix mt-1 text-3xl font-extrabold text-primary">{numero}</p>
-                  {tarifs.titulaire && <p className="text-xs text-muted-foreground">Au nom de {tarifs.titulaire}</p>}
-                  <button type="button" onClick={() => void copier()} className="btn-ghost mt-3 !py-2 text-xs">{copie ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />} {copie ? "Numéro copié" : "Copier le numéro"}</button>
-                </div>
-              ) : (
-                <p className="rounded-2xl border border-border bg-background p-4 text-center text-sm text-muted-foreground">{nomMoyen} sera bientôt disponible. Utilise l'autre moyen de paiement.</p>
-              )}
-              <p className="text-xs leading-relaxed text-muted-foreground">Envoie le montant exact. Tu reçois ensuite un SMS de confirmation, avec un code unique (la « référence »). Ne donne jamais ton code secret (PIN) Mobile Money.</p>
-
-              <label className="block text-sm font-semibold" htmlFor="ref-paiement-pro">Référence de la transaction</label>
-              <input id="ref-paiement-pro" className="input" placeholder="Ex : PP240615.1432.B58210" value={reference} onChange={(e) => setReference(e.target.value)} autoCapitalize="characters" autoComplete="off" />
-              <div className="flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border" /> ou <span className="h-px flex-1 bg-border" /></div>
-              <input ref={fichierRef} type="file" accept="image/*" className="hidden" onChange={(e) => { choisirCapture(e.target.files?.[0]); e.target.value = ""; }} />
-              {apercu ? (
-                <div className="flex items-center gap-3 rounded-2xl border border-border bg-background p-2">
-                  <img src={apercu} alt="Aperçu de ta capture d'écran" className="h-20 w-16 rounded-xl border border-border object-cover" />
-                  <div className="min-w-0 flex-1 text-xs">
-                    <p className="flex items-center gap-1 font-semibold text-primary"><Check className="h-4 w-4" /> Capture ajoutée</p>
-                    <p className="truncate text-muted-foreground">{capture?.name}</p>
-                  </div>
-                  <button type="button" onClick={() => setCapture(null)} aria-label="Retirer la capture" className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-border bg-card"><X className="h-4 w-4" /></button>
-                </div>
-              ) : (
-                <button type="button" onClick={() => fichierRef.current?.click()} className="btn-ghost w-full border-dashed !py-4"><Camera className="h-5 w-5 text-primary" /> Ajouter une capture d'écran</button>
-              )}
-              {tarifs.instructions && <p className="whitespace-pre-wrap text-xs leading-relaxed text-muted-foreground">{tarifs.instructions}</p>}
-              {err && <p className="text-sm font-medium text-destructive">{err}</p>}
-              <button onClick={() => void envoyer()} disabled={occupe || !numero || (!reference.trim() && !capture)} className="btn-primary w-full"><Sparkles className="h-4 w-4" /> {occupe ? "Envoi…" : "J'ai payé, envoyer ma demande"}</button>
-              <p className="text-center text-[11px] leading-relaxed text-muted-foreground">Chaque paiement est vérifié par l'équipe ReviseBF avant l'activation.</p>
-            </div>
-          )}
-        </>
-      )}
+      <PaiementWariguai offre="pro" mensuel={tarifs.prixMensuel} annuel={tarifs.prixAnnuel} actif={!!actif} onPaye={etat.recharger} />
     </section>
   );
 }
