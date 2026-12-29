@@ -47,6 +47,10 @@ function isH3SwallowedErrorBody(body: string): boolean {
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
+      if (request.method === "POST" && new URL(request.url).pathname === "/api/wariguai/webhook") {
+        const { recevoirWebhook } = await import("./lib/wariguai.server");
+        return await recevoirWebhook(request);
+      }
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
       return await normalizeCatastrophicSsrResponse(response);
