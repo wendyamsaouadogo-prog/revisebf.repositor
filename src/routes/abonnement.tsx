@@ -1,7 +1,7 @@
 import { NOINDEX } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { ArrowLeft, BadgeCheck, ChevronDown, Clock, Crown, Store } from "lucide-react";
+import { ArrowLeft, BadgeCheck, ChevronDown, Crown, Store } from "lucide-react";
 import { PorteSujets } from "@/components/sujets/Porte";
 import { BlocAbonnement } from "@/components/sujets/BlocAbonnement";
 import { BlocAbonnementPro } from "@/components/services/BlocAbonnementPro";
@@ -12,9 +12,13 @@ const NOM_RETOUR: Record<Retour, string> = { "/sujets": "Sujets et exercices", "
 
 export const Route = createFileRoute("/abonnement")({
   // « retour » : l'espace d'où vient la personne (bouton « Découvrir Premium »), pour y revenir après l'abonnement.
-  validateSearch: (s: Record<string, unknown>): { retour?: Retour } => {
+  validateSearch: (s: Record<string, unknown>): { retour?: Retour; paiement?: string; offre?: "pro" } => {
     const r = s["retour"];
-    return r === "/sujets" || r === "/espace-ia" || r === "/services" || r === "/services-pro" ? { retour: r } : {};
+    return {
+      ...(r === "/sujets" || r === "/espace-ia" || r === "/services" || r === "/services-pro" ? { retour: r as Retour } : {}),
+      ...(typeof s["paiement"] === "string" ? { paiement: s["paiement"] } : {}),
+      ...(s["offre"] === "pro" ? { offre: "pro" as const } : {}),
+    };
   },
   head: () => ({ meta: [
     { title: "Abonnement Premium — RéviseBF" },
@@ -43,7 +47,7 @@ function AbonnementPage() {
 /** Tout en bas de la page Premium : l'abonnement des professionnels (tuteurs, librairies…), séparé de celui des élèves. */
 function SectionPro({ userId }: { userId: string }) {
   const etat = useAccesPro(userId);
-  const [ouvert, setOuvert] = useState(() => typeof window !== "undefined" && window.location.hash === "#pro");
+  const [ouvert, setOuvert] = useState(() => typeof window !== "undefined" && (window.location.hash === "#pro" || window.location.search.includes("offre=pro")));
 
   // Arrivée depuis l'espace professionnel (lien #pro) : on descend jusqu'à cette section.
   useEffect(() => {
@@ -64,7 +68,6 @@ function SectionPro({ userId }: { userId: string }) {
         </div>
 
         {etat.acces && <p className="flex items-center gap-2 rounded-xl bg-muted/70 px-3 py-2 text-sm font-semibold"><BadgeCheck className="h-4 w-4" /> Premium professionnel actif</p>}
-        {!etat.acces && etat.enAttente && <p className="flex items-center gap-2 rounded-xl bg-muted/70 px-3 py-2 text-sm font-semibold"><Clock className="h-4 w-4" /> Paiement en cours de vérification</p>}
         {etat.erreur && <p className="text-xs text-destructive">{etat.erreur}</p>}
 
         <button type="button" onClick={() => setOuvert((o) => !o)} aria-expanded={ouvert} className={ouvert ? "btn-ghost w-full" : "btn-primary w-full"}>

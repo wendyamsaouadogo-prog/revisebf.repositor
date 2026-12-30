@@ -79,15 +79,14 @@ export const Route = createFileRoute("/aide")({
       <Q q="Comment m'abonner à Premium ?">
         <p>Ouvre « Sujets et exercices » ou « Espace IA » : l'abonnement est présenté juste en dessous. Tu peux aussi l'ouvrir depuis le menu ☰ → Abonnement Premium.</p>
         <ol className="list-decimal space-y-1 pl-5">
-          <li>Choisis ta formule.</li>
-          <li>Choisis Orange Money ou Moov Money.</li>
-          <li>Envoie le montant exact au numéro indiqué.</li>
-          <li>Note la référence de la transaction reçue par SMS et entre-la dans l'application, puis envoie ta demande.</li>
+          <li>Choisis ta formule, coche la case d'acceptation et appuie sur « Payer ».</li>
+          <li>Sur la page sécurisée de Wariguai, choisis ton moyen de paiement et suis les instructions.</li>
+          <li>Si un code OTP Orange Money est demandé, compose *144*4*6*montant# avec le prix affiché à la place de « montant ».</li>
+          <li>Reviens sur RéviseBF : ton abonnement s'active automatiquement.</li>
         </ol>
-        <p>L'équipe RéviseBF vérifie ton paiement, puis ton abonnement est activé.</p>
       </Q>
       <Q q="J'ai payé mais mon abonnement n'est pas activé">
-        <p>Chaque paiement est vérifié par l'équipe RéviseBF avant l'activation : cela peut prendre un peu de temps. Si l'attente te semble trop longue, écris-nous avec ton nom de compte et la référence de ta transaction. <Lien>Écrire à l'équipe</Lien></p>
+        <p>Attends une minute, puis appuie sur « Vérifier à nouveau » sous le bouton de paiement. Si rien ne change, ne paie pas une deuxième fois : écris-nous avec ton nom de compte, la date, le montant et la référence de la transaction. <Lien>Écrire à l'équipe</Lien></p>
       </Q>
       <Q q="Comment utiliser IA ReviseBF ?">
         <p>Dans « Espace IA », envoie un texte, une photo ou un PDF d'un sujet ou d'un exercice. IA ReviseBF t'explique et te guide pas à pas. Elle peut se tromper : vérifie avec ton cours et ton enseignant. L'Espace IA fait partie de Premium.</p>

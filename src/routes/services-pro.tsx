@@ -2,7 +2,7 @@ import { ImageAnnonce } from "@/components/services/ImageAnnonce";
 import { NOINDEX } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
-import { ArrowLeft, BadgeCheck, Clock, Crown, Eye, Lock, Megaphone, Pencil, Plus, Store, Trash2 } from "lucide-react";
+import { ArrowLeft, BadgeCheck, Crown, Eye, Lock, Megaphone, Pencil, Plus, Store, Trash2 } from "lucide-react";
 import { db } from "@/lib/db";
 import { msg } from "@/lib/admin";
 import { nomTypeService, useAccesPro, type Prestataire } from "@/lib/services";
@@ -97,17 +97,10 @@ function EspacePro({ userId }: { userId: string }) {
             );
           })}
         </ul>
-        {etat.enAttente ? (
-          <div className="rounded-xl border border-border bg-muted/60 p-3 text-sm">
-            <p className="flex items-center gap-2 font-semibold"><Clock className="h-4 w-4" /> Paiement en cours de vérification</p>
-            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Envoyé le {date(etat.enAttente.created_at)}. Votre espace s'ouvre dès que l'équipe RéviseBF a validé le paiement.</p>
-          </div>
-        ) : (
-          <div className="space-y-2">
-            <p className="text-xs leading-relaxed text-muted-foreground">Pour ouvrir cet espace, activez votre <b className="text-foreground">Premium professionnel</b> depuis la page Premium.</p>
-            <Link to="/abonnement" search={{ retour: "/services-pro" }} hash="pro" className="btn-primary w-full"><Crown className="h-4 w-4" /> Activer mon accès professionnel</Link>
-          </div>
-        )}
+        <div className="space-y-2">
+          <p className="text-xs leading-relaxed text-muted-foreground">Pour ouvrir cet espace, activez votre <b className="text-foreground">Premium professionnel</b> depuis la page Premium.</p>
+          <Link to="/abonnement" search={{ retour: "/services-pro" }} hash="pro" className="btn-primary w-full"><Crown className="h-4 w-4" /> Activer mon accès professionnel</Link>
+        </div>
       </section>
       <Link to="/services" className="btn-ghost w-full">Voir l'espace des élèves</Link>
     </div>

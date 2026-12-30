@@ -138,7 +138,7 @@ function Index() {
           />
         </div>
         <Link to="/abonnement" className="btn-primary mt-4 w-full"><Crown className="h-4 w-4" /> Je passe à Premium</Link>
-        <p className="mt-2 text-center text-xs text-muted-foreground">Activation rapide après vérification de ton paiement par l'équipe ReviseBF.</p>
+        <p className="mt-2 text-center text-xs text-muted-foreground">Paiement par Wariguai : ton accès s'active automatiquement.</p>
       </section>
 
       <section className="mt-7">

@@ -16,7 +16,7 @@ export const Route = createFileRoute("/confidentialite")({
   head: () => seoPage({ path: "/confidentialite", title: "Politique de confidentialité — RéviseBF", description: "Quelles données RéviseBF utilise, pourquoi, comment elles sont protégées, et comment tu gardes le contrôle de tes informations personnelles." }),
   component: () => (
     <Page title="Politique de confidentialité">
-      <p className="text-xs">Dernière mise à jour : décembre 2026</p>
+      <p className="text-xs">Dernière mise à jour : 30 décembre 2026</p>
       <p>Chez RéviseBF, nous respectons ta vie privée. Nous utilisons le moins de données possible, uniquement pour faire fonctionner l'application et t'aider à réviser. Cette page t'explique, simplement, ce qui est enregistré, pourquoi, et ce que tu peux faire.</p>
 
       <H>Qui est responsable de tes données ?</H>
@@ -37,10 +37,12 @@ export const Route = createFileRoute("/confidentialite")({
       <p>Les autres joueurs d'un duel voient uniquement ton nom et ton score.</p>
 
       <H>3. Abonnement Premium et paiement</H>
-      <p>Le paiement se fait par Mobile Money, en dehors de l'application. Quand tu envoies ta demande d'abonnement, nous enregistrons la formule choisie, le montant et la référence de la transaction que tu nous donnes, afin de vérifier ton paiement et d'activer ton accès. L'application ne te demande jamais ton code secret Mobile Money ni ton code PIN : ne les communique à personne, pas même à l'équipe.</p>
+      <p>Le paiement se fait en ligne avec Wariguai. RéviseBF lui transmet le montant et une référence de paiement. Les informations que tu saisis sur la page de Wariguai (comme ton numéro Mobile Money) sont traitées par Wariguai pour réaliser le paiement, selon ses propres règles.</p>
+      <p>Nous enregistrons la formule choisie, le montant, la date, l'identifiant de la transaction et son état (en attente, payé ou échoué), ainsi que les dates de ton abonnement. Nous ne recevons jamais ton code secret Mobile Money ni ton code PIN.</p>
+      <p>Si tu es un professionnel, nous enregistrons aussi les informations de ta fiche (nom, description, quartier, ville, tarifs, image) et ton numéro de téléphone. Si un élève demande un service, son nom, son numéro, sa classe et son message sont enregistrés pour que l'équipe traite la demande.</p>
 
       <H>4. IA ReviseBF</H>
-      <p>Quand tu utilises l'Espace IA, le texte, les photos ou les PDF que tu envoies sont transmis de façon sécurisée à IA ReviseBF, uniquement pour préparer sa réponse. Ils ne sont pas enregistrés dans ton compte : seul le nombre de questions posées chaque jour est compté pour appliquer la limite d'utilisation.</p>
+      <p>Quand tu utilises l'Espace IA, le texte, les photos ou les PDF que tu envoies sont transmis de façon sécurisée à un prestataire d'intelligence artificielle, uniquement pour préparer la réponse. Ils ne sont pas enregistrés dans ton compte : seul le nombre de questions posées chaque jour est compté pour appliquer la limite d'utilisation.</p>
       <p>N'envoie pas d'informations personnelles (numéro de téléphone, adresse, photo de toi ou d'une autre personne). IA ReviseBF peut se tromper : vérifie toujours avec ton cours et ton enseignant.</p>
 
       <H>5. Notifications</H>
@@ -50,7 +52,7 @@ export const Route = createFileRoute("/confidentialite")({
       <p>Certaines vidéos des cours en ligne sont lues depuis un service de vidéo externe. Comme sur n'importe quel site, ce service peut alors recevoir des informations techniques de ton appareil (comme ton adresse IP) pour diffuser la vidéo. RéviseBF ne lui transmet ni ton nom ni ton compte.</p>
 
       <H>7. Où sont gardées tes données, et comment elles sont protégées</H>
-      <p>Les données de compte sont stockées sur une base de données sécurisée, avec des règles d'accès : chaque élève ne peut consulter que ses propres informations, et seule l'équipe RéviseBF autorisée peut accéder à l'espace de gestion. Les échanges entre ton téléphone et l'application sont chiffrés (HTTPS). Aucune protection n'est parfaite : choisis un mot de passe que personne ne devine et ne le partage pas.</p>
+      <p>Les données de compte sont stockées sur une base de données sécurisée, avec des règles d'accès : chaque élève ne peut consulter que ses propres informations, et seule l'équipe RéviseBF autorisée peut accéder à l'espace de gestion. Les échanges entre ton téléphone et l'application sont chiffrés (HTTPS). Nous faisons appel à des prestataires techniques (conservation des données, paiement, intelligence artificielle, notifications, vidéos) dont certains sont situés hors du Burkina Faso : ils reçoivent seulement ce qui est nécessaire à leur mission. Aucune protection n'est parfaite : choisis un mot de passe que personne ne devine et ne le partage pas.</p>
 
       <H>8. Combien de temps nous les gardons</H>
       <p>Les données de ton compte sont conservées tant que ton compte existe. Si tu demandes la suppression de ton compte, tes informations sont effacées. Les données gardées uniquement sur ton téléphone restent sous ton contrôle.</p>
@@ -69,7 +71,7 @@ export const Route = createFileRoute("/confidentialite")({
       <p>Tu peux à tout moment nous demander de te dire quelles données nous avons sur toi, de corriger une information, ou de supprimer ton compte et tes données. Écris-nous sur WhatsApp au <a className="font-semibold text-primary" href={WA} target="_blank" rel="noreferrer">+226 57 47 67 24</a> en indiquant l'adresse e-mail de ton compte : l'équipe RéviseBF te répond rapidement.</p>
 
       <H>12. Mesure d'audience et mémoire du téléphone</H>
-      <p>Pour s'afficher vite et marcher hors ligne, RéviseBF garde sur ton téléphone des informations nécessaires (connexion, progression, réglages, contenus déjà vus). Si tu l'acceptes, nous utilisons aussi Vercel Web Analytics pour compter les visites et les pages vues, sans cookie publicitaire et sans ton nom.</p>
+      <p>Pour s'afficher vite et marcher hors ligne, RéviseBF garde sur ton téléphone des informations nécessaires (connexion, progression, réglages, contenus déjà vus). Si tu l'acceptes, nous utilisons aussi un outil de mesure d'audience pour compter les visites et les pages vues, sans cookie publicitaire et sans ton nom.</p>
       <button type="button" onClick={() => choisir("")} className="btn-ghost w-full">Modifier mon choix</button>
 
       <H>13. Changements de cette politique</H>
