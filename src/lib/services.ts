@@ -3,7 +3,8 @@ import { db } from "@/lib/db";
 import { ecrireCache, lireCache } from "@/lib/cache";
 import { msg } from "@/lib/admin";
 import { supabase } from "@/integrations/supabase/client";
-import { BUCKET_PAIEMENTS, envoyerCapture, lireTarifs, type Abonnement, type Plan, type Tarifs } from "@/lib/abonnement";
+import type { Abonnement } from "@/lib/abonnement";
+import { useAuRetour } from "@/lib/rafraichir";
 import { reduirePhoto } from "@/lib/cours";
 
 /* ---------- types de services ---------- */
@@ -64,7 +65,8 @@ export async function supprimerImageService(chemin: string | null | undefined) {
 
 /* ---------- Premium professionnel : tarifs et accès ---------- */
 export type TarifsPro = { prixMensuel: number; prixAnnuel: number };
-export const TARIFS_PRO_PAR_DEFAUT: TarifsPro = { prixMensuel: 5000, prixAnnuel: 50000 };
+/** Fixés uniquement dans l'espace équipe. 0 = prix pas encore défini. */
+export const TARIFS_PRO_PAR_DEFAUT: TarifsPro = { prixMensuel: 0, prixAnnuel: 0 };
 export const CLES_TARIFS_PRO = ["pro_prix_mensuel", "pro_prix_annuel"] as const;
 
 const nombre = (v: string | undefined, defaut: number) => { const n = Number(v); return v !== undefined && v !== "" && Number.isFinite(n) && n >= 0 ? Math.round(n) : defaut; };
@@ -81,8 +83,6 @@ export type EtatAccesPro = {
   chargement: boolean; erreur: string;
   acces: boolean;                 // Premium professionnel en cours
   actif: Abonnement | null;
-  enAttente: Abonnement | null;
-  tarifs: Tarifs;                 // numéros de paiement et instructions (les mêmes que pour les élèves)
   pro: TarifsPro;                 // prix du Premium professionnel
   recharger: () => Promise<void>;
 };
@@ -90,8 +90,7 @@ export type EtatAccesPro = {
 /** Qui a le Premium professionnel ? La réponse vient de la base (fonction acces_pro), jamais du navigateur. */
 export function useAccesPro(userId: string | undefined): EtatAccesPro {
   const [etat, setEtat] = useState<Omit<EtatAccesPro, "recharger">>({
-    chargement: true, erreur: "", acces: false, actif: null, enAttente: null,
-    tarifs: { obligatoire: true, prixMensuel: 0, prixAnnuel: 0, instructions: "", iaLimite: 1, orangeNumero: "", moovNumero: "", titulaire: "" },
+    chargement: true, erreur: "", acces: false, actif: null,
     pro: TARIFS_PRO_PAR_DEFAUT,
   });
   const recharger = useCallback(async () => {
@@ -99,8 +98,7 @@ export function useAccesPro(userId: string | undefined): EtatAccesPro {
     const garde = lireCache<Omit<EtatAccesPro, "recharger">>(`acces-pro:${userId}`);
     if (garde) setEtat((e) => (e.chargement ? { ...garde, erreur: "" } : e));
     try {
-      const [tarifs, pro, acces, abos] = await Promise.all([
-        lireTarifs(),
+      const [pro, acces, abos] = await Promise.all([
         lireTarifsPro(),
         db.rpc("acces_pro", { _user_id: userId }),
         db.from("abonnements_pro").select("*").eq("user_id", userId).order("created_at", { ascending: false }).limit(20),
@@ -110,28 +108,13 @@ export function useAccesPro(userId: string | undefined): EtatAccesPro {
       const liste = (abos.data ?? []) as Abonnement[];
       const maintenant = Date.now();
       const actif = liste.find((a) => a.statut === "actif" && a.fin && new Date(a.fin).getTime() > maintenant) ?? null;
-      const enAttente = liste.find((a) => a.statut === "en_attente") ?? null;
-      const neuf = { chargement: false, erreur: "", acces: acces.data === true, actif, enAttente, tarifs, pro };
+      const neuf = { chargement: false, erreur: "", acces: acces.data === true, actif, pro };
       ecrireCache(`acces-pro:${userId}`, neuf);
       setEtat(neuf);
     } catch (e) { setEtat((x) => ({ ...x, chargement: false, erreur: msg(e) })); }
   }, [userId]);
   useEffect(() => { void recharger(); }, [recharger]);
+  useAuRetour(recharger);
   return { ...etat, recharger };
 }
 
-/** Demande de Premium professionnel : paiement Mobile Money, puis vérification par l'équipe ReviseBF. */
-export async function demanderAbonnementPro(userId: string, plan: Plan, montant: number, reference: string, capture?: File | null): Promise<void> {
-  const ref = reference.trim();
-  if (!capture && ref.length < 4) throw new Error("Entre la référence de ta transaction (au moins 4 caractères) ou ajoute une capture d'écran de ton paiement.");
-  if (ref && ref.length < 4) throw new Error("La référence est trop courte. Vérifie-la dans ton SMS, ou envoie seulement la capture d'écran.");
-  const chemin = capture ? await envoyerCapture(userId, capture) : null;
-  const ligne: Record<string, unknown> = { user_id: userId, plan, statut: "en_attente", reference: ref ? ref.slice(0, 80) : null, montant };
-  if (chemin) ligne["capture"] = chemin;
-  const { error } = await db.from("abonnements_pro").insert(ligne);
-  if (error) {
-    if (chemin) await supabase.storage.from(BUCKET_PAIEMENTS).remove([chemin]).catch(() => {});
-    if (/abonnements_pro_une_attente|duplicate key/i.test(error.message)) throw new Error("Tu as déjà une demande en cours de vérification.");
-    throw error;
-  }
-}

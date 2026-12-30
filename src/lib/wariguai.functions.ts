@@ -28,12 +28,12 @@ export const creerPaiement = createServerFn({ method: "POST" })
       const t = await lireTarifsPro();
       montant = data.plan === "annuel" ? t.prixAnnuel : t.prixMensuel;
     }
+    if (!(montant > 0)) throw new Error("Le prix de cette formule n'est pas encore défini.");
     const { data: ligne, error } = await admin().from("paiements_wariguai")
       .insert({ user_id: context.userId, offre: data.offre, plan: data.plan, montant }).select("id").single();
     if (error) throw new Error("Impossible de préparer le paiement.");
     const site = process.env["APP_URL"] || new URL(getRequest().url).origin;
-    const page = data.offre === "pro" ? "/services-pro" : "/abonnement";
-    const w = await wariguai("/payments", { amount: montant, reference: ligne.id, return_url: `${site}${page}?paiement=${ligne.id}` }, ligne.id);
+    const w = await wariguai("/payments", { amount: montant, reference: ligne.id, return_url: `${site}/abonnement?paiement=${ligne.id}${data.offre === "pro" ? "&offre=pro#pro" : ""}` }, ligne.id);
     await admin().from("paiements_wariguai").update({ wariguai_id: w.id }).eq("id", ligne.id);
     if (!String(w.checkout_url).startsWith("https://")) throw new Error("Lien de paiement indisponible.");
     return { url: String(w.checkout_url) };
