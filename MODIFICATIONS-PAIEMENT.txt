@@ -1,0 +1,28 @@
+REVISEBF - fichiers a remplacer ou ajouter sur GitHub (memes chemins que dans ce zip)
+
+[REMPLACE] src/lib/abonnement.ts
+[REMPLACE] src/lib/services.ts
+[REMPLACE] src/lib/wariguai.functions.ts
+[NOUVEAU]  src/lib/rafraichir.ts
+[NOUVEAU]  src/lib/legal.ts
+[REMPLACE] src/components/PaiementWariguai.tsx
+[REMPLACE] src/components/sujets/BlocAbonnement.tsx
+[REMPLACE] src/components/sujets/ComparatifOffres.tsx
+[REMPLACE] src/components/services/BlocAbonnementPro.tsx
+[REMPLACE] src/components/admin/AdminTarifs.tsx
+[REMPLACE] src/components/admin/AdminAbonnes.tsx
+[REMPLACE] src/components/admin/AdminServices.tsx
+[REMPLACE] src/routes/abonnement.tsx
+[REMPLACE] src/routes/services-pro.tsx
+[REMPLACE] src/routes/index.tsx
+[REMPLACE] src/routes/aide.tsx
+[REMPLACE] src/routes/conditions.tsx
+[REMPLACE] src/routes/confidentialite.tsx
+[REMPLACE] src/routes/mentions-legales.tsx
+[NOUVEAU]  supabase-wariguai-v2.sql
+
+APRES L'ENVOI SUR GITHUB
+1) Vercel termine le deploiement.
+2) Supabase > SQL Editor : executer supabase-wariguai-v1.sql si ce n'est pas deja fait, puis supabase-wariguai-v2.sql.
+3) Espace equipe : Sujets > Tarifs & IA (prix eleves) et Services > Tarifs pro (prix professionnels).
+4) src/lib/legal.ts : remplir adresse et e-mail (et RCCM / IFU si tu en as).
