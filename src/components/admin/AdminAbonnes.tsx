@@ -2,20 +2,19 @@ import { useCallback, useEffect, useState } from "react";
 import { AdminTransactions } from "@/components/admin/AdminTransactions";
 import { db } from "@/lib/db";
 import { msg } from "@/lib/admin";
-import { dureeJours, formaterFCFA, lienCapture, nomPlan, lireTarifs, type Abonnement, type Plan, type StatutAbo, type Tarifs } from "@/lib/abonnement";
+import { dureeJours, formaterFCFA, nomPlan, type Abonnement, type Plan, type StatutAbo } from "@/lib/abonnement";
 
 type Ligne = Abonnement & { nom: string };
-type Filtre = "en_attente" | "actif" | "tous";
+type Filtre = "actif" | "tous";
 const STATUT: Record<StatutAbo, string> = { en_attente: "En attente", actif: "Actif", refuse: "Refusé", annule: "Annulé" };
 const jour = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("fr-FR") : "—");
 const plusJours = (d: Date, n: number) => new Date(d.getTime() + n * 86_400_000);
 
-/** Abonnements : validation des paiements Mobile Money, annulation, abonnements offerts. */
+/** Abonnements : suivi des paiements Wariguai, annulation, abonnements offerts. */
 export function AdminAbonnes() {
-  const [filtre, setFiltre] = useState<Filtre>("en_attente");
+  const [filtre, setFiltre] = useState<Filtre>("actif");
   const [lignes, setLignes] = useState<Ligne[] | null>(null);
   const [erreur, setErreur] = useState("");
-  const [tarifs, setTarifs] = useState<Tarifs | null>(null);
 
   const recharger = useCallback(async () => {
     try {
@@ -35,20 +34,9 @@ export function AdminAbonnes() {
     } catch (e) { setErreur(msg(e)); }
   }, [filtre]);
   useEffect(() => { setLignes(null); void recharger(); }, [recharger]);
-  useEffect(() => { lireTarifs().then(setTarifs).catch(() => {}); }, []);
 
   const agir = async (fn: () => Promise<unknown>) => { try { await fn(); await recharger(); } catch (e) { window.alert(msg(e)); } };
 
-  /** Active un abonnement : si l'élève en a déjà un en cours, la nouvelle période s'ajoute à la suite. */
-  const activer = (a: Ligne) => agir(async () => {
-    const maintenant = new Date();
-    const { data } = await db.from("abonnements").select("fin").eq("user_id", a.user_id).eq("statut", "actif").gt("fin", maintenant.toISOString()).order("fin", { ascending: false }).limit(1);
-    const finEnCours = (data as { fin: string }[] | null)?.[0]?.fin;
-    const debut = finEnCours && new Date(finEnCours) > maintenant ? new Date(finEnCours) : maintenant;
-    const montant = a.montant ?? (tarifs ? (a.plan === "annuel" ? tarifs.prixAnnuel : tarifs.prixMensuel) : null);
-    const { error } = await db.from("abonnements").update({ statut: "actif", debut: debut.toISOString(), fin: plusJours(debut, dureeJours(a.plan)).toISOString(), montant }).eq("id", a.id);
-    if (error) throw error;
-  });
   const changer = (a: Ligne, statut: StatutAbo) => agir(async () => {
     const { error } = await db.from("abonnements").update({ statut }).eq("id", a.id);
     if (error) throw error;
@@ -60,8 +48,8 @@ export function AdminAbonnes() {
       <p className="rounded-xl bg-muted px-3 py-2 text-xs text-muted-foreground">
         Les paiements Wariguai activent l'abonnement automatiquement. Ici : suivi, annulation et abonnements offerts.
       </p>
-      <div className="grid grid-cols-3 gap-2">
-        {([["en_attente", "En attente"], ["actif", "Actifs"], ["tous", "Tous"]] as const).map(([id, label]) => (
+      <div className="grid grid-cols-2 gap-2">
+        {([["actif", "Actifs"], ["tous", "Tous"]] as const).map(([id, label]) => (
           <button key={id} onClick={() => setFiltre(id)} className={`pill !px-2 !py-2 text-xs ${filtre === id ? "pill-on" : ""}`}>{label}</button>
         ))}
       </div>
@@ -72,18 +60,12 @@ export function AdminAbonnes() {
           <div className="flex items-start gap-2">
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold">{a.nom}</p>
-              <p className="text-xs text-muted-foreground">{nomPlan(a.plan)}{a.montant != null ? ` · ${formaterFCFA(a.montant)}` : ""} · demandé le {jour(a.created_at)}</p>
-              {a.reference && <p className="text-xs">Référence : <b>{a.reference}</b></p>}
-              {a.capture && <CapturePaiement chemin={a.capture} />}
+              <p className="text-xs text-muted-foreground">{nomPlan(a.plan)}{a.montant != null ? ` · ${formaterFCFA(a.montant)}` : ""} · créé le {jour(a.created_at)}</p>
               {a.statut === "actif" && <p className="text-xs text-muted-foreground">Du {jour(a.debut)} au {jour(a.fin)}{a.source === "offert" ? " · offert" : ""}</p>}
             </div>
             <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${a.statut === "actif" ? "bg-primary/15 text-primary" : "bg-muted text-muted-foreground"}`}>{STATUT[a.statut]}</span>
           </div>
-          <div className="flex gap-2">
-            {a.statut !== "actif" && <button onClick={() => { if (window.confirm(`Activer l'abonnement ${nomPlan(a.plan).toLowerCase()} de ${a.nom} ?`)) void activer(a); }} className="btn-primary flex-1 !py-2 text-xs">Activer</button>}
-            {a.statut === "en_attente" && <button onClick={() => { if (window.confirm(`Refuser la demande de ${a.nom} ?`)) void changer(a, "refuse"); }} className="btn-ghost flex-1 !py-2 text-xs">Refuser</button>}
-            {a.statut === "actif" && <button onClick={() => { if (window.confirm(`Annuler l'abonnement de ${a.nom} ? L'accès sera retiré tout de suite.`)) void changer(a, "annule"); }} className="btn-ghost flex-1 !py-2 text-xs text-destructive">Annuler l'abonnement</button>}
-          </div>
+          {a.statut === "actif" && <button onClick={() => { if (window.confirm(`Annuler l'abonnement de ${a.nom} ? L'accès sera retiré tout de suite.`)) void changer(a, "annule"); }} className="btn-ghost w-full !py-2 text-xs text-destructive">Annuler l'abonnement</button>}
         </div>
       ))}
       <AdminTransactions />
@@ -135,24 +117,3 @@ function Offrir({ onFait }: { onFait: () => Promise<void> }) {
   );
 }
 
-/** Capture d'écran du paiement envoyée par l'élève (lien temporaire, visible seulement par l'équipe ReviseBF). */
-function CapturePaiement({ chemin }: { chemin: string }) {
-  const [url, setUrl] = useState<string | null>(null);
-  const [err, setErr] = useState(""); const [occupe, setOccupe] = useState(false);
-  const voir = async () => {
-    setOccupe(true); setErr("");
-    try { setUrl(await lienCapture(chemin)); } catch (e) { setErr(msg(e)); } finally { setOccupe(false); }
-  };
-  if (url) return (
-    <div className="space-y-1">
-      <a href={url} target="_blank" rel="noreferrer"><img src={url} alt="Capture du paiement" className="max-h-72 w-full rounded-xl border border-border object-contain" /></a>
-      <button type="button" onClick={() => setUrl(null)} className="text-xs font-semibold text-primary underline">Masquer la capture</button>
-    </div>
-  );
-  return (
-    <div>
-      <button type="button" onClick={() => void voir()} disabled={occupe} className="text-xs font-semibold text-primary underline">{occupe ? "Chargement…" : "📷 Voir la capture d'écran"}</button>
-      {err && <p className="text-xs text-destructive">{err}</p>}
-    </div>
-  );
-}

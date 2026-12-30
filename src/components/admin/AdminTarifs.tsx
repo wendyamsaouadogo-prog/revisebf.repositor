@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { db } from "@/lib/db";
 import { msg } from "@/lib/admin";
-import { lireTarifs } from "@/lib/abonnement";
+import { formaterFCFA, lireTarifs } from "@/lib/abonnement";
 import { etatEspaceIA } from "@/lib/ia.functions";
 
 /** Prix des abonnements, textes de paiement, limite de l'IA, interrupteur « abonnement obligatoire ». */
@@ -9,16 +9,14 @@ export function AdminTarifs() {
   const [charge, setCharge] = useState(false);
   const [obligatoire, setObligatoire] = useState(true);
   const [mensuel, setMensuel] = useState(""); const [annuel, setAnnuel] = useState("");
-  const [instructions, setInstructions] = useState(""); const [limite, setLimite] = useState("");
-  const [orange, setOrange] = useState(""); const [moov, setMoov] = useState(""); const [titulaire, setTitulaire] = useState("");
+  const [limite, setLimite] = useState("");
   const [err, setErr] = useState(""); const [ok, setOk] = useState(""); const [occupe, setOccupe] = useState(false);
   const [ia, setIa] = useState<{ configure: boolean; modele: string | null } | "inconnu" | null>(null);
 
   useEffect(() => {
     lireTarifs().then((t) => {
       setObligatoire(t.obligatoire); setMensuel(String(t.prixMensuel)); setAnnuel(String(t.prixAnnuel));
-      setInstructions(t.instructions); setLimite(String(t.iaLimite));
-      setOrange(t.orangeNumero); setMoov(t.moovNumero); setTitulaire(t.titulaire); setCharge(true);
+      setLimite(String(t.iaLimite)); setCharge(true);
     }).catch((e) => setErr(msg(e)));
     etatEspaceIA().then(setIa).catch(() => setIa("inconnu"));
   }, []);
@@ -36,16 +34,22 @@ export function AdminTarifs() {
       { cle: "ia_limite_jour", valeur: String(l) },
     ].map((x) => ({ ...x, updated_at: new Date().toISOString() }));
     const { error } = await db.from("app_textes").upsert(lignes, { onConflict: "cle" });
+    if (error) { setOccupe(false); return setErr(msg(error)); }
+    // On relit la base : ce qui s'affiche ici est exactement ce que voient les élèves.
+    try {
+      const t = await lireTarifs();
+      if (t.prixMensuel !== m || t.prixAnnuel !== a) setErr("La base n'a pas gardé ces prix. Contacte le responsable technique.");
+      else setOk(`✅ Enregistré. Les élèves voient : ${formaterFCFA(t.prixMensuel)} par mois et ${formaterFCFA(t.prixAnnuel)} par an.`);
+    } catch (e) { setErr(msg(e)); }
     setOccupe(false);
-    if (error) return setErr(msg(error));
-    setOk("✅ Enregistré.");
   };
 
   if (!charge && !err) return <p className="text-sm text-muted-foreground">Chargement…</p>;
   return (
     <div className="space-y-3">
       <div className="card-soft space-y-2">
-        <p className="text-sm font-semibold">Abonnement</p>
+        <p className="text-sm font-semibold">Abonnement des élèves</p>
+        <p className="text-xs text-muted-foreground">Les prix des professionnels se règlent dans Services → Tarifs pro. Un prix à 0 désactive le paiement de cette formule.</p>
         <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1" checked={obligatoire} onChange={(e) => setObligatoire(e.target.checked)} /> <span>Abonnement obligatoire pour les sujets payants et l'Espace IA<br /><span className="text-xs text-muted-foreground">Décoché : tout est ouvert à tous (pratique pendant les tests ou le lancement).</span></span></label>
         <div className="grid grid-cols-2 gap-2">
           <label className="space-y-1 text-xs font-semibold">Prix mensuel (FCFA)<input className="input" inputMode="numeric" value={mensuel} onChange={(e) => setMensuel(e.target.value.replace(/\D/g, ""))} /></label>

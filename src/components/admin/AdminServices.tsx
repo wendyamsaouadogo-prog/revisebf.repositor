@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { ArrowLeft, Eye, EyeOff, Pencil, Plus, Trash2 } from "lucide-react";
 import { db } from "@/lib/db";
 import { msg } from "@/lib/admin";
-import { dureeJours, formaterFCFA, lienCapture, nomPlan, type Abonnement, type Plan, type StatutAbo } from "@/lib/abonnement";
+import { dureeJours, formaterFCFA, nomPlan, type Abonnement, type Plan, type StatutAbo } from "@/lib/abonnement";
 import {
   emojiTypeService, lienWhatsApp, lireTarifsPro, nomTypeService, STATUT_DEMANDE, TYPES_SERVICE, urlImageService,
   type Demande, type Prestataire, type StatutDemande, type TypeService,
@@ -187,10 +187,9 @@ type LigneAbo = Abonnement & { nom: string };
 const STATUT_ABO: Record<StatutAbo, string> = { en_attente: "En attente", actif: "Actif", refuse: "Refusé", annule: "Annulé" };
 
 function AbonnesPro() {
-  const [filtre, setFiltre] = useState<"en_attente" | "actif" | "tous">("en_attente");
+  const [filtre, setFiltre] = useState<"actif" | "tous">("actif");
   const [lignes, setLignes] = useState<LigneAbo[] | null>(null);
   const [erreur, setErreur] = useState("");
-  const [prix, setPrix] = useState<{ mensuel: number; annuel: number } | null>(null);
   const recharger = useCallback(async () => {
     try {
       setErreur("");
@@ -209,18 +208,8 @@ function AbonnesPro() {
     } catch (e) { setErreur(msg(e)); }
   }, [filtre]);
   useEffect(() => { setLignes(null); void recharger(); }, [recharger]);
-  useEffect(() => { lireTarifsPro().then((t) => setPrix({ mensuel: t.prixMensuel, annuel: t.prixAnnuel })).catch(() => {}); }, []);
 
   const agir = async (fn: () => Promise<unknown>) => { try { await fn(); await recharger(); } catch (e) { window.alert(msg(e)); } };
-  const activer = (a: LigneAbo) => agir(async () => {
-    const maintenant = new Date();
-    const { data } = await db.from("abonnements_pro").select("fin").eq("user_id", a.user_id).eq("statut", "actif").gt("fin", maintenant.toISOString()).order("fin", { ascending: false }).limit(1);
-    const finEnCours = (data as { fin: string }[] | null)?.[0]?.fin;
-    const debut = finEnCours && new Date(finEnCours) > maintenant ? new Date(finEnCours) : maintenant;
-    const montant = a.montant ?? (prix ? (a.plan === "annuel" ? prix.annuel : prix.mensuel) : null);
-    const { error } = await db.from("abonnements_pro").update({ statut: "actif", debut: debut.toISOString(), fin: plusJours(debut, dureeJours(a.plan)).toISOString(), montant }).eq("id", a.id);
-    if (error) throw error;
-  });
   const changer = (a: LigneAbo, statut: StatutAbo) => agir(async () => {
     const { error } = await db.from("abonnements_pro").update({ statut }).eq("id", a.id);
     if (error) throw error;
@@ -229,9 +218,9 @@ function AbonnesPro() {
   if (erreur) return <p className="card-soft text-sm text-destructive">{erreur}{BASE_ERR}</p>;
   return (
     <div className="space-y-3">
-      <p className="rounded-xl bg-muted px-3 py-2 text-xs text-muted-foreground">Vérifie le paiement Mobile Money (montant, et référence ou capture d'écran), puis touche <b>Activer</b>.</p>
-      <div className="grid grid-cols-3 gap-2">
-        {([["en_attente", "En attente"], ["actif", "Actifs"], ["tous", "Tous"]] as const).map(([id, label]) => (
+      <p className="rounded-xl bg-muted px-3 py-2 text-xs text-muted-foreground">Les paiements Wariguai activent l'abonnement automatiquement. Ici : suivi, annulation et abonnements offerts. Les transactions sont dans Sujets → Abonnés.</p>
+      <div className="grid grid-cols-2 gap-2">
+        {([["actif", "Actifs"], ["tous", "Tous"]] as const).map(([id, label]) => (
           <button key={id} onClick={() => setFiltre(id)} className={`pill !px-2 !py-2 text-xs ${filtre === id ? "pill-on" : ""}`}>{label}</button>
         ))}
       </div>
@@ -242,18 +231,12 @@ function AbonnesPro() {
           <div className="flex items-start gap-2">
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold">{a.nom}</p>
-              <p className="text-xs text-muted-foreground">{nomPlan(a.plan)}{a.montant != null ? ` · ${formaterFCFA(a.montant)}` : ""} · demandé le {jour(a.created_at)}</p>
-              {a.reference && <p className="text-xs">Référence : <b>{a.reference}</b></p>}
-              {a.capture && <Capture chemin={a.capture} />}
+              <p className="text-xs text-muted-foreground">{nomPlan(a.plan)}{a.montant != null ? ` · ${formaterFCFA(a.montant)}` : ""} · créé le {jour(a.created_at)}</p>
               {a.statut === "actif" && <p className="text-xs text-muted-foreground">Du {jour(a.debut)} au {jour(a.fin)}{a.source === "offert" ? " · offert" : ""}</p>}
             </div>
             <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${a.statut === "actif" ? "bg-primary/15 text-primary" : "bg-muted text-muted-foreground"}`}>{STATUT_ABO[a.statut]}</span>
           </div>
-          <div className="flex gap-2">
-            {a.statut !== "actif" && <button onClick={() => { if (window.confirm(`Activer le Premium professionnel ${nomPlan(a.plan).toLowerCase()} de ${a.nom} ?`)) void activer(a); }} className="btn-primary flex-1 !py-2 text-xs">Activer</button>}
-            {a.statut === "en_attente" && <button onClick={() => { if (window.confirm(`Refuser la demande de ${a.nom} ?`)) void changer(a, "refuse"); }} className="btn-ghost flex-1 !py-2 text-xs">Refuser</button>}
-            {a.statut === "actif" && <button onClick={() => { if (window.confirm(`Annuler le Premium professionnel de ${a.nom} ? Ses fiches ne seront plus visibles.`)) void changer(a, "annule"); }} className="btn-ghost flex-1 !py-2 text-xs text-destructive">Annuler l'abonnement</button>}
-          </div>
+          {a.statut === "actif" && <button onClick={() => { if (window.confirm(`Annuler le Premium professionnel de ${a.nom} ? Ses fiches ne seront plus visibles.`)) void changer(a, "annule"); }} className="btn-ghost w-full !py-2 text-xs text-destructive">Annuler l'abonnement</button>}
         </div>
       ))}
       <Offrir onFait={recharger} />
@@ -303,27 +286,6 @@ function Offrir({ onFait }: { onFait: () => Promise<void> }) {
   );
 }
 
-function Capture({ chemin }: { chemin: string }) {
-  const [url, setUrl] = useState<string | null>(null);
-  const [err, setErr] = useState(""); const [occupe, setOccupe] = useState(false);
-  const voir = async () => {
-    setOccupe(true); setErr("");
-    try { setUrl(await lienCapture(chemin)); } catch (e) { setErr(msg(e)); } finally { setOccupe(false); }
-  };
-  if (url) return (
-    <div className="space-y-1">
-      <a href={url} target="_blank" rel="noreferrer"><img src={url} alt="Capture du paiement" className="max-h-72 w-full rounded-xl border border-border object-contain" /></a>
-      <button type="button" onClick={() => setUrl(null)} className="text-xs font-semibold text-primary underline">Masquer la capture</button>
-    </div>
-  );
-  return (
-    <div>
-      <button type="button" onClick={() => void voir()} disabled={occupe} className="text-xs font-semibold text-primary underline">{occupe ? "Chargement…" : "📷 Voir la capture d'écran"}</button>
-      {err && <p className="text-xs text-destructive">{err}</p>}
-    </div>
-  );
-}
-
 /* ---------- tarifs du Premium professionnel ---------- */
 function TarifsPro() {
   const [mensuel, setMensuel] = useState(""); const [annuel, setAnnuel] = useState("");
@@ -339,15 +301,19 @@ function TarifsPro() {
     setOccupe(true);
     const lignes = [{ cle: "pro_prix_mensuel", valeur: String(m) }, { cle: "pro_prix_annuel", valeur: String(a) }].map((x) => ({ ...x, updated_at: new Date().toISOString() }));
     const { error } = await db.from("app_textes").upsert(lignes, { onConflict: "cle" });
+    if (error) { setOccupe(false); return setErr(msg(error)); }
+    try {
+      const t = await lireTarifsPro();
+      if (t.prixMensuel !== m || t.prixAnnuel !== a) setErr("La base n'a pas gardé ces prix. Contacte le responsable technique.");
+      else setOk(`✅ Enregistré. Les professionnels voient : ${formaterFCFA(t.prixMensuel)} par mois et ${formaterFCFA(t.prixAnnuel)} par an.`);
+    } catch (e) { setErr(msg(e)); }
     setOccupe(false);
-    if (error) return setErr(msg(error));
-    setOk("✅ Enregistré.");
   };
   if (!charge && !err) return <p className="text-sm text-muted-foreground">Chargement…</p>;
   return (
     <div className="card-soft space-y-2">
       <p className="text-sm font-semibold">Tarifs du Premium professionnel</p>
-      <p className="text-xs text-muted-foreground">Séparés de ceux des élèves. Les numéros Orange Money / Moov Money restent ceux réglés dans Sujets → Tarifs & IA.</p>
+      <p className="text-xs text-muted-foreground">Séparés de ceux des élèves. Un prix à 0 désactive le paiement de cette formule.</p>
       <div className="grid grid-cols-2 gap-2">
         <label className="space-y-1 text-xs font-semibold">Prix mensuel (FCFA)<input className="input" inputMode="numeric" value={mensuel} onChange={(e) => setMensuel(e.target.value.replace(/\D/g, ""))} /></label>
         <label className="space-y-1 text-xs font-semibold">Prix annuel (FCFA)<input className="input" inputMode="numeric" value={annuel} onChange={(e) => setAnnuel(e.target.value.replace(/\D/g, ""))} /></label>
